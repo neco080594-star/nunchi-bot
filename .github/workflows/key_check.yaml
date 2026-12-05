@@ -1,0 +1,85 @@
+name: Key check
+
+# 커밋 메시지에 [keycheck]가 들어 있으면, 저장된 AI 키가 실제로 되는지
+# 아주 짧은 호출 한 번(몇 글자)으로 확인하고 결과를 test-results 가지의 keycheck.md에 올려요.
+# 키 값은 어디에도 쓰지 않아요. 상태 코드와 오류 종류만 남겨요.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[keycheck]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping Claude API
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SHA: ${{ github.sha }}
+        run: |
+          code=$(curl -s -o /tmp/a.json -w "%{http_code}" https://api.anthropic.com/v1/messages \
+            -H "x-api-key: ${ANTHROPIC_API_KEY}" \
+            -H "anthropic-version: 2023-06-01" \
+            -H "content-type: application/json" \
+            -d '{"model":"claude-haiku-5-5","max_tokens":5,"messages":[{"role":"user","content":"Reply with OK"}]}')
+          python3 - "$code" <<'PY'
+          import json, os, sys
+          code = sys.argv[1]
+          try:
+              d = json.load(open("/tmp/a.json", encoding="utf-8"))
+          except Exception:
+              d = {}
+          err = d.get("error") or {}
+          text = ""
+          for block in d.get("content") or []:
+              if block.get("type") == "text":
+                  text += block.get("text", "")
+          key = os.environ.get("ANTHROPIC_API_KEY", "")
+          msg = (err.get("message") or "")[:160]
+          if len(key) >= 6:
+              msg = msg.replace(key, "[가림]")
+          ok = code == "200"
+          lines = [
+              "# 키 확인 결과",
+              "",
+              f"- 커밋: {os.environ.get('SHA', '')}",
+              f"- ANTHROPIC_API_KEY 저장됨: {'예' if key else '아니요'}",
+              f"- Claude API 응답 코드: {code}",
+              f"- 판정: {'키 정상 작동' if ok else '키 확인 필요'}",
+              f"- 모델이 한 말: {text[:20] or '-'}",
+              f"- 오류 종류: {err.get('type') or '-'}",
+              f"- 오류 내용: {msg or '-'}",
+          ]
+          open("keycheck.md", "w", encoding="utf-8").write("\n".join(lines) + "\n")
+          print("\n".join(lines))
+          PY
+      - name: Publish to test-results branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ -f keycheck.md ] || exit 0
+          mkdir -p "$RUNNER_TEMP/results" && cd "$RUNNER_TEMP/results"
+          git init -q
+          git config user.name "nunchi-bot-ci"
+          git config user.email "actions@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q origin test-results; then
+            git checkout -q -b test-results FETCH_HEAD
+          else
+            git checkout -q --orphan test-results
+          fi
+          cp "$GITHUB_WORKSPACE/keycheck.md" keycheck.md
+          git add -A
+          git commit -qm "key check $(date -u +%Y%m%d-%H%M) UTC" || exit 0
+          git push -q origin test-results
