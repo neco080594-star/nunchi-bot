@@ -40,7 +40,7 @@
       "needs": "workspace",
       "description": "builder_test.yaml이 커밋 메시지에 [test]가 있을 때만 실행되게 되어 있다",
       "test": "YAML 문법 검사 통과, 실행 조건에 [test] 확인 문구가 있음",
-      "passes": false
+      "passes": true
     },
     {
       "id": "F005",
