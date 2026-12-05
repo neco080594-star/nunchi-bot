@@ -19,3 +19,8 @@
 - 한 일: 공식 템플릿을 가져와 저장소를 만들고, SPEC.md, CLAUDE.md, features.json(80개), init.sh, 실전 스위치, 시험 실행 워크플로를 넣음
 - 다음 할 일: F001부터 순서대로. 키가 없는 동안은 workspace 기능 위주로 진행
 - 막힌 것: Metaculus 토큰과 AI 키가 아직 없음 (BLOCKED.md 참고)
+
+### 2026-12-05 15:51 (KST) 세션
+- 한 일: FEEDBACK 지시 1·2번 반영. Claude 키가 있으면 예측·조사는 claude-sonnet-5-5, 요약·답 해석은 claude-haiku-5-5를 쓰고, 없으면 템플릿 기본 설정 그대로 돌아요(bot/llm_setup.py). 한 번 실행 비용이 1달러에 닿으면 새 문제는 건너뛰고, 끝에 쓴 돈과 건너뛴 문제 목록을 적어요(bot/cost_guard.py, 이미 진행 중인 문제는 끝까지 해서 조금 넘을 수 있음). 인터넷 없이 가짜 AI 응답으로 하는 시험 17개 통과(tests/). `[test]`로 실제 시험 실행도 올림. 지난 `[test]`가 실패한 까닭은 조사 단계가 지금은 없는 Metaculus 대리 서버로 가서 접속이 안 된 것이라, 조사도 Claude로 바꿔 고쳤어요(검색 없이 AI가 아는 것만으로 조사, 검색 연결은 F025). Claude 키는 키 확인에서 정상(응답 200).
+- 다음 할 일: test-results의 latest.md 확인 → 성공이면 FEEDBACK 4번에 '반영함', 실패면 그 오류부터 고치기. 그다음 F001 (init.sh는 이번에 오류 없이 끝났고 tests/도 생겨서 F001·F002는 빨리 확인 가능).
+- 막힌 것: SPEC.md 두 줄 수정(FEEDBACK 3번)이 작업 환경의 자동 안전 검사에서 막혔어요. BLOCKED.md 질문 1에 감독 확인을 부탁해 둠.

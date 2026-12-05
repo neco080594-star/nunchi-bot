@@ -42,6 +42,11 @@ from forecasting_tools import (
 )
 from integrations.keenable_searcher import KeenableSearcher
 
+# 눈치봇 부품 (bot/ 폴더)
+from bot import config as bot_config
+from bot.cost_guard import RunCostGuard, ensure_prices_known
+from bot.llm_setup import choose_llms, describe_llms
+
 dotenv.load_dotenv()
 logger = logging.getLogger(__name__)
 
@@ -126,11 +131,17 @@ class FallTemplateBot2026(ForecastBot):
     )
     _concurrency_limiter = asyncio.Semaphore(_max_concurrent_questions)
     _structure_output_validation_samples = 2
+    # 눈치봇: 한 번 실행의 AI 비용 상한 (아래 실행부에서 넣어 줘요). None이면 상한 없음.
+    cost_guard: RunCostGuard | None = None
 
     ##################################### RESEARCH #####################################
 
     async def run_research(self, question: MetaculusQuestion) -> str:
         async with self._concurrency_limiter:
+            # 눈치봇: 조사는 문제마다 한 번씩 차례로 시작해요. 시작 직전에 비용 상한을 보고,
+            # 닿았으면 이 문제는 건너뛰어요 (CostLimitReached).
+            if self.cost_guard is not None:
+                self.cost_guard.check(question.page_url)
             research = ""
             researcher = self.get_llm("researcher")
 
@@ -707,9 +718,12 @@ if __name__ == "__main__":
     publish_to_metaculus = True
     print_startup_banner(run_mode, will_publish=publish_to_metaculus)
 
-    # Configure the bot. The `llms=` block below is commented out to use
-    # whichever default models forecasting-tools picks based on your env vars;
-    # uncomment and edit to pin specific models.
+    # 눈치봇: ANTHROPIC_API_KEY가 있으면 Claude 모델(bot/config.py), 없으면 템플릿 기본값.
+    llms = choose_llms()
+    if llms is not None:
+        ensure_prices_known(llm.model for llm in llms.values())
+    logger.info(f"눈치봇 모델: {describe_llms(llms)}")
+
     template_bot = FallTemplateBot2026(
         research_reports_per_question=1,
         predictions_per_research_report=5,
@@ -718,18 +732,10 @@ if __name__ == "__main__":
         folder_to_save_reports_to=None,
         skip_previously_forecasted_questions=True,
         extra_metadata_in_explanation=True,
-        # llms={
-        #     "default": GeneralLlm(
-        #         model="openrouter/openai/gpt-4o",
-        #         temperature=0.3,
-        #         timeout=40,
-        #         allowed_tries=2,
-        #     ),
-        #     "summarizer": "openai/gpt-4o-mini",
-        #     "researcher": "asknews/news-summaries",
-        #     "parser": "openai/gpt-4o-mini",
-        # },
+        llms=llms,  # None이면 forecasting-tools가 키에 맞춰 기본 모델을 골라요.
     )
+    cost_guard = RunCostGuard(bot_config.RUN_COST_LIMIT_USD)
+    template_bot.cost_guard = cost_guard
 
     # Per-mode tournament URL shown in the summary banner footer. These
     # piggyback on the forecasting_tools SDK constants and need updating
@@ -744,43 +750,51 @@ if __name__ == "__main__":
     # exceptions, since return_exceptions=True) which then flows into the
     # summary printers below.
     client = MetaculusClient()
-    if run_mode == "tournament":
-        seasonal_tournament_reports = asyncio.run(
-            template_bot.forecast_on_tournament(
-                client.CURRENT_AI_COMPETITION_ID, return_exceptions=True
+    # 눈치봇: 실행 전체를 비용 상한으로 감싸요. 대회 모드의 두 번 실행(정규+MiniBench)도
+    # 한 번 실행으로 쳐서 상한을 함께 써요.
+    with cost_guard:
+        if run_mode == "tournament":
+            seasonal_tournament_reports = asyncio.run(
+                template_bot.forecast_on_tournament(
+                    client.CURRENT_AI_COMPETITION_ID, return_exceptions=True
+                )
             )
-        )
-        minibench_reports = asyncio.run(
-            template_bot.forecast_on_tournament(
-                client.CURRENT_MINIBENCH_ID, return_exceptions=True
+            minibench_reports = asyncio.run(
+                template_bot.forecast_on_tournament(
+                    client.CURRENT_MINIBENCH_ID, return_exceptions=True
+                )
             )
-        )
-        forecast_reports = seasonal_tournament_reports + minibench_reports
-    elif run_mode == "metaculus_cup":
-        # The Metaculus Cup may be uninitialized near the start of a season
-        # (Jan/May/Sep). MetaculusClient.ACX_2025_TOURNAMENT = 32564 and
-        # MetaculusClient.AI_2027_TOURNAMENT_ID = "ai-2027" are also valid
-        # targets here.
-        template_bot.skip_previously_forecasted_questions = False
-        forecast_reports = asyncio.run(
-            template_bot.forecast_on_tournament(
-                client.CURRENT_METACULUS_CUP_ID, return_exceptions=True
+            forecast_reports = seasonal_tournament_reports + minibench_reports
+        elif run_mode == "metaculus_cup":
+            # The Metaculus Cup may be uninitialized near the start of a season
+            # (Jan/May/Sep). MetaculusClient.ACX_2025_TOURNAMENT = 32564 and
+            # MetaculusClient.AI_2027_TOURNAMENT_ID = "ai-2027" are also valid
+            # targets here.
+            template_bot.skip_previously_forecasted_questions = False
+            forecast_reports = asyncio.run(
+                template_bot.forecast_on_tournament(
+                    client.CURRENT_METACULUS_CUP_ID, return_exceptions=True
+                )
             )
-        )
-    elif run_mode == "test_questions":
-        # The bot-testing-area tournament contains all question types and is
-        # the recommended target for smoke-testing your bot.
-        # https://www.metaculus.com/tournament/bot-testing-area/
-        template_bot.skip_previously_forecasted_questions = False
-        forecast_reports = asyncio.run(
-            template_bot.forecast_on_tournament(
-                "bot-testing-area", return_exceptions=True
+        elif run_mode == "test_questions":
+            # The bot-testing-area tournament contains all question types and is
+            # the recommended target for smoke-testing your bot.
+            # https://www.metaculus.com/tournament/bot-testing-area/
+            template_bot.skip_previously_forecasted_questions = False
+            forecast_reports = asyncio.run(
+                template_bot.forecast_on_tournament(
+                    "bot-testing-area", return_exceptions=True
+                )
             )
-        )
 
-    template_bot.log_report_summary(forecast_reports)
-    print_run_summary_banner(
-        forecast_reports,
-        will_publish=publish_to_metaculus,
-        tournament_url=TOURNAMENT_URLS.get(run_mode),
-    )
+    # 비용 상한으로 건너뛴 문제는 오류가 아니라 정해진 동작이라 따로 떼어 기록해요.
+    forecast_reports, _cost_skipped = cost_guard.split_reports(forecast_reports)
+    try:
+        template_bot.log_report_summary(forecast_reports)
+        print_run_summary_banner(
+            forecast_reports,
+            will_publish=publish_to_metaculus,
+            tournament_url=TOURNAMENT_URLS.get(run_mode),
+        )
+    finally:
+        print(cost_guard.summary_text())
