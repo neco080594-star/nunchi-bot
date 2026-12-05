@@ -13,6 +13,10 @@ AI 직원이 혼자 풀 수 없는 일, 감독의 확인이 필요한 질문을 
    - 할 일: 참가 신청서 필수 질문 3개 작성 (https://forms.gle/aQdYMq9Pisrf1v7d8). AI 사용 크레딧도 여기서 신청해요
    - 크레딧을 받으면: OpenRouter 키를 `OPENROUTER_API_KEY`로 Secrets에 저장
    - 이게 없으면: 봇이 AI를 부를 수 없어서 예측과 채점을 못 해요
+   - 답: 2026-12-05 가을 시즌 무료 크레딧 신청은 이미 마감됐어요. 신청서는 크레딧 없이 내고, AI 키는 `ANTHROPIC_API_KEY`로 대신해요 (FEEDBACK.md 참고). 무료 크레딧은 다음 시즌 신청이 열리면 다시 신청해요
+3. **`ANTHROPIC_API_KEY` 저장 (필수)**
+   - 할 일: Claude Console에서 API 키를 만들어 이 저장소 Secrets에 `ANTHROPIC_API_KEY`로 저장
+   - 이게 없으면: live 기능 시험을 못 해요. workspace 기능은 계속 진행해요
 
 ## AI 직원의 질문
 
