@@ -18,7 +18,7 @@ uv run python -m compileall -q $targets >/dev/null
 
 echo "[3/5] 단위 시험"
 if [ -d tests ]; then
-  uv run --with pytest pytest -q
+  uv run pytest -q
 else
   echo "  tests/ 없음 (F002에서 만들 예정)"
 fi

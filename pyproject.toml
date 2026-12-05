@@ -22,7 +22,13 @@ integrations = [
 ]
 dev = [
     "ipykernel>=6.29.5,<7",
+    "pytest>=8,<10",
 ]
+
+[tool.pytest.ini_options]
+# 시험은 tests/ 폴더에서만 찾아요. 인터넷과 진짜 키 없이 돌아가야 해요 (tests/conftest.py).
+testpaths = ["tests"]
+addopts = "-ra"
 
 [tool.uv]
 exclude-newer = "7 days"

@@ -20,7 +20,7 @@
       "needs": "workspace",
       "description": "tests/ 폴더와 pytest 설정을 만들고 시험 1개가 통과한다",
       "test": "uv run pytest -q 통과",
-      "passes": false
+      "passes": true
     },
     {
       "id": "F003",
