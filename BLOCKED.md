@@ -1,0 +1,18 @@
+# 막힌 것과 질문 (BLOCKED)
+
+AI 직원이 혼자 풀 수 없는 일, 감독의 확인이 필요한 질문을 적어요. 감독이 답하면 그 아래에 `답:`을 달아요.
+
+## 감독이 직접 할 일
+
+1. **Metaculus 토큰 (필수)**
+   - 할 일: Metaculus 가입 → 봇 계정 만들기 → 토큰 발급 → 이 저장소 Settings → Secrets and variables → Actions → New repository secret에 `METACULUS_TOKEN`으로 저장
+   - 안내: https://www.metaculus.com/futureeval/participate/
+   - 이게 없으면: 시험 구역에 예측을 올리는 live 기능을 진행할 수 없어요
+2. **참가 신청서와 AI 크레딧 신청 (필수)**
+   - 할 일: 참가 신청서 필수 질문 3개 작성 (https://forms.gle/aQdYMq9Pisrf1v7d8). AI 사용 크레딧도 여기서 신청해요
+   - 크레딧을 받으면: OpenRouter 키를 `OPENROUTER_API_KEY`로 Secrets에 저장
+   - 이게 없으면: 봇이 AI를 부를 수 없어서 예측과 채점을 못 해요
+
+## AI 직원의 질문
+
+(아직 없음)

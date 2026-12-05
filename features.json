@@ -1,0 +1,806 @@
+{
+  "about": "눈치봇 기능 목록. AI 직원은 passes만 바꿀 수 있고, 새 항목 추가는 리뷰어 세션만 한다. needs: workspace = 작업 공간에서 확인 가능, live = GitHub Actions 실행(키 필요)으로 확인.",
+  "created": "2026-12-05",
+  "features": [
+    {
+      "id": "F001",
+      "priority": 101,
+      "stage": 1,
+      "category": "기반",
+      "needs": "workspace",
+      "description": "init.sh가 의존성 설치와 기본 시험을 오류 없이 끝낸다",
+      "test": "bash init.sh 의 종료 코드가 0",
+      "passes": false
+    },
+    {
+      "id": "F002",
+      "priority": 102,
+      "stage": 1,
+      "category": "기반",
+      "needs": "workspace",
+      "description": "tests/ 폴더와 pytest 설정을 만들고 시험 1개가 통과한다",
+      "test": "uv run pytest -q 통과",
+      "passes": false
+    },
+    {
+      "id": "F003",
+      "priority": 103,
+      "stage": 1,
+      "category": "기반",
+      "needs": "workspace",
+      "description": "config/live.txt 스위치가 있고 기본값이 off다",
+      "test": "cat config/live.txt 결과가 off",
+      "passes": false
+    },
+    {
+      "id": "F004",
+      "priority": 104,
+      "stage": 1,
+      "category": "기반",
+      "needs": "workspace",
+      "description": "builder_test.yaml이 커밋 메시지에 [test]가 있을 때만 실행되게 되어 있다",
+      "test": "YAML 문법 검사 통과, 실행 조건에 [test] 확인 문구가 있음",
+      "passes": false
+    },
+    {
+      "id": "F005",
+      "priority": 105,
+      "stage": 1,
+      "category": "기반",
+      "needs": "workspace",
+      "description": "대회·컵 자동 실행 워크플로가 config/live.txt가 on일 때만 예측을 올리게 되어 있다",
+      "test": "YAML 문법 검사 통과, gate 작업이 live.txt를 읽음",
+      "passes": false
+    },
+    {
+      "id": "F006",
+      "priority": 106,
+      "stage": 1,
+      "category": "기반",
+      "needs": "live",
+      "description": "[test] 커밋 후 test-results 가지의 latest.md에 실행 시각과 결과 요약이 올라온다",
+      "test": "다음 세션에서 git show origin/test-results:latest.md 로 이번 커밋 해시가 보임",
+      "passes": false
+    },
+    {
+      "id": "F007",
+      "priority": 107,
+      "stage": 1,
+      "category": "기반",
+      "needs": "live",
+      "description": "공식 템플릿 그대로 시험 구역(bot-testing-area) 문제에 예측을 올린다",
+      "test": "latest.md에 제출 1건 이상, 오류 0건",
+      "passes": false
+    },
+    {
+      "id": "F008",
+      "priority": 108,
+      "stage": 1,
+      "category": "구조",
+      "needs": "workspace",
+      "description": "모델 이름, 예측 횟수, 비용 상한 같은 설정값을 bot/config.py로 모은다",
+      "test": "main.py에 하드코딩된 설정값이 없고 pytest 통과",
+      "passes": false
+    },
+    {
+      "id": "F009",
+      "priority": 109,
+      "stage": 1,
+      "category": "시험 도구",
+      "needs": "workspace",
+      "description": "4가지 문제 유형(예/아니오, 숫자, 단계형 숫자, 객관식)의 가짜 문제 데이터를 tests/fixtures에 만든다",
+      "test": "각 유형 파일을 읽어 문제 객체로 만드는 시험 통과",
+      "passes": false
+    },
+    {
+      "id": "F010",
+      "priority": 110,
+      "stage": 1,
+      "category": "시험 도구",
+      "needs": "workspace",
+      "description": "AI 호출을 가짜로 바꿔 끼워 키 없이 전체 흐름을 건식 실행할 수 있다",
+      "test": "uv run python -m bot.dryrun 이 네트워크 없이 4개 가짜 문제에 예측을 낸다",
+      "passes": false
+    },
+    {
+      "id": "F011",
+      "priority": 111,
+      "stage": 1,
+      "category": "채점 장치",
+      "needs": "workspace",
+      "description": "Metaculus API에서 해결된 문제를 받아 원문, 결과, 마감일을 저장하는 수집 스크립트를 만든다",
+      "test": "스크립트로 문제 5개를 받아 backtest/questions/에 저장, 필드 누락 없음",
+      "passes": false
+    },
+    {
+      "id": "F012",
+      "priority": 112,
+      "stage": 1,
+      "category": "채점 장치",
+      "needs": "workspace",
+      "description": "채점용 문제 세트 set_v1을 고정한다 (최소 60문제, 유형 섞기). 처음 정할 때 BLOCKED.md에 감독 확인 요청을 남긴다",
+      "test": "backtest/questions/set_v1.jsonl 60줄 이상, README에 고른 기준 기록",
+      "passes": false
+    },
+    {
+      "id": "F013",
+      "priority": 113,
+      "stage": 1,
+      "category": "채점 장치",
+      "needs": "workspace",
+      "description": "예/아니오 문제의 Brier 점수와 로그 점수 계산 함수",
+      "test": "손으로 계산한 예시 3개와 일치하는 단위 시험 통과",
+      "passes": false
+    },
+    {
+      "id": "F014",
+      "priority": 114,
+      "stage": 1,
+      "category": "채점 장치",
+      "needs": "workspace",
+      "description": "숫자형 문제 점수 계산 함수 (템플릿·대회 방식에 맞춤)",
+      "test": "예시 분포로 계산한 값이 기대값과 일치",
+      "passes": false
+    },
+    {
+      "id": "F015",
+      "priority": 115,
+      "stage": 1,
+      "category": "채점 장치",
+      "needs": "workspace",
+      "description": "객관식 문제 점수 계산 함수",
+      "test": "예시 3개 단위 시험 통과",
+      "passes": false
+    },
+    {
+      "id": "F016",
+      "priority": 116,
+      "stage": 1,
+      "category": "채점 장치",
+      "needs": "workspace",
+      "description": "채점 실행기: 봇을 문제 세트에 돌려 문제별·전체 점수표를 낸다",
+      "test": "가짜 AI로 건식 실행해 점수표 파일이 생성됨",
+      "passes": false
+    },
+    {
+      "id": "F017",
+      "priority": 117,
+      "stage": 1,
+      "category": "채점 장치",
+      "needs": "workspace",
+      "description": "미래 엿보기 방지: 조사 단계에 기준 날짜를 넘겨 그 이후 자료를 뺀다",
+      "test": "마감일 이후 날짜의 가짜 검색 결과가 제외되는 단위 시험 통과",
+      "passes": false
+    },
+    {
+      "id": "F018",
+      "priority": 118,
+      "stage": 1,
+      "category": "채점 장치",
+      "needs": "workspace",
+      "description": "backtest.yaml: 커밋 메시지에 [backtest]가 있으면 Actions에서 실제 채점을 돌리고 결과를 test-results 가지 backtest_latest.md에 올린다",
+      "test": "YAML 문법 검사 통과, 실행 조건 확인",
+      "passes": false
+    },
+    {
+      "id": "F019",
+      "priority": 119,
+      "stage": 1,
+      "category": "채점 장치",
+      "needs": "live",
+      "description": "템플릿 기준 봇의 채점 점수(baseline)를 기록한다",
+      "test": "backtest_latest.md에 set_v1 기준 점수가 있음, PROGRESS.md 지표에 옮겨 적음",
+      "passes": false
+    },
+    {
+      "id": "F020",
+      "priority": 120,
+      "stage": 1,
+      "category": "채점 장치",
+      "needs": "workspace",
+      "description": "채점 결과에 AI 호출 수와 추정 비용을 함께 적는다",
+      "test": "건식 실행 점수표에 호출 수 열이 있음",
+      "passes": false
+    },
+    {
+      "id": "F021",
+      "priority": 201,
+      "stage": 2,
+      "category": "문제 읽기",
+      "needs": "workspace",
+      "description": "제목, 배경, 해결 기준, 세부 조건, 날짜를 하나의 문맥으로 묶어 프롬프트에 넣는다",
+      "test": "가짜 문제의 모든 필드가 프롬프트 문자열에 들어 있는 시험 통과",
+      "passes": false
+    },
+    {
+      "id": "F022",
+      "priority": 202,
+      "stage": 2,
+      "category": "문제 읽기",
+      "needs": "workspace",
+      "description": "오늘 날짜와 마감까지 남은 기간을 문맥에 적는다",
+      "test": "프롬프트에 오늘 날짜와 남은 일수가 들어감",
+      "passes": false
+    },
+    {
+      "id": "F023",
+      "priority": 203,
+      "stage": 2,
+      "category": "문제 읽기",
+      "needs": "workspace",
+      "description": "'문제가 이미 해결됐다고 가정하지 말 것' 지시를 넣는다",
+      "test": "프롬프트에 해당 문장이 있음",
+      "passes": false
+    },
+    {
+      "id": "F024",
+      "priority": 204,
+      "stage": 2,
+      "category": "조사",
+      "needs": "workspace",
+      "description": "문제마다 검색어 3~5개를 만든다",
+      "test": "가짜 AI로 검색어 3~5개가 나오는 시험 통과",
+      "passes": false
+    },
+    {
+      "id": "F025",
+      "priority": 205,
+      "stage": 2,
+      "category": "조사",
+      "needs": "live",
+      "description": "키 없이 쓰는 Keenable 검색을 조사에 연결한다",
+      "test": "[test] 실행 로그에 검색 결과 수가 1 이상",
+      "passes": false
+    },
+    {
+      "id": "F026",
+      "priority": 206,
+      "stage": 2,
+      "category": "조사",
+      "needs": "workspace",
+      "description": "검색 결과에 날짜를 붙여 요약한다",
+      "test": "요약문의 각 항목에 날짜가 있음",
+      "passes": false
+    },
+    {
+      "id": "F027",
+      "priority": 207,
+      "stage": 2,
+      "category": "조사",
+      "needs": "workspace",
+      "description": "기준 확률 찾기: 비슷한 과거 사례가 얼마나 자주 일어났는지 묻는 단계를 넣는다",
+      "test": "조사 결과에 '기준 확률' 칸이 채워짐 (가짜 AI)",
+      "passes": false
+    },
+    {
+      "id": "F028",
+      "priority": 208,
+      "stage": 2,
+      "category": "조사",
+      "needs": "workspace",
+      "description": "조사 요약 길이에 상한을 둔다",
+      "test": "긴 가짜 검색 결과에서도 요약이 상한 이하",
+      "passes": false
+    },
+    {
+      "id": "F029",
+      "priority": 209,
+      "stage": 2,
+      "category": "조사",
+      "needs": "workspace",
+      "description": "검색이 실패하면 AI 단독 조사로 넘어가고 기록을 남긴다",
+      "test": "검색 오류를 흉내 낸 시험에서 예측이 끝까지 나옴",
+      "passes": false
+    },
+    {
+      "id": "F030",
+      "priority": 210,
+      "stage": 2,
+      "category": "예측",
+      "needs": "workspace",
+      "description": "여러 번 예측해서 예/아니오는 중앙값, 숫자형은 분포 평균을 쓴다",
+      "test": "가짜 예측 5개로 합친 값이 기대값과 일치",
+      "passes": false
+    },
+    {
+      "id": "F031",
+      "priority": 211,
+      "stage": 2,
+      "category": "예측",
+      "needs": "workspace",
+      "description": "여러 모델의 답을 합치는 구조 (모델 목록은 bot/config.py)",
+      "test": "가짜 모델 2개로 합친 결과가 나옴",
+      "passes": false
+    },
+    {
+      "id": "F032",
+      "priority": 212,
+      "stage": 2,
+      "category": "예측",
+      "needs": "workspace",
+      "description": "보고서에 모델별 답을 기록한다",
+      "test": "보고서에 모델 이름과 각 답이 있음",
+      "passes": false
+    },
+    {
+      "id": "F033",
+      "priority": 213,
+      "stage": 2,
+      "category": "예측",
+      "needs": "workspace",
+      "description": "크레딧 범위에 맞춰 모델을 고르는 설정값",
+      "test": "설정만 바꿔 모델이 바뀌는 시험 통과",
+      "passes": false
+    },
+    {
+      "id": "F034",
+      "priority": 214,
+      "stage": 2,
+      "category": "채점",
+      "needs": "live",
+      "description": "조사 강화 버전과 기준 봇을 set_v1로 비교 채점한다",
+      "test": "backtest_latest.md에 두 버전 점수가 나란히 있음",
+      "passes": false
+    },
+    {
+      "id": "F035",
+      "priority": 215,
+      "stage": 2,
+      "category": "채점",
+      "needs": "live",
+      "description": "모델 합치기 효과를 set_v1로 비교 채점한다",
+      "test": "backtest_latest.md에 합치기 전후 점수가 있음",
+      "passes": false
+    },
+    {
+      "id": "F036",
+      "priority": 216,
+      "stage": 2,
+      "category": "조사",
+      "needs": "live",
+      "description": "AskNews 연결 (크레딧이 있을 때만, 없으면 건너뜀)",
+      "test": "키가 없을 때 건너뛰는 기록, 있을 때 결과 1개 이상",
+      "passes": false
+    },
+    {
+      "id": "F037",
+      "priority": 301,
+      "stage": 3,
+      "category": "보정",
+      "needs": "workspace",
+      "description": "예/아니오 확률을 2%~98%로 제한한다",
+      "test": "1%와 99.9% 입력이 각각 2%, 98%로 바뀌는 시험 통과",
+      "passes": false
+    },
+    {
+      "id": "F038",
+      "priority": 302,
+      "stage": 3,
+      "category": "보정",
+      "needs": "workspace",
+      "description": "현상 유지 쪽으로 살짝 당기는 옵션 (기본 꺼짐)",
+      "test": "옵션을 켜고 끄면 결과가 달라지는 시험 통과, 기본값 꺼짐",
+      "passes": false
+    },
+    {
+      "id": "F039",
+      "priority": 303,
+      "stage": 3,
+      "category": "보정",
+      "needs": "live",
+      "description": "보정 효과를 채점하고, 좋으면 켜도 되는지 BLOCKED.md에 승인 요청을 남긴다",
+      "test": "채점 결과와 승인 요청 문장이 있음",
+      "passes": false
+    },
+    {
+      "id": "F040",
+      "priority": 304,
+      "stage": 3,
+      "category": "문제 유형",
+      "needs": "workspace",
+      "description": "숫자형: 범위 밖 확률(열린 경계)을 올바르게 처리한다",
+      "test": "열린 경계 가짜 문제 시험 통과",
+      "passes": false
+    },
+    {
+      "id": "F041",
+      "priority": 305,
+      "stage": 3,
+      "category": "문제 유형",
+      "needs": "workspace",
+      "description": "숫자형: 누적 분포가 단조 증가하고 형식 검사를 통과한다",
+      "test": "검사 함수 시험 통과",
+      "passes": false
+    },
+    {
+      "id": "F042",
+      "priority": 306,
+      "stage": 3,
+      "category": "문제 유형",
+      "needs": "workspace",
+      "description": "단계형 숫자(discrete) 문제를 처리한다",
+      "test": "가짜 discrete 문제에서 예측이 형식 검사 통과",
+      "passes": false
+    },
+    {
+      "id": "F043",
+      "priority": 307,
+      "stage": 3,
+      "category": "문제 유형",
+      "needs": "workspace",
+      "description": "객관식: 확률 합이 1이고 모든 선택지가 들어간다",
+      "test": "선택지 7개 가짜 문제 시험 통과",
+      "passes": false
+    },
+    {
+      "id": "F044",
+      "priority": 308,
+      "stage": 3,
+      "category": "문제 유형",
+      "needs": "workspace",
+      "description": "대회에 안 나오는 유형(날짜형 등)은 템플릿 처리 그대로 두고 오류 없이 넘어간다",
+      "test": "날짜형 가짜 문제에서 오류 없음",
+      "passes": false
+    },
+    {
+      "id": "F045",
+      "priority": 309,
+      "stage": 3,
+      "category": "해설",
+      "needs": "workspace",
+      "description": "해설 댓글에 조사 요약, 근거, 최종 확률이 들어간다",
+      "test": "보고서 해설에 세 부분이 모두 있음",
+      "passes": false
+    },
+    {
+      "id": "F046",
+      "priority": 310,
+      "stage": 3,
+      "category": "해설",
+      "needs": "workspace",
+      "description": "해설에 비밀값이나 개인정보가 들어가지 않는지 검사한다",
+      "test": "토큰 모양 문자열이 들어간 가짜 해설이 걸러지는 시험 통과",
+      "passes": false
+    },
+    {
+      "id": "F047",
+      "priority": 311,
+      "stage": 3,
+      "category": "비용",
+      "needs": "workspace",
+      "description": "문제 하나당 AI 호출 수 상한",
+      "test": "상한 2로 두면 3번째 호출이 막히는 시험 통과",
+      "passes": false
+    },
+    {
+      "id": "F048",
+      "priority": 312,
+      "stage": 3,
+      "category": "비용",
+      "needs": "workspace",
+      "description": "하루 실행 문제 수 상한",
+      "test": "상한을 넘는 문제는 건너뛰는 시험 통과",
+      "passes": false
+    },
+    {
+      "id": "F049",
+      "priority": 313,
+      "stage": 3,
+      "category": "비용",
+      "needs": "workspace",
+      "description": "상한을 넘으면 그 문제를 건너뛰고 기록을 남긴다",
+      "test": "기록 파일에 건너뛴 문제 번호가 남음",
+      "passes": false
+    },
+    {
+      "id": "F050",
+      "priority": 314,
+      "stage": 3,
+      "category": "실행",
+      "needs": "workspace",
+      "description": "실행 요약: 예측한 문제 수, 실패 수, 호출 수를 한눈에",
+      "test": "건식 실행 끝에 요약 3줄이 나옴",
+      "passes": false
+    },
+    {
+      "id": "F051",
+      "priority": 315,
+      "stage": 3,
+      "category": "실행",
+      "needs": "workspace",
+      "description": "한 문제에서 오류가 나도 전체 실행이 멈추지 않는다",
+      "test": "오류를 일부러 낸 문제 뒤의 문제도 예측됨",
+      "passes": false
+    },
+    {
+      "id": "F052",
+      "priority": 316,
+      "stage": 3,
+      "category": "실행",
+      "needs": "workspace",
+      "description": "이미 예측한 문제는 건너뛴다 (템플릿 동작 유지)",
+      "test": "설정값과 시험으로 확인",
+      "passes": false
+    },
+    {
+      "id": "F053",
+      "priority": 317,
+      "stage": 3,
+      "category": "실행",
+      "needs": "workspace",
+      "description": "마감 전 재예측 정책을 정하고 설정값으로 둔다 (정책은 BLOCKED.md로 감독 확인)",
+      "test": "정책 문서와 설정값이 있음",
+      "passes": false
+    },
+    {
+      "id": "F054",
+      "priority": 401,
+      "stage": 4,
+      "category": "실전 준비",
+      "needs": "live",
+      "description": "시험 구역에서 4가지 문제 유형 모두 제출에 성공한다",
+      "test": "latest.md에 유형별 성공 기록",
+      "passes": false
+    },
+    {
+      "id": "F055",
+      "priority": 402,
+      "stage": 4,
+      "category": "실전 준비",
+      "needs": "live",
+      "description": "[test] 실행 3번 연속 오류 0건",
+      "test": "latest.md 기록 3개 연속 오류 0",
+      "passes": false
+    },
+    {
+      "id": "F056",
+      "priority": 403,
+      "stage": 4,
+      "category": "실전 준비",
+      "needs": "workspace",
+      "description": "MiniBench 출전 체크리스트를 만들고 BLOCKED.md에 실전 승인 요청을 남긴다",
+      "test": "체크리스트 파일과 승인 요청 문장이 있음",
+      "passes": false
+    },
+    {
+      "id": "F057",
+      "priority": 404,
+      "stage": 4,
+      "category": "실전",
+      "needs": "live",
+      "description": "FEEDBACK.md에 실전 승인이 있으면 config/live.txt를 on으로 바꾼다",
+      "test": "승인 문장 확인 후에만 변경, 커밋 메시지에 승인 날짜",
+      "passes": false
+    },
+    {
+      "id": "F058",
+      "priority": 405,
+      "stage": 4,
+      "category": "실전",
+      "needs": "live",
+      "description": "실전 첫날 올린 예측과 해설을 점검해 PROGRESS.md에 보고한다",
+      "test": "보고에 예측 수와 이상한 점 목록",
+      "passes": false
+    },
+    {
+      "id": "F059",
+      "priority": 406,
+      "stage": 4,
+      "category": "실전",
+      "needs": "workspace",
+      "description": "공식 리뷰 도구(review_bot) 주간 실행을 켜는 방법을 감독용으로 BLOCKED.md에 안내한다",
+      "test": "안내 문장이 있음",
+      "passes": false
+    },
+    {
+      "id": "F060",
+      "priority": 407,
+      "stage": 4,
+      "category": "보고",
+      "needs": "workspace",
+      "description": "데모데이 성적표: 채점 점수 변화와 MiniBench 성적을 쉬운 한국어로 정리한다",
+      "test": "reports/demo_day.md 생성",
+      "passes": false
+    },
+    {
+      "id": "F061",
+      "priority": 501,
+      "stage": 5,
+      "category": "문서",
+      "needs": "workspace",
+      "description": "README 맨 위에 한국어 소개 (무엇을 하는 봇인지, 어떻게 돌아가는지)",
+      "test": "README 첫 화면에 한국어 소개가 있음",
+      "passes": false
+    },
+    {
+      "id": "F062",
+      "priority": 502,
+      "stage": 5,
+      "category": "운영",
+      "needs": "workspace",
+      "description": "PROGRESS.md 지표 표를 갱신하는 스크립트",
+      "test": "스크립트 실행 후 지표 표가 바뀜",
+      "passes": false
+    },
+    {
+      "id": "F063",
+      "priority": 503,
+      "stage": 5,
+      "category": "품질",
+      "needs": "workspace",
+      "description": "bot/ 모듈마다 단위 시험이 있다",
+      "test": "모든 모듈에 대응하는 시험 파일 존재, pytest 통과",
+      "passes": false
+    },
+    {
+      "id": "F064",
+      "priority": 504,
+      "stage": 5,
+      "category": "품질",
+      "needs": "workspace",
+      "description": "main.py는 부품을 조립만 하고 로직은 bot/에 있다",
+      "test": "main.py 300줄 이하, pytest 통과",
+      "passes": false
+    },
+    {
+      "id": "F065",
+      "priority": 505,
+      "stage": 5,
+      "category": "문서",
+      "needs": "workspace",
+      "description": "템플릿 라이선스를 확인하고 공개 저장소에 맞게 표기한다",
+      "test": "라이선스 확인 결과가 README에 있음",
+      "passes": false
+    },
+    {
+      "id": "F066",
+      "priority": 506,
+      "stage": 5,
+      "category": "감독 대결",
+      "needs": "live",
+      "description": "매일 '오늘의 예측 3개' 요약 파일을 만든다 (감독이 아침에 봇과 비교)",
+      "test": "reports/daily_pick.md에 문제 3개, 링크, 봇 확률",
+      "passes": false
+    },
+    {
+      "id": "F067",
+      "priority": 507,
+      "stage": 5,
+      "category": "감독 대결",
+      "needs": "workspace",
+      "description": "감독 예측 기록 양식과 '감독 대 봇' 채점",
+      "test": "reports/human_vs_bot.csv 양식과 채점 스크립트 시험 통과",
+      "passes": false
+    },
+    {
+      "id": "F068",
+      "priority": 508,
+      "stage": 5,
+      "category": "분석",
+      "needs": "workspace",
+      "description": "문제를 분야(정치, 경제, 기술 등)로 나누고 분야별 점수를 낸다",
+      "test": "채점표에 분야 열이 있음",
+      "passes": false
+    },
+    {
+      "id": "F069",
+      "priority": 509,
+      "stage": 5,
+      "category": "품질",
+      "needs": "workspace",
+      "description": "숫자형 문제의 단위를 확인하는 단계 (단위 착각 방지)",
+      "test": "단위가 다른 가짜 문제에서 경고가 나옴",
+      "passes": false
+    },
+    {
+      "id": "F070",
+      "priority": 510,
+      "stage": 5,
+      "category": "조사",
+      "needs": "workspace",
+      "description": "검색 결과 출처 중복을 없앤다",
+      "test": "같은 주소 2개가 1개로 합쳐지는 시험 통과",
+      "passes": false
+    },
+    {
+      "id": "F071",
+      "priority": 511,
+      "stage": 5,
+      "category": "품질",
+      "needs": "workspace",
+      "description": "근거에 기준 확률 값이 비어 있으면 경고한다",
+      "test": "빈 값 가짜 조사에서 경고",
+      "passes": false
+    },
+    {
+      "id": "F072",
+      "priority": 512,
+      "stage": 5,
+      "category": "품질",
+      "needs": "workspace",
+      "description": "같은 입력과 시드면 건식 실행 결과가 같다",
+      "test": "두 번 실행 결과 비교 시험 통과",
+      "passes": false
+    },
+    {
+      "id": "F073",
+      "priority": 513,
+      "stage": 5,
+      "category": "운영",
+      "needs": "workspace",
+      "description": "uv.lock을 바꿀 때 시험을 같이 돌린다",
+      "test": "init.sh가 잠금 파일 변경을 감지해 시험 실행",
+      "passes": false
+    },
+    {
+      "id": "F074",
+      "priority": 514,
+      "stage": 5,
+      "category": "보안",
+      "needs": "workspace",
+      "description": "init.sh가 저장소에 비밀값 모양 문자열이 없는지 검사한다",
+      "test": "가짜 토큰 파일을 만들면 init.sh가 실패",
+      "passes": false
+    },
+    {
+      "id": "F075",
+      "priority": 515,
+      "stage": 5,
+      "category": "운영",
+      "needs": "live",
+      "description": "Actions 실행이 실패하면 latest.md에 오류 요약이 올라온다",
+      "test": "일부러 실패시킨 [test]에서 오류 요약 확인",
+      "passes": false
+    },
+    {
+      "id": "F076",
+      "priority": 516,
+      "stage": 5,
+      "category": "운영",
+      "needs": "workspace",
+      "description": "Metaculus API 요청 속도 제한을 지킨다",
+      "test": "속도 제한기 설정과 시험",
+      "passes": false
+    },
+    {
+      "id": "F077",
+      "priority": 517,
+      "stage": 5,
+      "category": "운영",
+      "needs": "live",
+      "description": "Actions 한 번 실행이 10분 안에 끝난다",
+      "test": "latest.md 실행 시간 기록 10분 이하",
+      "passes": false
+    },
+    {
+      "id": "F078",
+      "priority": 518,
+      "stage": 5,
+      "category": "분석",
+      "needs": "workspace",
+      "description": "MiniBench와 정규 대회 문제를 구분해 기록한다",
+      "test": "기록에 대회 구분 열이 있음",
+      "passes": false
+    },
+    {
+      "id": "F079",
+      "priority": 519,
+      "stage": 5,
+      "category": "운영",
+      "needs": "workspace",
+      "description": "대회 설문 마감 등 감독이 직접 할 일을 BLOCKED.md에 날짜와 함께 올린다",
+      "test": "BLOCKED.md에 감독 할 일 칸이 있음",
+      "passes": false
+    },
+    {
+      "id": "F080",
+      "priority": 520,
+      "stage": 5,
+      "category": "보고",
+      "needs": "workspace",
+      "description": "데모데이 발표용 한 장 요약 (쉬운 한국어)",
+      "test": "reports/demo_day_onepager.md 생성",
+      "passes": false
+    }
+  ]
+}

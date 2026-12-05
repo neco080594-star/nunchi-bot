@@ -1,0 +1,127 @@
+name: Builder test run
+
+# AI 직원이 커밋 메시지에 [test]를 넣어 main에 올리면,
+# 시험 구역(bot-testing-area) 문제로 봇을 한 번 돌리고
+# 결과 요약을 test-results 가지의 latest.md에 올려요.
+# 다음 세션의 AI 직원은 그 파일을 읽고 통과 여부를 정해요.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  test_run:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[test]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      METACULUS_TOKEN: ${{ secrets.METACULUS_TOKEN }}
+      PERPLEXITY_API_KEY: ${{ secrets.PERPLEXITY_API_KEY }}
+      EXA_API_KEY: ${{ secrets.EXA_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      ASKNEWS_CLIENT_ID: ${{ secrets.ASKNEWS_CLIENT_ID }}
+      ASKNEWS_SECRET: ${{ secrets.ASKNEWS_SECRET }}
+      KEENABLE_API_KEY: ${{ secrets.KEENABLE_API_KEY }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.3.0
+        with:
+          version: "0.13.1"
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Check secrets
+        id: keys
+        run: |
+          missing=""
+          [ -z "${METACULUS_TOKEN}" ] && missing="${missing} METACULUS_TOKEN"
+          if [ -z "${OPENROUTER_API_KEY}${OPENAI_API_KEY}${ANTHROPIC_API_KEY}" ]; then
+            missing="${missing} AI키(OPENROUTER_API_KEY 등)"
+          fi
+          echo "missing=${missing}" >> "$GITHUB_OUTPUT"
+      - name: Run bot on test questions
+        id: run
+        if: steps.keys.outputs.missing == ''
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          start=$(date +%s)
+          uv run python main.py --mode test_questions 2>&1 | tee run.log
+          echo "seconds=$(( $(date +%s) - start ))" >> "$GITHUB_OUTPUT"
+      - name: Write summary
+        if: always()
+        env:
+          OUTCOME: ${{ steps.run.outcome }}
+          MISSING: ${{ steps.keys.outputs.missing }}
+          SECONDS_TAKEN: ${{ steps.run.outputs.seconds }}
+          SHA: ${{ github.sha }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          touch run.log
+          python3 - <<'PY'
+          import os
+          log = open("run.log", encoding="utf-8", errors="replace").read()
+          # 비밀값이 로그에 섞였을 경우를 대비해 실제 값을 가려요.
+          for name in ["METACULUS_TOKEN", "PERPLEXITY_API_KEY", "EXA_API_KEY", "OPENAI_API_KEY",
+                       "OPENROUTER_API_KEY", "ANTHROPIC_API_KEY", "ASKNEWS_CLIENT_ID",
+                       "ASKNEWS_SECRET", "KEENABLE_API_KEY"]:
+              value = os.environ.get(name, "")
+              if len(value) >= 6:
+                  log = log.replace(value, "[가림]")
+          tail = "\n".join(log.splitlines()[-150:])
+          missing = os.environ.get("MISSING", "").strip()
+          outcome = os.environ.get("OUTCOME") or ("skipped" if missing else "unknown")
+          lines = [
+              "# 시험 실행 결과",
+              "",
+              f"- 커밋: {os.environ.get('SHA', '')}",
+              f"- 커밋 메시지: {os.environ.get('COMMIT_MSG', '').splitlines()[0] if os.environ.get('COMMIT_MSG') else '(수동 실행)'}",
+              f"- 결과: {outcome}",
+              f"- 걸린 시간(초): {os.environ.get('SECONDS_TAKEN') or '-'}",
+              f"- 없는 키: {missing or '없음'}",
+              "",
+              "## 로그 끝부분 (최대 150줄)",
+              "",
+              "```",
+              tail,
+              "```",
+          ]
+          open("latest.md", "w", encoding="utf-8").write("\n".join(lines) + "\n")
+          PY
+      - name: Publish to test-results branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ github.sha }}
+        run: |
+          stamp=$(date -u +%Y%m%d-%H%M)
+          mkdir -p "$RUNNER_TEMP/results" && cd "$RUNNER_TEMP/results"
+          git init -q
+          git config user.name "nunchi-bot-ci"
+          git config user.email "actions@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q origin test-results; then
+            git checkout -q -b test-results FETCH_HEAD
+          else
+            git checkout -q --orphan test-results
+          fi
+          mkdir -p runs
+          cp "$GITHUB_WORKSPACE/latest.md" latest.md
+          cp latest.md "runs/${stamp}-${SHA:0:7}.md"
+          git add -A
+          git commit -qm "test result ${SHA:0:7} (${stamp} UTC)"
+          git push -q origin test-results
