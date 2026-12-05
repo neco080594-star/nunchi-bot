@@ -801,6 +801,50 @@
       "description": "데모데이 발표용 한 장 요약 (쉬운 한국어)",
       "test": "reports/demo_day_onepager.md 생성",
       "passes": false
+    },
+    {
+      "id": "F081",
+      "priority": 121,
+      "stage": 1,
+      "category": "기반",
+      "needs": "live",
+      "description": "시험 실행 기록(latest.md)에 문제마다 한 줄 요약(문제 번호, 유형, 최종 예측, 비용)을 남긴다. 지금은 로그 끝 150줄만 남아 마지막 문제 하나의 예측만 보이고, 봇 댓글은 토큰 없이는 못 읽어서 나머지 문제는 점검할 수 없음",
+      "test": "[test] 실행 뒤 latest.md에 제출한 문제 수만큼 요약 줄이 있고, 줄마다 유형과 최종 예측이 보임",
+      "passes": false,
+      "added_by": "reviewer"
+    },
+    {
+      "id": "F082",
+      "priority": 318,
+      "stage": 3,
+      "category": "비용",
+      "needs": "workspace",
+      "description": "비용 상한 때문에 매번 같은 문제만 건너뛰지 않게 한다. 다시 예측하는 실행(컵, 시험)은 아직 안 했거나 가장 오래전에 예측한 문제부터 한다. 지금은 시험 실행 두 번 다 43322·43321을 건너뛰었고, 컵은 열린 문제 약 25개 중 한 번에 7개쯤만 해서 뒤쪽 문제는 영영 예측하지 못함",
+      "test": "가짜 문제 20개, 문제당 가짜 비용 0.16달러, 상한 1달러로 건식 실행을 세 번 이어 돌리면 모든 문제가 한 번 이상 예측됨",
+      "passes": false,
+      "added_by": "reviewer"
+    },
+    {
+      "id": "F083",
+      "priority": 319,
+      "stage": 3,
+      "category": "비용",
+      "needs": "workspace",
+      "description": "실전 켜기 전 한 달 비용 예상표: 대회(20분마다), MiniBench, 컵(이틀마다) 실행 횟수 × 새 문제 수 × 문제당 비용(지금 약 0.16달러)으로 한 달 비용을 계산해 목표 60달러 안인지 본다. 한 번 실행 상한(1달러)만으로는 한 달 합계를 막지 못함",
+      "test": "reports/monthly_cost_estimate.md가 있고, BLOCKED.md에 예상 금액과 감독 확인 요청 문장이 있음",
+      "passes": false,
+      "added_by": "reviewer"
+    },
+    {
+      "id": "F084",
+      "priority": 320,
+      "stage": 3,
+      "category": "비용",
+      "needs": "workspace",
+      "description": "비용 상한 넘침 줄이기: 시험 실행 두 번 다 상한 1달러에서 1.27~1.28달러까지 갔음(약 27% 넘침). 새 문제를 시작할지 볼 때 아직 끝나지 않은 문제의 예상 비용(문제당 평균)까지 더해서 판단한다",
+      "test": "문제당 가짜 비용 0.16달러, 상한 1달러로 건식 실행했을 때 총비용이 1.10달러 이하",
+      "passes": false,
+      "added_by": "reviewer"
     }
   ]
 }
