@@ -31,5 +31,9 @@ done
 echo "[5/5] 실전 스위치"
 live="$(tr -d '[:space:]' < config/live.txt 2>/dev/null || echo missing)"
 echo "  config/live.txt = ${live}"
+case "$live" in
+  on|off) ;;
+  *) echo "  실전 스위치 값이 on/off가 아니에요 (파일이 없거나 오타). 기본값은 off예요."; exit 1 ;;
+esac
 
 echo "init.sh OK"

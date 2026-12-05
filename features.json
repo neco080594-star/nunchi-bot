@@ -30,7 +30,7 @@
       "needs": "workspace",
       "description": "config/live.txt 스위치가 있고 기본값이 off다",
       "test": "cat config/live.txt 결과가 off",
-      "passes": false
+      "passes": true
     },
     {
       "id": "F004",
