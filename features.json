@@ -10,7 +10,7 @@
       "needs": "workspace",
       "description": "init.sh가 의존성 설치와 기본 시험을 오류 없이 끝낸다",
       "test": "bash init.sh 의 종료 코드가 0",
-      "passes": false
+      "passes": true
     },
     {
       "id": "F002",
