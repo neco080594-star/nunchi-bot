@@ -1,9 +1,61 @@
 """눈치봇 설정값.
 
-모델 이름과 비용 상한을 한곳에 모아 둬요. 값을 바꿀 때는 이 파일만 고치면 돼요.
-(다른 설정값은 F008에서 여기로 더 모아요.)
+모델 이름, 예측 횟수, 비용 상한, 확률 자르기 범위, 대회 주소를 한곳에 모아 둬요.
+값을 바꿀 때는 이 파일만 고치면 돼요. main.py에는 설정값을 직접 적지 않아요
+(tests/test_config.py가 지켜요).
+
+값을 일부러 바꿀 때는 tests/test_config.py의 test_config_keeps_template_behavior도
+같이 고치고, PROGRESS.md에 왜 바꿨는지 적어요. 점수에 영향을 주는 값은 채점으로 확인해요.
 """
 from __future__ import annotations
+
+# ---- 예측 방식 ---------------------------------------------------------------
+# 문제 하나에 조사를 몇 번 하고, 조사 하나로 예측을 몇 번 할지. 지금은 템플릿 기본(1 × 5).
+# 예측 5번의 중앙값(예/아니오)이나 평균(숫자형)이 최종 예측이 돼요.
+RESEARCH_REPORTS_PER_QUESTION = 1
+PREDICTIONS_PER_RESEARCH_REPORT = 5
+# 조사 원문 대신 요약본으로 예측할지. 템플릿 기본은 원문(False).
+USE_RESEARCH_SUMMARY_TO_FORECAST = False
+# AI 답을 형식(확률, 분포)으로 바꿀 때 몇 번 맞춰 볼지.
+STRUCTURE_OUTPUT_VALIDATION_SAMPLES = 2
+# 문제를 한 번에 몇 개씩 다룰지. 1이면 한 문제씩 차례로 (비용 상한이 정확히 걸려요).
+MAX_CONCURRENT_QUESTIONS = 1
+
+# 예/아니오 확률을 이 범위로 잘라요. 지금은 템플릿 그대로 1%~99%.
+# 설계서는 2%~98%라서 F037에서 바꿔요.
+BINARY_PROBABILITY_MIN = 0.01
+BINARY_PROBABILITY_MAX = 0.99
+
+# ---- 제출과 기록 -------------------------------------------------------------
+# Metaculus에 예측과 해설을 올릴지. 시험 구역에 올리려면 True여야 해요.
+# 진짜 대회에 올릴지는 config/live.txt 스위치(워크플로의 문지기)가 따로 정해요.
+PUBLISH_REPORTS_TO_METACULUS = True
+# 예측 보고서를 파일로 저장할 폴더. None이면 저장하지 않아요.
+FOLDER_TO_SAVE_REPORTS_TO: str | None = None
+# 해설 댓글 끝에 모델 이름·비용 같은 부가 정보를 붙일지.
+EXTRA_METADATA_IN_EXPLANATION = True
+
+# ---- 실행 모드별 -------------------------------------------------------------
+# 이미 예측한 문제를 건너뛸지. 정규 대회는 건너뛰고, 컵과 시험 구역은 다시 예측해요.
+SKIP_PREVIOUSLY_FORECASTED_BY_MODE: dict[str, bool] = {
+    "tournament": True,
+    "metaculus_cup": False,
+    "test_questions": False,
+}
+# 시험 구역(모든 문제 유형이 있는 연습용 대회) 이름.
+TEST_TOURNAMENT_ID = "bot-testing-area"
+# 실행 요약 끝에 보여 줄 대회 주소. 시즌이 바뀌면 같이 바꿔요.
+TOURNAMENT_URLS: dict[str, str] = {
+    "tournament": "https://www.metaculus.com/tournament/fall-futureeval-2026/",
+    "metaculus_cup": "https://www.metaculus.com/tournament/metaculus-cup-fall-2026/",
+    "test_questions": "https://www.metaculus.com/tournament/bot-testing-area/",
+}
+
+# ---- 조사 (smart-searcher를 조사 도구로 고를 때만 쓰여요. 지금은 안 씀) -------
+SMART_SEARCHER_TEMPERATURE = 0
+SMART_SEARCHER_NUM_SEARCHES = 2
+SMART_SEARCHER_SITES_PER_SEARCH = 10
+SMART_SEARCHER_USE_ADVANCED_FILTERS = False
 
 # ---- 모델 (ANTHROPIC_API_KEY가 있을 때 쓰는 Claude 설정) --------------------
 # 감독 지시(2026-12-05): 예측은 Sonnet, 요약·답 해석은 Haiku.

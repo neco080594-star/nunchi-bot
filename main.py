@@ -126,11 +126,10 @@ class FallTemplateBot2026(ForecastBot):
     Additionally OpenRouter has large rate limits immediately on account creation
     """
 
-    _max_concurrent_questions = (
-        1  # Set this to whatever works for your search-provider/ai-model rate limits
-    )
+    # 눈치봇: 설정값은 bot/config.py에 있어요.
+    _max_concurrent_questions = bot_config.MAX_CONCURRENT_QUESTIONS
     _concurrency_limiter = asyncio.Semaphore(_max_concurrent_questions)
-    _structure_output_validation_samples = 2
+    _structure_output_validation_samples = bot_config.STRUCTURE_OUTPUT_VALIDATION_SAMPLES
     # 눈치봇: 한 번 실행의 AI 비용 상한 (아래 실행부에서 넣어 줘요). None이면 상한 없음.
     cost_guard: RunCostGuard | None = None
 
@@ -162,10 +161,10 @@ class FallTemplateBot2026(ForecastBot):
                 model_name = researcher.removeprefix("smart-searcher/")
                 searcher = SmartSearcher(
                     model=model_name,
-                    temperature=0,
-                    num_searches_to_run=2,
-                    num_sites_per_search=10,
-                    use_advanced_filters=False,
+                    temperature=bot_config.SMART_SEARCHER_TEMPERATURE,
+                    num_searches_to_run=bot_config.SMART_SEARCHER_NUM_SEARCHES,
+                    num_sites_per_search=bot_config.SMART_SEARCHER_SITES_PER_SEARCH,
+                    use_advanced_filters=bot_config.SMART_SEARCHER_USE_ADVANCED_FILTERS,
                 )
                 research = await searcher.invoke(prompt)
             elif researcher == "keenable":
@@ -264,7 +263,10 @@ class FallTemplateBot2026(ForecastBot):
             num_validation_samples=self._structure_output_validation_samples,
             additional_instructions=parsing_instructions,
         )
-        decimal_pred = max(0.01, min(0.99, binary_prediction.prediction_in_decimal))
+        decimal_pred = max(
+            bot_config.BINARY_PROBABILITY_MIN,
+            min(bot_config.BINARY_PROBABILITY_MAX, binary_prediction.prediction_in_decimal),
+        )
 
         logger.info(
             f"Forecasted URL {question.page_url} with prediction: {decimal_pred}."
@@ -697,6 +699,29 @@ class FallTemplateBot2026(ForecastBot):
         )
 
 
+def build_bot(
+    run_mode: Literal["tournament", "metaculus_cup", "test_questions"],
+    llms: dict[str, str | GeneralLlm | None] | None,
+) -> FallTemplateBot2026:
+    """눈치봇: bot/config.py의 설정값으로 봇을 만들어요.
+
+    모드마다 다른 값(이미 예측한 문제를 건너뛸지)도 config에서 가져와요.
+    모르는 모드면 KeyError가 나요.
+    """
+    return FallTemplateBot2026(
+        research_reports_per_question=bot_config.RESEARCH_REPORTS_PER_QUESTION,
+        predictions_per_research_report=bot_config.PREDICTIONS_PER_RESEARCH_REPORT,
+        use_research_summary_to_forecast=bot_config.USE_RESEARCH_SUMMARY_TO_FORECAST,
+        publish_reports_to_metaculus=bot_config.PUBLISH_REPORTS_TO_METACULUS,
+        folder_to_save_reports_to=bot_config.FOLDER_TO_SAVE_REPORTS_TO,
+        skip_previously_forecasted_questions=bot_config.SKIP_PREVIOUSLY_FORECASTED_BY_MODE[
+            run_mode
+        ],
+        extra_metadata_in_explanation=bot_config.EXTRA_METADATA_IN_EXPLANATION,
+        llms=llms,  # None이면 forecasting-tools가 키에 맞춰 기본 모델을 골라요.
+    )
+
+
 if __name__ == "__main__":
     logging.basicConfig(
         level=logging.INFO,
@@ -715,7 +740,7 @@ if __name__ == "__main__":
     run_mode: Literal["tournament", "metaculus_cup", "test_questions"] = args.mode
 
     check_environment(strict=True)
-    publish_to_metaculus = True
+    publish_to_metaculus = bot_config.PUBLISH_REPORTS_TO_METACULUS
     print_startup_banner(run_mode, will_publish=publish_to_metaculus)
 
     # 눈치봇: ANTHROPIC_API_KEY가 있으면 Claude 모델(bot/config.py), 없으면 템플릿 기본값.
@@ -724,27 +749,10 @@ if __name__ == "__main__":
         ensure_prices_known(llm.model for llm in llms.values())
     logger.info(f"눈치봇 모델: {describe_llms(llms)}")
 
-    template_bot = FallTemplateBot2026(
-        research_reports_per_question=1,
-        predictions_per_research_report=5,
-        use_research_summary_to_forecast=False,
-        publish_reports_to_metaculus=publish_to_metaculus,
-        folder_to_save_reports_to=None,
-        skip_previously_forecasted_questions=True,
-        extra_metadata_in_explanation=True,
-        llms=llms,  # None이면 forecasting-tools가 키에 맞춰 기본 모델을 골라요.
-    )
+    # 눈치봇: 봇 설정값(예측 횟수, 이미 예측한 문제 건너뛰기 등)은 bot/config.py에 있어요.
+    template_bot = build_bot(run_mode, llms)
     cost_guard = RunCostGuard(bot_config.RUN_COST_LIMIT_USD)
     template_bot.cost_guard = cost_guard
-
-    # Per-mode tournament URL shown in the summary banner footer. These
-    # piggyback on the forecasting_tools SDK constants and need updating
-    # whenever those rotate seasons.
-    TOURNAMENT_URLS = {
-        "tournament": "https://www.metaculus.com/tournament/fall-futureeval-2026/",
-        "metaculus_cup": "https://www.metaculus.com/tournament/metaculus-cup-fall-2026/",
-        "test_questions": "https://www.metaculus.com/tournament/bot-testing-area/",
-    }
 
     # Dispatch on mode. Each branch produces a list of ForecastReport (or
     # exceptions, since return_exceptions=True) which then flows into the
@@ -770,7 +778,7 @@ if __name__ == "__main__":
             # (Jan/May/Sep). MetaculusClient.ACX_2025_TOURNAMENT = 32564 and
             # MetaculusClient.AI_2027_TOURNAMENT_ID = "ai-2027" are also valid
             # targets here.
-            template_bot.skip_previously_forecasted_questions = False
+            # 눈치봇: 컵은 이미 예측한 문제도 다시 예측해요 (bot/config.py).
             forecast_reports = asyncio.run(
                 template_bot.forecast_on_tournament(
                     client.CURRENT_METACULUS_CUP_ID, return_exceptions=True
@@ -780,10 +788,10 @@ if __name__ == "__main__":
             # The bot-testing-area tournament contains all question types and is
             # the recommended target for smoke-testing your bot.
             # https://www.metaculus.com/tournament/bot-testing-area/
-            template_bot.skip_previously_forecasted_questions = False
+            # 눈치봇: 시험 구역도 이미 예측한 문제를 다시 예측해요 (bot/config.py).
             forecast_reports = asyncio.run(
                 template_bot.forecast_on_tournament(
-                    "bot-testing-area", return_exceptions=True
+                    bot_config.TEST_TOURNAMENT_ID, return_exceptions=True
                 )
             )
 
@@ -794,7 +802,7 @@ if __name__ == "__main__":
         print_run_summary_banner(
             forecast_reports,
             will_publish=publish_to_metaculus,
-            tournament_url=TOURNAMENT_URLS.get(run_mode),
+            tournament_url=bot_config.TOURNAMENT_URLS.get(run_mode),
         )
     finally:
         print(cost_guard.summary_text())

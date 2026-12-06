@@ -80,7 +80,7 @@
       "needs": "workspace",
       "description": "모델 이름, 예측 횟수, 비용 상한 같은 설정값을 bot/config.py로 모은다",
       "test": "main.py에 하드코딩된 설정값이 없고 pytest 통과",
-      "passes": false
+      "passes": true
     },
     {
       "id": "F009",
