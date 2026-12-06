@@ -60,7 +60,7 @@
       "needs": "live",
       "description": "[test] 커밋 후 test-results 가지의 latest.md에 실행 시각과 결과 요약이 올라온다",
       "test": "다음 세션에서 git show origin/test-results:latest.md 로 이번 커밋 해시가 보임",
-      "passes": false
+      "passes": true
     },
     {
       "id": "F007",
@@ -70,7 +70,7 @@
       "needs": "live",
       "description": "공식 템플릿 그대로 시험 구역(bot-testing-area) 문제에 예측을 올린다",
       "test": "latest.md에 제출 1건 이상, 오류 0건",
-      "passes": false
+      "passes": true
     },
     {
       "id": "F008",
