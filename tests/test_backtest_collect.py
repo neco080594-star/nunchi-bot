@@ -57,6 +57,7 @@ def hidden_post(kind: str, post_id: int) -> dict:
     post = resolved_post(kind, post_id, "yes")
     for key in ("description", "resolution_criteria", "fine_print", "resolution"):
         post["question"][key] = None
+    post["user_permission"] = "forecaster"
     return post
 
 
@@ -283,6 +284,65 @@ def test_hidden_text_is_not_saved_and_points_to_the_token(tmp_path):
     assert result.skipped[collect.SKIP_HIDDEN] == 3
     assert saved_files(tmp_path) == []
     assert "METACULUS_TOKEN" in collect.explain(result, token_present=False)
+    with_token = collect.explain(result, token_present=True)
+    assert "토큰이 있는데도" in with_token and "넣고" not in with_token
+
+
+def test_hidden_permission_is_reported(tmp_path):
+    posts = [hidden_post("binary", 910075 + i) for i in range(2)]
+    _, result = run(posts, 1, tmp_path)
+    assert result.hidden_permissions == {"forecaster": 2}
+    assert "user_permission" in collect.explain(result, token_present=True)
+    assert "forecaster 2개" in collect.explain(result, token_present=True)
+
+
+# ---------- 목록에서 비어 오면 글 하나씩 다시 받기 ----------
+# 공식 성적 리뷰 도구(metaculus-bot-review)는 해결된 문제를 목록이 아니라
+# 글 하나 주소(/api/posts/<번호>/)로 받아요. 목록에서 비어 오면 그 주소로 한 번 더 받아 봐요.
+
+def test_hidden_in_list_is_fetched_again_by_its_own_address(tmp_path):
+    listed = [hidden_post("binary", 910001), resolved_post("numeric", 910002, "523456.0")]
+    asked = []
+
+    def fetch_post(post_id):
+        asked.append(post_id)
+        return resolved_post("binary", post_id, "no")
+
+    _, result = run(listed, 2, tmp_path, fetch_post=fetch_post)
+    assert [r["post_id"] for r in result.saved] == [910001, 910002]
+    assert [r["resolution"] for r in result.saved] == ["no", "523456.0"]
+    assert asked == [910001]
+    assert (result.detail_tries, result.detail_filled) == (1, 1)
+    assert result.skipped[collect.SKIP_HIDDEN] == 0
+
+
+def test_detail_is_only_asked_for_hidden_posts(tmp_path):
+    asked = []
+    _, result = run(four_good_posts(), 4, tmp_path, fetch_post=lambda pid: asked.append(pid))
+    assert asked == []
+    assert len(result.saved) == 4
+
+
+def test_detail_tries_are_capped_when_they_stay_hidden(tmp_path):
+    listed = [hidden_post("binary", 913000 + i) for i in range(30)]
+    asked = []
+
+    def fetch_post(post_id):
+        asked.append(post_id)
+        return hidden_post("binary", post_id)
+
+    _, result = run(listed, 5, tmp_path, fetch_post=fetch_post, max_detail_tries=3)
+    assert asked == [913000, 913001, 913002]  # 끝없이 묻지 않아요
+    assert (result.detail_tries, result.detail_filled) == (3, 0)
+    assert result.skipped[collect.SKIP_HIDDEN] == 30
+    assert "3번" in collect.explain(result, token_present=True)
+
+
+def test_detail_for_a_different_post_is_not_used(tmp_path):
+    _, result = run([hidden_post("binary", 910001)], 1, tmp_path,
+                    fetch_post=lambda pid: resolved_post("binary", pid + 1, "yes"))
+    assert result.saved == []
+    assert result.skipped[collect.SKIP_HIDDEN] == 1
 
 
 # ---------- 쪽 넘기기 ----------
@@ -359,6 +419,22 @@ def test_api_call_sends_token_only_in_header_and_asks_for_resolved_types(monkeyp
     assert "Authorization" not in calls[0][2]
 
 
+def test_single_post_call_uses_its_own_address_and_header_token(monkeypatch):
+    calls = []
+
+    def fake_get(url, params=None, headers=None, timeout=None):
+        calls.append((url, params, headers, timeout))
+        return FakeResponse(200, {"id": 46753})
+
+    monkeypatch.setattr(collect.requests, "get", fake_get)
+    assert collect.fetch_post_from_api(46753, token=FAKE_TOKEN) == {"id": 46753}
+    url, params, headers, timeout = calls[0]
+    assert url == "https://www.metaculus.com/api/posts/46753/"
+    assert headers["Authorization"] == f"Token {FAKE_TOKEN}"
+    assert FAKE_TOKEN not in url and FAKE_TOKEN not in json.dumps(params)
+    assert timeout
+
+
 def test_api_call_retries_when_busy(monkeypatch):
     replies = [FakeResponse(429), FakeResponse(503), FakeResponse(200, {"results": [1], "next": None})]
     monkeypatch.setattr(collect.requests, "get", lambda *a, **k: replies.pop(0))
@@ -379,8 +455,11 @@ def test_main_saves_writes_summary_and_hides_secrets_and_answers(tmp_path, monke
         seen_tokens.append(token)
         return FakeApi(four_good_posts())(offset, limit)
 
+    def no_detail(post_id, token):
+        raise AssertionError("빈 글이 없으면 하나씩 다시 받지 않아요")
+
     code = collect.main(["--count", "4", "--out", str(out), "--summary", str(summary)],
-                        fetch=fake_fetch)
+                        fetch=fake_fetch, fetch_post=no_detail)
     assert code == 0
     assert seen_tokens and set(seen_tokens) == {FAKE_TOKEN}
     assert len(saved_files(out)) == 4
@@ -407,19 +486,30 @@ def test_main_fails_when_it_cannot_get_enough(tmp_path, monkeypatch, capsys):
         assert token is None
         return FakeApi(hidden)(offset, limit)
 
+    detail_asked = []
+
+    def fake_fetch_post(post_id, token):
+        assert token is None
+        detail_asked.append(post_id)
+        return hidden_post("binary", post_id)
+
     summary = tmp_path / "not-yet" / "s.md"  # 아직 없는 폴더여도 만들어요
     code = collect.main(["--count", "2", "--out", str(tmp_path / "q"), "--summary", str(summary)],
-                        fetch=fake_fetch)
+                        fetch=fake_fetch, fetch_post=fake_fetch_post)
     assert code == 1
     assert saved_files(tmp_path / "q") == []
+    assert detail_asked and len(detail_asked) <= collect.MAX_DETAIL_TRIES
     assert "METACULUS_TOKEN" in capsys.readouterr().out
-    assert "저장: 0개" in summary.read_text(encoding="utf-8")
+    text = summary.read_text(encoding="utf-8")
+    assert "저장: 0개" in text
+    assert "하나씩 다시 받기" in text
 
 
 @pytest.mark.parametrize("bad", ["0", "-1", "abc", "501"])
 def test_main_rejects_silly_counts(bad, tmp_path):
     with pytest.raises(SystemExit):
-        collect.main(["--count", bad, "--out", str(tmp_path)], fetch=lambda *a: {"results": []})
+        collect.main(["--count", bad, "--out", str(tmp_path)], fetch=lambda *a: {"results": []},
+                     fetch_post=lambda *a: {})
 
 
 def test_default_folder_is_backtest_questions():

@@ -11,8 +11,9 @@ backtest/questions/<글 번호>.json 에 하나씩 저장해요. 파일 하나�
 - open_time, close_time(마감), resolve_time(해결): 미래 엿보기를 막을 기준 날짜
 
 주의: Metaculus는 로그인하지 않은 요청에는 해결된 문제의 본문, 해결 기준, 세부 조건, 정답을
-비워서 줘요. 그래서 METACULUS_TOKEN이 있어야 제대로 모여요(GitHub Actions에서 돌려요).
-비어 있는 문제는 저장하지 않고 '숨겨짐'으로 세요.
+비워서 줘요. 봇 계정 토큰으로 받은 목록도 비어 왔어요(2026-12-07). 그래서 목록에서 비어 온 글은
+공식 성적 리뷰 도구처럼 글 하나 주소(/api/posts/<번호>/)로 몇 번 더 받아 봐요. 그래도 비어 있으면
+저장하지 않고 '숨겨짐'으로 세요.
 같은 까닭으로, 모은 파일은 공개 저장소에 올리지 않아요(.gitignore). 화면 출력과 요약 파일에도
 제목·번호·날짜·글자 수만 적고, 본문과 정답 값은 적지 않아요.
 """
@@ -61,7 +62,11 @@ SKIP_UNREADABLE = "봇이 못 읽음"
 DROP_FROM_QUESTION = ("aggregations", "my_forecasts")
 DROP_FROM_POST = ("key_factors",)
 
+# 목록에서 비어 온 글을 글 하나 주소로 다시 받는 횟수 상한 (계속 비어 오면 더 묻지 않아요)
+MAX_DETAIL_TRIES = 5
+
 PageFetcher = Callable[[int, int], dict]
+PostFetcher = Callable[[int], dict]
 
 
 @dataclass
@@ -70,23 +75,19 @@ class CollectResult:
     skipped: Counter = field(default_factory=Counter)
     scanned: int = 0
     pages: int = 0
+    detail_tries: int = 0
+    detail_filled: int = 0
+    hidden_permissions: Counter = field(default_factory=Counter)
 
 
-def fetch_page_from_api(offset: int, limit: int, token: str | None, timeout: int = 30) -> dict:
-    """해결된 문제 목록 한 쪽을 받아요. 토큰은 머리글로만 보내요(주소에 넣지 않아요)."""
-    params: list[tuple[str, object]] = [
-        ("statuses", "resolved"),
-        ("order_by", "-actual_resolve_time"),
-        ("with_cp", "false"),
-        ("limit", limit),
-        ("offset", offset),
-    ] + [("forecast_type", kind) for kind in TYPES]
+def _get_json(url: str, params, token: str | None, timeout: int) -> dict:
+    """GET 한 번. 토큰은 머리글로만 보내요(주소에 넣지 않아요). 바쁘면(429, 5xx) 두 번 더 해요."""
     headers = {"Accept-Language": "en"}
     if token:
         headers["Authorization"] = f"Token {token}"
     attempts = 3
     for attempt in range(attempts):
-        response = requests.get(API_URL, params=params, headers=headers, timeout=timeout)
+        response = requests.get(url, params=params, headers=headers, timeout=timeout)
         busy = response.status_code == 429 or response.status_code >= 500
         if busy and attempt < attempts - 1:
             time.sleep(10 * (attempt + 1))
@@ -94,6 +95,23 @@ def fetch_page_from_api(offset: int, limit: int, token: str | None, timeout: int
         response.raise_for_status()
         return response.json()
     raise RuntimeError("unreachable")
+
+
+def fetch_page_from_api(offset: int, limit: int, token: str | None, timeout: int = 30) -> dict:
+    """해결된 문제 목록 한 쪽을 받아요."""
+    params: list[tuple[str, object]] = [
+        ("statuses", "resolved"),
+        ("order_by", "-actual_resolve_time"),
+        ("with_cp", "false"),
+        ("limit", limit),
+        ("offset", offset),
+    ] + [("forecast_type", kind) for kind in TYPES]
+    return _get_json(API_URL, params, token, timeout)
+
+
+def fetch_post_from_api(post_id: int, token: str | None, timeout: int = 30) -> dict:
+    """글 하나를 받아요 (/api/posts/<번호>/). 공식 성적 리뷰 도구가 해결된 문제를 받는 길이에요."""
+    return _get_json(f"{API_URL}{int(post_id)}/", None, token, timeout)
 
 
 def _blank(value) -> bool:
@@ -208,8 +226,13 @@ def collect(
     page_size: int = 50,
     max_pages: int = 10,
     now: datetime | None = None,
+    fetch_post: PostFetcher | None = None,
+    max_detail_tries: int = MAX_DETAIL_TRIES,
 ) -> CollectResult:
-    """해결된 문제를 count개 모을 때까지 쪽을 넘기며 받아 out_dir에 저장해요."""
+    """해결된 문제를 count개 모을 때까지 쪽을 넘기며 받아 out_dir에 저장해요.
+
+    fetch_post가 있으면, 목록에서 비어 온 글을 글 하나 주소로 다시 받아 봐요(최대 max_detail_tries번).
+    """
     collected_at = (now or datetime.now(timezone.utc)).strftime("%Y-%m-%dT%H:%M:%SZ")
     result = CollectResult()
     seen: set[int] = set()
@@ -225,6 +248,16 @@ def collect(
             seen.add(post_id)
             result.scanned += 1
             reason = check_post(post)
+            if reason == SKIP_HIDDEN and fetch_post and result.detail_tries < max_detail_tries:
+                result.detail_tries += 1
+                detail = fetch_post(post_id)
+                if isinstance(detail, dict) and detail.get("id") == post_id:
+                    detail_reason = check_post(detail)
+                    if detail_reason != SKIP_HIDDEN:
+                        result.detail_filled += 1
+                        post, reason = detail, detail_reason
+            if reason == SKIP_HIDDEN:
+                result.hidden_permissions[str(post.get("user_permission"))] += 1
             record = None
             if reason is None:
                 record = make_record(post, collected_at)
@@ -251,12 +284,25 @@ def explain(result: CollectResult, token_present: bool) -> str:
     lines = [f"저장 {len(result.saved)}개, 훑은 글 {result.scanned}개, 받은 쪽 {result.pages}개"]
     for reason, n in sorted(result.skipped.items()):
         lines.append(f"건너뜀 - {reason}: {n}개")
-    if result.skipped.get(SKIP_HIDDEN):
-        why = "토큰이 없어서" if not token_present else "토큰이 있는데도"
+    if result.detail_tries:
         lines.append(
-            f"참고: {why} 본문·정답이 비어 왔어요. Metaculus는 로그인 안 한 요청에 해결된 문제 내용을 "
-            "숨겨요. METACULUS_TOKEN을 넣고(GitHub Actions) 다시 돌려요."
+            f"목록에서 비어 온 글을 글 하나 주소로 하나씩 다시 받기: {result.detail_tries}번 시도, "
+            f"{result.detail_filled}번 채워짐"
         )
+    if result.hidden_permissions:
+        marks = ", ".join(f"{k} {n}개" for k, n in sorted(result.hidden_permissions.items()))
+        lines.append(f"숨겨진 글의 권한 표시(user_permission): {marks}")
+    if result.skipped.get(SKIP_HIDDEN):
+        if token_present:
+            lines.append(
+                "참고: 토큰이 있는데도 본문·정답이 비어 왔어요. 이 계정으로는 해결된 문제 내용을 "
+                "받을 수 없는 것 같아요. BLOCKED.md를 봐요."
+            )
+        else:
+            lines.append(
+                "참고: 토큰이 없어서 본문·정답이 비어 왔어요. Metaculus는 로그인 안 한 요청에 해결된 "
+                "문제 내용을 숨겨요. METACULUS_TOKEN을 넣고(GitHub Actions) 다시 돌려요."
+            )
     return "\n".join(lines)
 
 
@@ -307,7 +353,8 @@ def _count(text: str) -> int:
 
 
 def main(argv: list[str] | None = None,
-         fetch: Callable[[int, int, str | None], dict] = fetch_page_from_api) -> int:
+         fetch: Callable[[int, int, str | None], dict] = fetch_page_from_api,
+         fetch_post: Callable[[int, str | None], dict] = fetch_post_from_api) -> int:
     parser = argparse.ArgumentParser(description="해결된 Metaculus 문제를 backtest/questions/에 모아요")
     parser.add_argument("--count", type=_count, default=5, help="모을 문제 수 (기본 5)")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT_DIR, help="저장 폴더")
@@ -322,6 +369,7 @@ def main(argv: list[str] | None = None,
         count=args.count,
         out_dir=args.out,
         fetch_page=lambda offset, limit: fetch(offset, limit, token),
+        fetch_post=lambda post_id: fetch_post(post_id, token),
         page_size=page_size,
         max_pages=max_pages,
         now=started,
