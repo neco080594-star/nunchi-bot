@@ -1,0 +1,181 @@
+"""건식 실행용 가짜 AI (F010).
+
+인터넷과 키 없이 봇 전체 흐름을 돌려 보려고 만든 AI 흉내예요.
+진짜 AI(GeneralLlm)와 똑같이 생겼고, 맨 끝에서 AI 회사에 묻는 한 곳
+(`_mockable_direct_call_to_model`, 템플릿이 흉내 내라고 열어 둔 자리)만 바꿔요.
+그래서 재시도, 답 형식 맞추기(structure_output), 비용 기록은 진짜 코드가 그대로 돌아요.
+
+받은 부탁(프롬프트)을 보고 정해진 답을 해요. 모르는 부탁이면 아무 답이나 하지 않고 실패해요.
+- 조사 부탁 → 가짜 조사 글
+- 요약 부탁 → 가짜 요약
+- 예/아니오 예측 → "Probability: 35%"
+- 숫자·단계형 예측 → 범위(아래 끝~위 끝)의 10·20·40·60·80·90% 지점을 백분위 값으로
+- 객관식 예측 → 선택지 N개에 N : N-1 : ... : 1 비율
+- 답 해석(parser) 부탁 → 위 예측 글에서 숫자를 읽어 정해진 형식(JSON)으로
+날짜형 문제는 아직 대회 가짜 문제에 없어서 다루지 않아요(실패해요).
+"""
+from __future__ import annotations
+
+import ast
+import json
+import re
+
+from forecasting_tools import GeneralLlm
+from forecasting_tools.ai_models.ai_utils.response_types import TextTokenCostResponse
+
+FAKE_BINARY_PERCENT = 35
+FAKE_PERCENTILES: tuple[int, ...] = (10, 20, 40, 60, 80, 90)
+FAKE_RESEARCH = "[DRY RUN] fake research: no real news was searched. Nothing has changed yet."
+FAKE_SUMMARY = "[DRY RUN] fake summary: the research says nothing has changed yet."
+
+# 어떤 부탁인지 알아보는 글자들 (main.py와 forecasting-tools의 프롬프트에 있는 문장).
+_PARSER_MARK = "You are a data analyst helping to convert text into structured data"
+_SUMMARY_MARK = "Please summarize the following research"
+_RESEARCH_MARK = "You are an assistant to a superforecaster"
+_BINARY_MARK = 'final answer as: "Probability: ZZ%"'
+_MULTIPLE_CHOICE_MARK = "final probabilities for the N options"
+_NUMERIC_MARK = "Percentile 10: XX (lowest number value)"
+
+_NUMBER = r"(-?\d+(?:\.\d+)?)"
+
+
+class FakeLlmError(ValueError):
+    """가짜 AI가 모르는 부탁을 받았어요."""
+
+
+class FakeLlm(GeneralLlm):
+    """정해진 답을 하는 가짜 AI. 부른 횟수와 받은 부탁을 기록해요."""
+
+    def __init__(self, purpose: str) -> None:
+        # allowed_tries=1: 가짜 AI가 실패하면 기다렸다 다시 묻지 않고 바로 실패해요.
+        super().__init__(model=f"dryrun/fake-{purpose}", allowed_tries=1)
+        self.purpose = purpose
+        self.calls = 0
+        self.prompts: list[str] = []
+
+    async def _mockable_direct_call_to_model(self, prompt) -> TextTokenCostResponse:  # type: ignore[override]
+        text = prompt if isinstance(prompt, str) else str(prompt)
+        self.calls += 1
+        self.prompts.append(text)
+        answer = fake_answer(text)
+        return TextTokenCostResponse(
+            data=answer,
+            prompt_tokens_used=0,
+            completion_tokens_used=0,
+            total_tokens_used=0,
+            model=self.model,
+            cost=0.0,
+        )
+
+
+def fake_llms() -> dict[str, FakeLlm]:
+    """봇이 쓰는 네 가지 AI 자리를 모두 가짜로 채워요."""
+    return {purpose: FakeLlm(purpose) for purpose in ("default", "researcher", "summarizer", "parser")}
+
+
+def fake_answer(prompt: str) -> str:
+    # 답 해석 부탁에는 예측 글이 통째로 들어 있어서 맨 먼저 봐요.
+    if _PARSER_MARK in prompt:
+        return _parse(prompt)
+    if _SUMMARY_MARK in prompt:
+        return FAKE_SUMMARY
+    if _RESEARCH_MARK in prompt:
+        return FAKE_RESEARCH
+    if _BINARY_MARK in prompt:
+        return _reasoning(f"Probability: {FAKE_BINARY_PERCENT}%")
+    if _MULTIPLE_CHOICE_MARK in prompt:
+        return _reasoning(_multiple_choice_answer(prompt))
+    if _NUMERIC_MARK in prompt:
+        return _reasoning(_numeric_answer(prompt))
+    raise FakeLlmError(f"가짜 AI가 모르는 부탁이에요: {prompt[:200]!r}")
+
+
+def _reasoning(final_answer: str) -> str:
+    return (
+        "[DRY RUN] fake forecaster. This text was written by the dry-run fake AI, not a model.\n"
+        "(a) Time left: unknown in a dry run.\n"
+        "(b) Status quo: nothing changes.\n\n"
+        f"{final_answer}"
+    )
+
+
+# ---- 예측 글 만들기 ------------------------------------------------------------
+
+
+def _multiple_choice_answer(prompt: str) -> str:
+    match = re.search(r"The options are: (\[.*\])", prompt)
+    if not match:
+        raise FakeLlmError("객관식 부탁에서 선택지 목록을 못 찾았어요")
+    options = ast.literal_eval(match.group(1))
+    weights = list(range(len(options), 0, -1))
+    total = sum(weights)
+    return "\n".join(
+        f"{option}: {weight / total * 100:.1f}%" for option, weight in zip(options, weights)
+    )
+
+
+def _numeric_answer(prompt: str) -> str:
+    low = _bound(prompt, "lower")
+    high = _bound(prompt, "higher")
+    lines = []
+    for percentile in FAKE_PERCENTILES:
+        value = low + (high - low) * percentile / 100
+        lines.append(f"Percentile {percentile}: {_plain_number(value)}")
+    return "\n".join(lines)
+
+
+def _bound(prompt: str, side: str) -> float:
+    # main.py의 범위 문장: "can not be lower than 0.0" 또는 "likely not higher than 12.0"
+    match = re.search(rf"not (?:be )?{side} than {_NUMBER}", prompt)
+    if not match:
+        raise FakeLlmError(f"숫자형 부탁에서 범위({side})를 못 찾았어요")
+    return float(match.group(1))
+
+
+def _plain_number(value: float) -> str:
+    # 과학 표기(1e+06) 없이, 끝의 0은 떼고 적어요.
+    return f"{value:.6f}".rstrip("0").rstrip(".")
+
+
+# ---- 답 해석 (parser) ---------------------------------------------------------
+
+
+def _parse(prompt: str) -> str:
+    type_match = re.search(r"python parsable type:\s*\n\s*(.+)", prompt)
+    text_match = re.search(r"START TEXT[<> ]*(.*?)[<> ]*END TEXT", prompt, re.S)
+    if not type_match or not text_match:
+        raise FakeLlmError("답 해석 부탁의 모양이 달라요")
+    wanted = type_match.group(1)
+    text = text_match.group(1)
+
+    if "BinaryPrediction" in wanted:
+        found = re.findall(rf"Probability:\s*{_NUMBER}\s*%", text)
+        if not found:
+            raise FakeLlmError("예측 글에 'Probability: ..%'가 없어요")
+        return json.dumps({"prediction_in_decimal": float(found[-1]) / 100})
+
+    if "PredictedOptionList" in wanted:
+        found = re.findall(rf"^(.+?):\s*{_NUMBER}%\s*$", text, re.M)
+        if not found:
+            raise FakeLlmError("예측 글에 선택지 확률이 없어요")
+        return json.dumps(
+            {
+                "predicted_options": [
+                    {"option_name": name.strip(), "probability": float(p) / 100}
+                    for name, p in found
+                ]
+            }
+        )
+
+    if "DatePercentile" in wanted:
+        raise FakeLlmError("가짜 AI는 날짜형 답을 해석하지 않아요")
+
+    if "Percentile" in wanted:
+        found = re.findall(rf"Percentile\s+(\d+):\s*{_NUMBER}", text)
+        if not found:
+            raise FakeLlmError("예측 글에 백분위 값이 없어요")
+        return json.dumps(
+            [{"percentile": int(p) / 100, "value": float(v)} for p, v in found]
+        )
+
+    raise FakeLlmError(f"가짜 AI가 모르는 답 형식이에요: {wanted}")
