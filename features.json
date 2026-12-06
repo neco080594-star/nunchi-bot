@@ -50,7 +50,7 @@
       "needs": "workspace",
       "description": "대회·컵 자동 실행 워크플로가 config/live.txt가 on일 때만 예측을 올리게 되어 있다",
       "test": "YAML 문법 검사 통과, gate 작업이 live.txt를 읽음",
-      "passes": false
+      "passes": true
     },
     {
       "id": "F006",

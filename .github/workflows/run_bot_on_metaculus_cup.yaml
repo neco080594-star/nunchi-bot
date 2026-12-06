@@ -21,7 +21,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: check
-        run: echo "live=$(tr -d '[:space:]' < config/live.txt 2>/dev/null || echo off)" >> "$GITHUB_OUTPUT"
+        # GitHub의 == 비교는 대소문자를 가리지 않아서 'ON'도 on으로 통과해요.
+        # 그래서 공백을 지운 값이 정확히 소문자 on일 때만 on, 나머지(오타, 빈 파일, 파일 없음)는 off를 내보내요.
+        run: |
+          value="$(tr -d '[:space:]' 2>/dev/null < config/live.txt || true)"
+          if [ "$value" = "on" ]; then live=on; else live=off; fi
+          echo "config/live.txt = '${value}' -> live=${live}"
+          echo "live=${live}" >> "$GITHUB_OUTPUT"
   forecast_job:
     needs: gate
     if: needs.gate.outputs.live == 'on'
