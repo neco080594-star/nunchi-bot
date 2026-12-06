@@ -14,6 +14,7 @@ uv sync --locked --quiet
 echo "[2/5] 문법 검사"
 targets="main.py bot_helpers.py"
 [ -d bot ] && targets="$targets bot"
+[ -d backtest ] && targets="$targets backtest"
 uv run python -m compileall -q $targets >/dev/null
 
 echo "[3/5] 단위 시험"

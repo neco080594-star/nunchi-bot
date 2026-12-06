@@ -1,6 +1,8 @@
 ###  Specific to Project ###
 benchmarks/
 sandbox.py
+# 모은 과거 문제(본문·정답)는 로그인해야 보이는 내용이라 공개 저장소에 올리지 않아요 (F011, backtest/questions/README.md)
+backtest/questions/*.json
 
 
 ### General gitignore ###

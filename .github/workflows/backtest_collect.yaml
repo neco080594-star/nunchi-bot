@@ -1,0 +1,80 @@
+name: Backtest question collection
+
+# AI 직원이 커밋 메시지에 [collect]를 넣어 main에 올리면,
+# 해결된 Metaculus 문제를 METACULUS_TOKEN으로 모아 보고(F011, backtest/collect.py),
+# 요약만 test-results 가지의 collect_latest.md에 올려요.
+# 모은 문제 파일(본문·정답)은 로그인해야 보이는 내용이라 공개 가지에 올리지 않아요.
+# AI 키를 쓰지 않아서 AI 비용은 0이에요.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[collect]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      METACULUS_TOKEN: ${{ secrets.METACULUS_TOKEN }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.3.0
+        with:
+          version: "0.13.1"
+      - name: Install dependencies
+        run: uv sync --locked
+      # 화면에는 번호·유형·날짜·제목만 찍어요. 본문과 정답 값은 찍지 않아요 (공개 기록이라서).
+      - name: Collect resolved questions
+        id: collect
+        continue-on-error: true
+        run: uv run python -m backtest.collect --count 5 --summary collect_latest.md
+      - name: Note outcome
+        if: always()
+        env:
+          SHA: ${{ github.sha }}
+          OUTCOME: ${{ steps.collect.outcome }}
+        run: |
+          if [ ! -f collect_latest.md ]; then
+            printf '# 과거 문제 수집 결과\n\n- 커밋: %s\n- 결과: 요약 없음 (Actions 기록 확인)\n' "$SHA" > collect_latest.md
+          fi
+          printf '\n- 수집 단계 결과(Actions): %s\n' "$OUTCOME" >> collect_latest.md
+      - name: Publish summary to test-results branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ github.sha }}
+        run: |
+          stamp=$(date -u +%Y%m%d-%H%M)
+          mkdir -p "$RUNNER_TEMP/results" && cd "$RUNNER_TEMP/results"
+          git init -q
+          git config user.name "nunchi-bot-ci"
+          git config user.email "actions@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q origin test-results; then
+            git checkout -q -b test-results FETCH_HEAD
+          else
+            git checkout -q --orphan test-results
+          fi
+          mkdir -p runs
+          cp "$GITHUB_WORKSPACE/collect_latest.md" collect_latest.md
+          cp collect_latest.md "runs/collect-${stamp}-${SHA:0:7}.md"
+          git add collect_latest.md "runs/collect-${stamp}-${SHA:0:7}.md"
+          git commit -qm "collect result ${SHA:0:7} (${stamp} UTC)"
+          # 시험 실행과 같은 때 올리면 밀릴 수 있어서, 최신을 받아 다시 한 번 올려요.
+          git push -q origin test-results || {
+            git fetch -q origin test-results && git rebase -q FETCH_HEAD && git push -q origin test-results
+          }
