@@ -33,6 +33,10 @@ jobs:
       ASKNEWS_SECRET: ${{ secrets.ASKNEWS_SECRET }}
       KEENABLE_API_KEY: ${{ secrets.KEENABLE_API_KEY }}
     steps:
+      # 실행 시각을 latest.md에 적으려고 맨 처음에 시작 시각(유닉스 초)을 기록해요.
+      - name: Record start time
+        id: clock
+        run: echo "started_at=$(date -u +%s)" >> "$GITHUB_OUTPUT"
       - name: Check out repository
         uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -62,46 +66,22 @@ jobs:
           start=$(date +%s)
           uv run python main.py --mode test_questions 2>&1 | tee run.log
           echo "seconds=$(( $(date +%s) - start ))" >> "$GITHUB_OUTPUT"
+      # latest.md(실행 시각, 커밋, 결과 요약, 로그 끝부분)는 bot/run_report.py가 써요.
+      # 표준 라이브러리만 써서 의존성 설치가 실패해도 돌아요. 비밀값은 가려요.
       - name: Write summary
         if: always()
         env:
           OUTCOME: ${{ steps.run.outcome }}
           MISSING: ${{ steps.keys.outputs.missing }}
           SECONDS_TAKEN: ${{ steps.run.outputs.seconds }}
+          STARTED_AT: ${{ steps.clock.outputs.started_at }}
           SHA: ${{ github.sha }}
           COMMIT_MSG: ${{ github.event.head_commit.message }}
         run: |
           touch run.log
-          python3 - <<'PY'
-          import os
-          log = open("run.log", encoding="utf-8", errors="replace").read()
-          # 비밀값이 로그에 섞였을 경우를 대비해 실제 값을 가려요.
-          for name in ["METACULUS_TOKEN", "PERPLEXITY_API_KEY", "EXA_API_KEY", "OPENAI_API_KEY",
-                       "OPENROUTER_API_KEY", "ANTHROPIC_API_KEY", "ASKNEWS_CLIENT_ID",
-                       "ASKNEWS_SECRET", "KEENABLE_API_KEY"]:
-              value = os.environ.get(name, "")
-              if len(value) >= 6:
-                  log = log.replace(value, "[가림]")
-          tail = "\n".join(log.splitlines()[-150:])
-          missing = os.environ.get("MISSING", "").strip()
-          outcome = os.environ.get("OUTCOME") or ("skipped" if missing else "unknown")
-          lines = [
-              "# 시험 실행 결과",
-              "",
-              f"- 커밋: {os.environ.get('SHA', '')}",
-              f"- 커밋 메시지: {os.environ.get('COMMIT_MSG', '').splitlines()[0] if os.environ.get('COMMIT_MSG') else '(수동 실행)'}",
-              f"- 결과: {outcome}",
-              f"- 걸린 시간(초): {os.environ.get('SECONDS_TAKEN') or '-'}",
-              f"- 없는 키: {missing or '없음'}",
-              "",
-              "## 로그 끝부분 (최대 150줄)",
-              "",
-              "```",
-              tail,
-              "```",
-          ]
-          open("latest.md", "w", encoding="utf-8").write("\n".join(lines) + "\n")
-          PY
+          if ! python3 -I bot/run_report.py; then
+            printf '# 시험 실행 결과\n\n- 커밋: %s\n- 결과: 요약 만들기 실패 (bot/run_report.py 오류, Actions 기록 확인)\n' "$SHA" > latest.md
+          fi
       - name: Publish to test-results branch
         if: always()
         env:

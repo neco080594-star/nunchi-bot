@@ -1,0 +1,184 @@
+"""시험 실행 결과 파일(latest.md)을 써요 (F006).
+
+builder_test.yaml이 봇을 시험 구역에서 돌린 뒤 이 파일을 스크립트로 실행해요.
+    python3 bot/run_report.py
+지금 폴더의 run.log(봇 출력)와 환경 변수를 읽어 latest.md를 만들어요.
+다음 세션의 AI 직원과 감독은 이 파일만 보고 판단해요.
+
+Actions에서는 저장소 부품 없이 파이썬 3.11 표준 라이브러리만으로 돌아요.
+그래서 다른 저장소 모듈이나 바깥 패키지를 불러오지 않아요.
+
+환경 변수
+- SHA, COMMIT_MSG: 어느 커밋의 시험인지 (COMMIT_MSG가 없으면 손 실행)
+- OUTCOME: 봇 실행 단계의 결과 (success / failure / 빈 값)
+- MISSING: 없는 키 이름들 (있으면 봇을 돌리지 않았어요)
+- SECONDS_TAKEN: 봇 실행에 걸린 초
+- STARTED_AT: 워크플로가 시작한 시각 (유닉스 초)
+- 비밀값 이름들(SECRET_NAMES): 로그에 섞였을 때 가리려고 읽어요
+"""
+from __future__ import annotations
+
+import os
+import re
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Mapping, Optional
+
+# 한국은 서머타임이 없어서 늘 UTC+9예요.
+KST = timezone(timedelta(hours=9), "KST")
+LOG_TAIL_LINES = 150
+UNKNOWN = "알 수 없음"
+
+SECRET_NAMES = (
+    "METACULUS_TOKEN",
+    "PERPLEXITY_API_KEY",
+    "EXA_API_KEY",
+    "OPENAI_API_KEY",
+    "OPENROUTER_API_KEY",
+    "ANTHROPIC_API_KEY",
+    "ASKNEWS_CLIENT_ID",
+    "ASKNEWS_SECRET",
+    "KEENABLE_API_KEY",
+)
+
+# 봇 출력에서 읽는 줄들 (main.py의 print_run_summary_banner, bot/cost_guard.py).
+_PUBLISH = re.compile(r"Running mode=\S+, publish=(yes|no)")
+# 요약 상자의 줄은 앞이 띄어쓰기로 들여 써 있어요. 템플릿 로그의 '✅ URL:'·'❌ Exception:' 줄은
+# 들여쓰기가 없어서 세지 않아요. (\s는 줄바꿈까지 삼켜 빈 줄 다음 줄을 잘못 세서 안 써요.)
+_SUCCESS_LINE = re.compile(r"^[ \t]+✅ https?://\S+(.*)$", re.MULTILINE)
+_FAILED_LINE = re.compile(r"^[ \t]+❌ \w+: ", re.MULTILINE)
+_MINOR_ERRORS = re.compile(r"\(with (\d+) minor error\(s\)\)")
+_BANNER_HEADLINE = re.compile(
+    r"(🎉  Bot \S+|⚠️   Partial —|❌  All \d+ attempt\(s\) failed|ℹ️   No new questions)"
+)
+_COST = re.compile(r"💰 이번 실행 AI 비용: (\$[0-9.]+)")
+_SKIPPED_SOME = re.compile(r"비용 상한으로 건너뛴 문제 (\d+)개")
+_SKIPPED_NONE = re.compile(r"비용 상한으로 건너뛴 문제: 없음")
+
+
+@dataclass
+class LogSummary:
+    """봇 출력에서 뽑은 결과 요약. 찾지 못한 값은 None(알 수 없음)이에요."""
+
+    published: Optional[bool] = None
+    succeeded: Optional[int] = None
+    failed: Optional[int] = None
+    with_minor_errors: Optional[int] = None
+    cost_usd: Optional[str] = None
+    cost_skipped: Optional[int] = None
+
+
+def format_time(moment: datetime) -> str:
+    """'2026-12-06 13:10 KST (2026-12-06 04:10 UTC)' 꼴로 써요."""
+    kst = moment.astimezone(KST).strftime("%Y-%m-%d %H:%M")
+    utc = moment.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M")
+    return f"{kst} KST ({utc} UTC)"
+
+
+def _parse_epoch(value: str) -> Optional[datetime]:
+    value = (value or "").strip()
+    if not value.isdigit():
+        return None
+    return datetime.fromtimestamp(int(value), tz=timezone.utc)
+
+
+def summarize_log(log: str) -> LogSummary:
+    summary = LogSummary()
+    publish = _PUBLISH.findall(log)
+    if publish:
+        summary.published = publish[-1] == "yes"
+    # 봇이 끝까지 가서 마지막 요약을 찍었을 때만 개수를 믿어요.
+    # 요약이 없으면 '0건'이 아니라 '알 수 없음'이에요.
+    if _BANNER_HEADLINE.search(log):
+        successes = _SUCCESS_LINE.findall(log)
+        summary.succeeded = len(successes)
+        summary.failed = len(_FAILED_LINE.findall(log))
+        summary.with_minor_errors = sum(1 for rest in successes if _MINOR_ERRORS.search(rest))
+    costs = _COST.findall(log)
+    if costs:
+        summary.cost_usd = costs[-1]
+    skipped = _SKIPPED_SOME.findall(log)
+    if skipped:
+        summary.cost_skipped = int(skipped[-1])
+    elif _SKIPPED_NONE.search(log):
+        summary.cost_skipped = 0
+    return summary
+
+
+def _mask(text: str, env: Mapping[str, str]) -> str:
+    for name in SECRET_NAMES:
+        value = env.get(name, "")
+        if len(value) >= 6:
+            text = text.replace(value, "[가림]")
+    return text
+
+
+def _count(value: Optional[int], unit: str) -> str:
+    return UNKNOWN if value is None else f"{value}{unit}"
+
+
+def _verdict(summary: LogSummary, outcome: str, missing: str) -> str:
+    if missing:
+        return f"키가 없어 봇을 돌리지 않음 ({missing})"
+    if summary.succeeded is None:
+        return f"봇이 마지막 요약까지 가지 못함 (결과: {outcome}). 아래 로그를 보세요"
+    action = "제출" if summary.published is not False else "건식으로 만듦"
+    return f"예측 {summary.succeeded}건 {action}, 실패 {summary.failed}건"
+
+
+def build_report(log: str, env: Mapping[str, str], now: datetime) -> str:
+    log = _mask(log, env)
+    missing = env.get("MISSING", "").strip()
+    outcome = env.get("OUTCOME") or ("skipped" if missing else "unknown")
+    commit_msg = _mask(env.get("COMMIT_MSG", ""), env)
+    first_line = commit_msg.splitlines()[0] if commit_msg.strip() else "(수동 실행)"
+    started = _parse_epoch(env.get("STARTED_AT", ""))
+    summary = summarize_log(log)
+
+    if summary.succeeded is None:
+        succeeded = UNKNOWN
+    elif summary.published is False:
+        succeeded = f"{summary.succeeded}건 (건식 실행, 제출 안 함)"
+    else:
+        succeeded = f"{summary.succeeded}건 (시험 구역에 제출함)"
+
+    tail = "\n".join(log.splitlines()[-LOG_TAIL_LINES:])
+    lines = [
+        "# 시험 실행 결과",
+        "",
+        f"- 실행 시작: {format_time(started) if started else UNKNOWN}",
+        f"- 요약 작성: {format_time(now)}",
+        f"- 커밋: {env.get('SHA', '')}",
+        f"- 커밋 메시지: {first_line}",
+        f"- 결과: {outcome}",
+        f"- 걸린 시간(초): {env.get('SECONDS_TAKEN') or '-'}",
+        f"- 없는 키: {missing or '없음'}",
+        "",
+        "## 결과 요약",
+        "",
+        f"- 한 줄 판정: {_verdict(summary, outcome, missing)}",
+        f"- 성공한 예측: {succeeded}",
+        f"- 실패한 문제: {_count(summary.failed, '건')}",
+        f"- 작은 오류가 붙은 예측: {_count(summary.with_minor_errors, '건')}",
+        f"- 이번 실행 AI 비용: {summary.cost_usd or UNKNOWN}",
+        f"- 비용 상한으로 건너뛴 문제: {_count(summary.cost_skipped, '개')}",
+        "",
+        f"## 로그 끝부분 (최대 {LOG_TAIL_LINES}줄)",
+        "",
+        "```",
+        tail,
+        "```",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def main() -> None:
+    log_path = Path("run.log")
+    log = log_path.read_text(encoding="utf-8", errors="replace") if log_path.exists() else ""
+    report = build_report(log, os.environ, now=datetime.now(timezone.utc))
+    Path("latest.md").write_text(report, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
