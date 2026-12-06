@@ -1,0 +1,89 @@
+{
+  "id": 900001,
+  "title": "Will the fictional city of Nunchiville open its second subway line before January 1, 2030?",
+  "short_title": "Nunchiville subway Line 2 by 2030",
+  "slug": "nunchiville-subway-line-2-by-2030",
+  "author_username": "nunchi-test-fixture",
+  "projects": {
+    "tournament": [
+      {
+        "id": 900000,
+        "slug": "bot-testing-area",
+        "name": "Bot Testing Area (fake copy for tests)",
+        "type": "tournament"
+      }
+    ],
+    "default_project": {
+      "id": 900000,
+      "slug": "bot-testing-area",
+      "name": "Bot Testing Area (fake copy for tests)",
+      "type": "tournament",
+      "visibility": "not_in_main_feed"
+    },
+    "category": []
+  },
+  "created_at": "2026-11-28T00:00:00Z",
+  "published_at": "2026-11-30T00:00:00Z",
+  "curation_status": "approved",
+  "status": "open",
+  "resolved": false,
+  "open_time": "2026-12-01T00:00:00Z",
+  "scheduled_close_time": "2029-12-01T00:00:00Z",
+  "scheduled_resolve_time": "2030-01-01T00:00:00Z",
+  "actual_close_time": null,
+  "nr_forecasters": 0,
+  "forecasts_count": 0,
+  "comment_count": 0,
+  "question": {
+    "id": 900101,
+    "post_id": 900001,
+    "title": "Will the fictional city of Nunchiville open its second subway line before January 1, 2030?",
+    "type": "binary",
+    "status": "open",
+    "created_at": "2026-11-28T00:00:00Z",
+    "open_time": "2026-12-01T00:00:00Z",
+    "cp_reveal_time": "2026-12-03T00:00:00Z",
+    "scheduled_close_time": "2029-12-01T00:00:00Z",
+    "scheduled_resolve_time": "2030-01-01T00:00:00Z",
+    "actual_close_time": null,
+    "actual_resolve_time": null,
+    "resolution_set_time": null,
+    "resolution": null,
+    "description": "Nunchiville is a fictional city. Its first subway line opened in 2019. Construction of Line 2 started in March 2025, and the city transit office says trial runs are planned for late 2028. Past subway projects in the region opened 1 to 3 years later than first planned. (Fictional test question for offline tests. It does not describe the real world.)",
+    "resolution_criteria": "This question resolves Yes if Line 2 of the Nunchiville subway begins regular passenger service before January 1, 2030, as announced by the Nunchiville Transit Office. It resolves No otherwise.",
+    "fine_print": "Trial runs, test rides, or opening ceremonies without regular passenger service do not count. If only part of Line 2 opens for regular passenger service, this question still resolves Yes.",
+    "unit": "",
+    "label": "",
+    "options": null,
+    "group_variable": "",
+    "open_upper_bound": null,
+    "open_lower_bound": null,
+    "scaling": {
+      "range_min": null,
+      "range_max": null,
+      "nominal_min": null,
+      "nominal_max": null,
+      "zero_point": null,
+      "open_upper_bound": null,
+      "open_lower_bound": null,
+      "inbound_outcome_count": null,
+      "continuous_range": null
+    },
+    "include_bots_in_aggregates": true,
+    "question_weight": 1.0,
+    "default_score_type": "peer",
+    "default_aggregation_method": "recency_weighted",
+    "aggregations": {
+      "recency_weighted": {
+        "history": [],
+        "latest": null,
+        "score_data": {}
+      }
+    },
+    "my_forecasts": {
+      "history": [],
+      "latest": null,
+      "score_data": {}
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "id": 900003,
+  "title": "How many gold medals will the fictional Nunchiville team win at the 2029 Regional Games?",
+  "short_title": "Nunchiville gold medals 2029 Regional Games",
+  "slug": "nunchiville-gold-medals-2029-regional-games",
+  "author_username": "nunchi-test-fixture",
+  "projects": {
+    "tournament": [
+      {
+        "id": 900000,
+        "slug": "bot-testing-area",
+        "name": "Bot Testing Area (fake copy for tests)",
+        "type": "tournament"
+      }
+    ],
+    "default_project": {
+      "id": 900000,
+      "slug": "bot-testing-area",
+      "name": "Bot Testing Area (fake copy for tests)",
+      "type": "tournament",
+      "visibility": "not_in_main_feed"
+    },
+    "category": []
+  },
+  "created_at": "2026-11-28T00:00:00Z",
+  "published_at": "2026-11-30T00:00:00Z",
+  "curation_status": "approved",
+  "status": "open",
+  "resolved": false,
+  "open_time": "2026-12-01T00:00:00Z",
+  "scheduled_close_time": "2029-07-01T00:00:00Z",
+  "scheduled_resolve_time": "2029-08-31T00:00:00Z",
+  "actual_close_time": null,
+  "nr_forecasters": 0,
+  "forecasts_count": 0,
+  "comment_count": 0,
+  "question": {
+    "id": 900103,
+    "post_id": 900003,
+    "title": "How many gold medals will the fictional Nunchiville team win at the 2029 Regional Games?",
+    "type": "discrete",
+    "status": "open",
+    "created_at": "2026-11-28T00:00:00Z",
+    "open_time": "2026-12-01T00:00:00Z",
+    "cp_reveal_time": "2026-12-03T00:00:00Z",
+    "scheduled_close_time": "2029-07-01T00:00:00Z",
+    "scheduled_resolve_time": "2029-08-31T00:00:00Z",
+    "actual_close_time": null,
+    "actual_resolve_time": null,
+    "resolution_set_time": null,
+    "resolution": null,
+    "description": "The Nunchiville team is a fictional sports team. It won 3 gold medals at the 2021 Regional Games, 5 in 2023 and 4 in 2025. The 2029 Regional Games are scheduled for July 10 to July 20, 2029. (Fictional test question for offline tests. It does not describe the real world.)",
+    "resolution_criteria": "This question resolves to the number of gold medals won by the Nunchiville team at the 2029 Regional Games, according to the official medal table.",
+    "fine_print": "The medal table as shown on August 31, 2029 is used, so medals stripped or reassigned before that date are counted as shown then. A team event counts as one medal.",
+    "unit": "medals",
+    "label": "",
+    "options": null,
+    "group_variable": "",
+    "open_upper_bound": true,
+    "open_lower_bound": false,
+    "scaling": {
+      "range_min": -0.5,
+      "range_max": 12.5,
+      "nominal_min": 0,
+      "nominal_max": 12,
+      "zero_point": null,
+      "open_upper_bound": true,
+      "open_lower_bound": false,
+      "inbound_outcome_count": 13,
+      "continuous_range": null
+    },
+    "include_bots_in_aggregates": true,
+    "question_weight": 1.0,
+    "default_score_type": "peer",
+    "default_aggregation_method": "recency_weighted",
+    "aggregations": {
+      "recency_weighted": {
+        "history": [],
+        "latest": null,
+        "score_data": {}
+      }
+    },
+    "my_forecasts": {
+      "history": [],
+      "latest": null,
+      "score_data": {}
+    }
+  }
+}

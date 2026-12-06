@@ -1,0 +1,89 @@
+{
+  "id": 900002,
+  "title": "How many visitors will the fictional Nunchiville Science Museum report for calendar year 2029?",
+  "short_title": "Nunchiville Science Museum visitors 2029",
+  "slug": "nunchiville-science-museum-visitors-2029",
+  "author_username": "nunchi-test-fixture",
+  "projects": {
+    "tournament": [
+      {
+        "id": 900000,
+        "slug": "bot-testing-area",
+        "name": "Bot Testing Area (fake copy for tests)",
+        "type": "tournament"
+      }
+    ],
+    "default_project": {
+      "id": 900000,
+      "slug": "bot-testing-area",
+      "name": "Bot Testing Area (fake copy for tests)",
+      "type": "tournament",
+      "visibility": "not_in_main_feed"
+    },
+    "category": []
+  },
+  "created_at": "2026-11-28T00:00:00Z",
+  "published_at": "2026-11-30T00:00:00Z",
+  "curation_status": "approved",
+  "status": "open",
+  "resolved": false,
+  "open_time": "2026-12-01T00:00:00Z",
+  "scheduled_close_time": "2029-12-31T00:00:00Z",
+  "scheduled_resolve_time": "2030-03-01T00:00:00Z",
+  "actual_close_time": null,
+  "nr_forecasters": 0,
+  "forecasts_count": 0,
+  "comment_count": 0,
+  "question": {
+    "id": 900102,
+    "post_id": 900002,
+    "title": "How many visitors will the fictional Nunchiville Science Museum report for calendar year 2029?",
+    "type": "numeric",
+    "status": "open",
+    "created_at": "2026-11-28T00:00:00Z",
+    "open_time": "2026-12-01T00:00:00Z",
+    "cp_reveal_time": "2026-12-03T00:00:00Z",
+    "scheduled_close_time": "2029-12-31T00:00:00Z",
+    "scheduled_resolve_time": "2030-03-01T00:00:00Z",
+    "actual_close_time": null,
+    "actual_resolve_time": null,
+    "resolution_set_time": null,
+    "resolution": null,
+    "description": "The Nunchiville Science Museum is a fictional museum. It reported 312,000 visitors in 2024 and 355,000 in 2025. A new planetarium wing is scheduled to open in 2028. (Fictional test question for offline tests. It does not describe the real world.)",
+    "resolution_criteria": "This question resolves to the total number of museum visitors from January 1 to December 31, 2029, as stated in the museum's annual report.",
+    "fine_print": "If the annual report is not published by March 1, 2030, the figure from the Nunchiville culture department will be used. Visitors on free-entry days are included.",
+    "unit": "visitors",
+    "label": "",
+    "options": null,
+    "group_variable": "",
+    "open_upper_bound": true,
+    "open_lower_bound": false,
+    "scaling": {
+      "range_min": 100000.0,
+      "range_max": 900000.0,
+      "nominal_min": 100000.0,
+      "nominal_max": 900000.0,
+      "zero_point": null,
+      "open_upper_bound": true,
+      "open_lower_bound": false,
+      "inbound_outcome_count": 200,
+      "continuous_range": null
+    },
+    "include_bots_in_aggregates": true,
+    "question_weight": 1.0,
+    "default_score_type": "peer",
+    "default_aggregation_method": "recency_weighted",
+    "aggregations": {
+      "recency_weighted": {
+        "history": [],
+        "latest": null,
+        "score_data": {}
+      }
+    },
+    "my_forecasts": {
+      "history": [],
+      "latest": null,
+      "score_data": {}
+    }
+  }
+}
