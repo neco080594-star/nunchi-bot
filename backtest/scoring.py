@@ -22,8 +22,17 @@ outcome은 저장 파일의 정답 글자("yes"/"no") 또는 True/False예요.
 - cdf는 봇이 내는 누적 분포 그대로예요: [p.percentile for p in 분포.cdf] (길이 N + 1).
 - question은 템플릿 문제 객체(NumericQuestion, DiscreteQuestion)예요.
 - outcome은 저장 파일의 정답 글자("523000.0", "3", "below_lower_bound", "above_upper_bound") 또는 숫자예요.
+
+객관식 문제 (F015):
+- multiple_choice_baseline_score(prediction, outcome, question) = 100 × ln(정답 선택지 확률 × N) ÷ ln N.
+  N은 선택지 수. 숫자형과 같은 대회 방식 '기준 점수'예요. 1/N씩 고르게 주면 0점, 정답에 100%면 +100점.
+  선택지 2개면 예/아니오 기준 점수(100 × (log2 p + 1))와 같아요.
+- prediction은 봇 예측 객체(PredictedOptionList) 그대로나 {선택지 이름: 확률} 사전이에요.
+  선택지 이름이 문제와 정확히 같아야 하고, 확률은 0~1, 합은 1이어야 해요.
+- outcome은 저장 파일의 정답 글자(선택지 이름 그대로)예요. question은 템플릿 문제 객체(MultipleChoiceQuestion).
 """
 import math
+from collections.abc import Mapping
 from numbers import Real
 
 # Metaculus가 예/아니오 예측으로 받는 범위 (템플릿 metaculus_client의 제출 검사와 같음)
@@ -169,3 +178,65 @@ def numeric_baseline_score(cdf, outcome, question) -> float:
         open_bounds = int(bool(question.open_lower_bound)) + int(bool(question.open_upper_bound))
         baseline = (1.0 - OUT_OF_BOUNDS_BASELINE * open_bounds) / n
     return 100.0 * math.log(mass / baseline) / 2.0
+
+
+# ----- 객관식 (F015) -----
+
+# 선택지 확률 합이 1과 이만큼까지 달라도 소수점 오차로 봐요 (봇 예측은 합이 1로 맞춰져 와요).
+_MC_SUM_TOLERANCE = 1e-6
+
+
+def _prediction_pairs(prediction) -> list[tuple[str, object]]:
+    """봇 예측 객체(PredictedOptionList)나 {선택지: 확률} 사전을 (선택지, 확률) 목록으로 바꿔요."""
+    if hasattr(prediction, "predicted_options"):
+        return [(o.option_name, o.probability) for o in prediction.predicted_options]
+    if isinstance(prediction, Mapping):
+        return list(prediction.items())
+    raise ValueError(
+        f"객관식 예측은 봇 예측 객체나 {{선택지 이름: 확률}} 사전이어야 해요: {type(prediction).__name__}"
+    )
+
+
+def _check_option_probabilities(prediction, options: list[str]) -> dict[str, float]:
+    pairs = _prediction_pairs(prediction)
+    names = [name for name, _ in pairs]
+    if len(set(names)) != len(names):
+        raise ValueError(f"예측에 같은 선택지가 두 번 나와요: {names}")
+    if set(names) != set(options):
+        missing = [o for o in options if o not in names]
+        extra = [n for n in names if n not in options]
+        raise ValueError(f"예측 선택지가 문제와 달라요. 빠짐: {missing}, 문제에 없음: {extra}")
+    probs = {}
+    for name, p in pairs:
+        if isinstance(p, bool) or not isinstance(p, Real):
+            raise ValueError(f"선택지 확률은 0~1 사이 숫자여야 해요: {name}={p!r}")
+        p = float(p)
+        if not 0.0 <= p <= 1.0:  # nan도 여기서 걸려요
+            raise ValueError(f"선택지 확률은 0~1 사이 숫자여야 해요 (40%는 0.4): {name}={p!r}")
+        probs[name] = p
+    total = sum(probs.values())
+    if abs(total - 1.0) > _MC_SUM_TOLERANCE:
+        raise ValueError(f"선택지 확률의 합이 1이 아니에요: {total}")
+    return probs
+
+
+def multiple_choice_baseline_score(prediction, outcome, question) -> float:
+    """대회 방식 기준 점수 = 100 × ln(정답 선택지 확률 × 선택지 수) ÷ ln(선택지 수). 높을수록 좋아요.
+
+    모든 선택지에 1/N씩이면 0점, 정답에 100%면 +100점. 선택지 2개면 예/아니오 기준 점수와 같아요.
+    prediction: 봇 예측 객체(PredictedOptionList) 그대로, 또는 {선택지 이름: 확률} 사전.
+    outcome: 저장 파일의 정답 글자(선택지 이름 그대로). question: 템플릿 문제 객체(MultipleChoiceQuestion).
+    """
+    options = list(question.options)
+    if len(options) < 2:
+        raise ValueError(f"선택지가 2개 이상이어야 채점할 수 있어요: {options}")
+    if len(set(options)) != len(options):
+        raise ValueError(f"문제에 같은 선택지가 두 번 있어요: {options}")
+    if not isinstance(outcome, str) or outcome not in options:
+        raise ValueError(f"객관식 정답은 선택지 이름 그대로여야 해요 (취소·애매는 채점 안 함): {outcome!r}")
+    probs = _check_option_probabilities(prediction, options)
+    p = probs[outcome]
+    if p <= 0.0:
+        raise ValueError(f"정답 선택지 확률이 0이라 점수를 낼 수 없어요: {outcome!r}")
+    n = len(options)
+    return 100.0 * math.log(p * n) / math.log(n)
