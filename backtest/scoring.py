@@ -10,6 +10,8 @@
 p는 '예'일 확률(0~1)이에요. 70%는 0.7로 넘겨요.
 outcome은 저장 파일의 정답 글자("yes"/"no") 또는 True/False예요.
 취소·애매("annulled", "ambiguous")처럼 채점하면 안 되는 값은 오류로 막아요.
+- binary_baseline_score(p, outcome) = 100 × (log₂ 일어난 쪽 확률 + 1) (F016에서 더함).
+  아래 객관식 기준 점수에 선택지 2개를 넣은 것과 같아요. 세 유형을 한 눈금으로 비교하려고 써요.
 
 숫자형·단계형 문제 (F014):
 - numeric_baseline_score(cdf, outcome, question) = 100 × ln(정답 칸 확률 ÷ 기준 확률) ÷ 2.
@@ -70,6 +72,15 @@ def log_score(p, outcome) -> float:
     p = _check_probability(p)
     p = min(max(p, LOG_SCORE_MIN_PROB), LOG_SCORE_MAX_PROB)
     return math.log(p if _check_outcome(outcome) else 1.0 - p)
+
+
+def binary_baseline_score(p, outcome) -> float:
+    """예/아니오 기준 점수 = 100 × (log₂ 일어난 쪽 확률 + 1). 높을수록 좋아요 (F016).
+
+    새 식이 아니라 객관식 기준 점수(F015)에 선택지 2개를 넣은 것이에요. 반반이면 0점.
+    로그 점수처럼 0.1%~99.9%로 잘라요.
+    """
+    return 100.0 * (log_score(p, outcome) / math.log(2) + 1.0)
 
 
 # ----- 숫자형·단계형 (F014) -----

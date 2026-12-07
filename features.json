@@ -160,7 +160,7 @@
       "needs": "workspace",
       "description": "채점 실행기: 봇을 문제 세트에 돌려 문제별·전체 점수표를 낸다",
       "test": "가짜 AI로 건식 실행해 점수표 파일이 생성됨",
-      "passes": false
+      "passes": true
     },
     {
       "id": "F017",

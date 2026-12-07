@@ -144,3 +144,55 @@ def test_bad_probability_is_rejected(score, bad_p):
 def test_bad_outcome_is_rejected(score, bad_outcome):
     with pytest.raises(ValueError):
         getattr(scoring, score)(0.7, bad_outcome)
+
+
+# ----- 예/아니오 기준 점수 (F016에서 더함) -----
+# 채점 실행기 점수표에서 세 유형을 같은 눈금(0점 = 아무것도 모르는 예측)으로 맞추려고 더했어요.
+# 새 식이 아니라 F015 객관식 기준 점수에 선택지 2개(예, 아니오)를 넣은 것이에요:
+#     점수 = 100 × ln(일어난 쪽에 준 확률 × 2) ÷ ln 2 = 100 × (log₂ p + 1)
+# 로그 점수처럼 0.1%~99.9%로 잘라요(Metaculus가 받는 범위). 손 계산은 log₂ 0.8 = -0.321928,
+# log₂ 0.2 = log₂ 0.8 - 2 = -2.321928, log₂ 0.65 = -0.621488, log₂ 0.001 = -3 × log₂ 10 = -9.965784.
+
+# (예측 확률, 정답, 손으로 계산한 기준 점수)
+BASELINE_HAND_EXAMPLES = [
+    # 점수 안내 페이지 예시: 80% → '예'면 +68, '아니오'면 -132
+    (0.8, "yes", 67.80719051),  # 100 × (-0.321928 + 1)
+    (0.8, "no", -132.19280949),  # 100 × (-2.321928 + 1)
+    (0.5, "yes", 0.0),  # 반반이면 0점
+    (0.5, "no", 0.0),
+    # 건식 실행 가짜 AI의 35%, '아니오'로 해결: 일어난 쪽 확률 0.65
+    (0.35, "no", 37.85116233),  # 100 × (-0.621488 + 1)
+    (0.35, True, -51.45731728),  # 100 × (log₂ 0.35 + 1) = 100 × (-1.514573 + 1)
+    # 0%라고 했는데 '예': 0.1%로 잘라서 100 × (-9.965784 + 1) = -896.58 (안내 페이지 0.1% → -897)
+    (0.0, "yes", -896.57842847),
+    (1.0, "no", -896.57842847),  # 100%라고 했는데 '아니오'도 같아요
+    (1.0, "yes", 99.85565831),  # 99.9%로 잘라서 100 × (log₂ 0.999 + 1) = 100 × (1 - 0.0014435)
+]
+
+
+@pytest.mark.parametrize("p, outcome, expected", BASELINE_HAND_EXAMPLES)
+def test_binary_baseline_score_matches_hand_calculation(p, outcome, expected):
+    assert scoring.binary_baseline_score(p, outcome) == pytest.approx(expected, abs=1e-4)
+
+
+@pytest.mark.parametrize("p", [0.02, 0.2, 0.35, 0.5, 0.8, 0.98])
+@pytest.mark.parametrize("outcome", ["yes", "no"])
+def test_binary_baseline_score_equals_two_option_multiple_choice(p, outcome):
+    # 선택지 2개짜리 객관식과 같은 점수여야 해요 (README의 약속).
+    from types import SimpleNamespace
+
+    question = SimpleNamespace(options=["yes", "no"])
+    mc = scoring.multiple_choice_baseline_score({"yes": p, "no": 1 - p}, outcome, question)
+    assert scoring.binary_baseline_score(p, outcome) == pytest.approx(mc, abs=1e-9)
+
+
+@pytest.mark.parametrize("bad_p", [-0.1, 1.5, 70, float("nan"), None, "0.7", True])
+def test_binary_baseline_score_rejects_bad_probability(bad_p):
+    with pytest.raises(ValueError):
+        scoring.binary_baseline_score(bad_p, "yes")
+
+
+@pytest.mark.parametrize("bad_outcome", ["annulled", "ambiguous", "Yes", "", None, 1, 0])
+def test_binary_baseline_score_rejects_bad_outcome(bad_outcome):
+    with pytest.raises(ValueError):
+        scoring.binary_baseline_score(0.7, bad_outcome)

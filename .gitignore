@@ -3,6 +3,8 @@ benchmarks/
 sandbox.py
 # 모은 과거 문제(본문·정답)는 로그인해야 보이는 내용이라 공개 저장소에 올리지 않아요 (F011, backtest/questions/README.md)
 backtest/questions/*.json
+# 채점 실행기 점수표 (F016). 건식 실행은 가짜 점수라 올리지 않고, 진짜 채점 결과는 Actions가 test-results 가지에 올려요 (F018)
+backtest/results/
 
 
 ### General gitignore ###
