@@ -10,6 +10,18 @@
 p는 '예'일 확률(0~1)이에요. 70%는 0.7로 넘겨요.
 outcome은 저장 파일의 정답 글자("yes"/"no") 또는 True/False예요.
 취소·애매("annulled", "ambiguous")처럼 채점하면 안 되는 값은 오류로 막아요.
+
+숫자형·단계형 문제 (F014):
+- numeric_baseline_score(cdf, outcome, question) = 100 × ln(정답 칸 확률 ÷ 기준 확률) ÷ 2.
+  공식 템플릿에는 숫자형 점수가 없어서 대회(Metaculus) 방식인 '기준 점수(baseline score)'를 써요.
+  높을수록 좋아요. 아무것도 모르는 고른 예측이면 0점이에요.
+- 칸: 범위 안을 N칸(숫자형은 보통 200, 단계형은 값 개수)으로 나누고, 범위 아래·위에 한 칸씩 더 있어요.
+  칸 k(1~N)는 위치 ((k-1)/N, k/N]를 맡아요. 경계에 딱 걸린 값은 아래 칸이에요
+  (템플릿 약속: cdf[i] = P(값 ≤ i번째 위치), cdf[0] = P(값 < 아래 경계)).
+- 기준 확률: 범위 밖 칸은 0.05, 범위 안 칸은 (1 - 0.05 × 열린 경계 수) ÷ N.
+- cdf는 봇이 내는 누적 분포 그대로예요: [p.percentile for p in 분포.cdf] (길이 N + 1).
+- question은 템플릿 문제 객체(NumericQuestion, DiscreteQuestion)예요.
+- outcome은 저장 파일의 정답 글자("523000.0", "3", "below_lower_bound", "above_upper_bound") 또는 숫자예요.
 """
 import math
 from numbers import Real
@@ -49,3 +61,111 @@ def log_score(p, outcome) -> float:
     p = _check_probability(p)
     p = min(max(p, LOG_SCORE_MIN_PROB), LOG_SCORE_MAX_PROB)
     return math.log(p if _check_outcome(outcome) else 1.0 - p)
+
+
+# ----- 숫자형·단계형 (F014) -----
+
+# 대회 방식 기준 확률: 범위 밖 칸 하나에 0.05, 열린 경계 하나마다 범위 안에서 0.05를 덜어요.
+OUT_OF_BOUNDS_BASELINE = 0.05
+# 칸 경계에 걸린 값을 소수점 오차 때문에 위 칸으로 보내지 않게 하는 여유
+_EDGE_TOLERANCE = 1e-10
+BELOW_LOWER_BOUND = "below_lower_bound"
+ABOVE_UPPER_BOUND = "above_upper_bound"
+
+
+def _inbound_count(question) -> int:
+    return int(question.cdf_size) - 1
+
+
+def _check_cdf(cdf, question) -> list[float]:
+    expected = int(question.cdf_size)
+    values = list(cdf)
+    if len(values) != expected:
+        raise ValueError(f"누적 분포는 {expected}개여야 해요: {len(values)}개")
+    checked = []
+    for value in values:
+        if isinstance(value, bool) or not isinstance(value, Real):
+            raise ValueError(f"누적 분포 값은 0~1 사이 숫자여야 해요: {value!r}")
+        value = float(value)
+        if not 0.0 <= value <= 1.0:  # nan도 여기서 걸려요
+            raise ValueError(f"누적 분포 값은 0~1 사이 숫자여야 해요 (70%는 0.7): {value!r}")
+        if checked and value < checked[-1]:
+            raise ValueError("누적 분포가 중간에 내려가요")
+        checked.append(value)
+    return checked
+
+
+def cdf_to_pmf(cdf) -> list[float]:
+    """누적 분포(N+1개)를 칸별 확률(N+2개)로 바꿔요. 맨 앞은 범위 아래, 맨 뒤는 범위 위."""
+    values = [float(v) for v in cdf]
+    return [values[0]] + [b - a for a, b in zip(values, values[1:])] + [1.0 - values[-1]]
+
+
+def unscaled_location(value: float, question) -> float:
+    """정답 값을 범위 위 위치(아래 경계 0, 위 경계 1)로 바꿔요. 템플릿 계산과 같아요."""
+    range_min = float(question.lower_bound)
+    range_max = float(question.upper_bound)
+    zero_point = question.zero_point
+    if zero_point is None:
+        return (value - range_min) / (range_max - range_min)
+    # 로그 눈금 문제
+    deriv_ratio = (range_max - zero_point) / (range_min - zero_point)
+    return (
+        math.log((value - range_min) * (deriv_ratio - 1) + (range_max - range_min))
+        - math.log(range_max - range_min)
+    ) / math.log(deriv_ratio)
+
+
+def _parse_outcome(outcome):
+    """'범위 아래'·'범위 위' 글자는 그대로, 숫자는 float로 돌려줘요."""
+    if outcome in (BELOW_LOWER_BOUND, ABOVE_UPPER_BOUND):
+        return outcome
+    if isinstance(outcome, bool):
+        raise ValueError(f"숫자형 정답이 아니에요: {outcome!r}")
+    if isinstance(outcome, str):
+        try:
+            value = float(outcome)
+        except ValueError:
+            raise ValueError(f"숫자형 정답이 아니에요 (취소·애매는 채점 안 함): {outcome!r}") from None
+    elif isinstance(outcome, Real):
+        value = float(outcome)
+    else:
+        raise ValueError(f"숫자형 정답이 아니에요: {outcome!r}")
+    if not math.isfinite(value):
+        raise ValueError(f"숫자형 정답이 아니에요: {outcome!r}")
+    return value
+
+
+def outcome_bucket(outcome, question) -> int:
+    """정답이 든 칸 번호. 0은 범위 아래, N+1은 범위 위, 1~N은 범위 안이에요."""
+    n = _inbound_count(question)
+    value = _parse_outcome(outcome)
+    if isinstance(value, str):
+        return 0 if value == BELOW_LOWER_BOUND else n + 1
+    if value < question.lower_bound:
+        return 0
+    if value > question.upper_bound:
+        return n + 1
+    location = unscaled_location(value, question)
+    # 경계값의 소수점 오차(예: 위 경계가 1.0000000000000002)는 여유와 앞뒤 칸 막기로 흡수해요.
+    return min(max(int(location * n + 1 - _EDGE_TOLERANCE), 1), n)
+
+
+def numeric_baseline_score(cdf, outcome, question) -> float:
+    """대회 방식 기준 점수 = 100 × ln(정답 칸 확률 ÷ 기준 확률) ÷ 2. 높을수록 좋아요."""
+    values = _check_cdf(cdf, question)
+    n = _inbound_count(question)
+    bucket = outcome_bucket(outcome, question)
+    if bucket == 0 and not question.open_lower_bound:
+        raise ValueError(f"아래 경계가 닫힌 문제인데 정답이 범위 아래예요: {outcome!r}")
+    if bucket == n + 1 and not question.open_upper_bound:
+        raise ValueError(f"위 경계가 닫힌 문제인데 정답이 범위 위예요: {outcome!r}")
+    mass = cdf_to_pmf(values)[bucket]
+    if mass <= 0.0:
+        raise ValueError(f"정답 칸 확률이 0이라 점수를 낼 수 없어요 (칸 {bucket})")
+    if bucket in (0, n + 1):
+        baseline = OUT_OF_BOUNDS_BASELINE
+    else:
+        open_bounds = int(bool(question.open_lower_bound)) + int(bool(question.open_upper_bound))
+        baseline = (1.0 - OUT_OF_BOUNDS_BASELINE * open_bounds) / n
+    return 100.0 * math.log(mass / baseline) / 2.0
