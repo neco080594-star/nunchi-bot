@@ -1,0 +1,92 @@
+name: Zero shadow forecasts
+
+# F087: 제0호 봉인 예측(predictions/2026-12-05-zero.json)의 컵 문제 8개에,
+# 마감 전에 지금 봇의 예측을 Metaculus에 제출하지 않고 받아 둬요 (bot/shadow.py).
+# AI 직원이 커밋 메시지에 [zero]를 넣어 main에 올리거나 손으로 누를 때만 돌아요.
+# 기록은 test-results 가지의 zero/(문제마다 <번호>.json, <번호>.md)와 zero_latest.md에 쌓여요.
+# 이미 기록이 있는 문제는 다시 돌리지 않고, 한 번 실행 비용 상한(1달러)에 닿으면 남은 문제는 다음 실행이 해요.
+# 실전 스위치(config/live.txt)와는 상관없어요. 제출·댓글은 언제나 꺼져 있어요.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  shadow:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[zero]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      METACULUS_TOKEN: ${{ secrets.METACULUS_TOKEN }}
+      PERPLEXITY_API_KEY: ${{ secrets.PERPLEXITY_API_KEY }}
+      EXA_API_KEY: ${{ secrets.EXA_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      ASKNEWS_CLIENT_ID: ${{ secrets.ASKNEWS_CLIENT_ID }}
+      ASKNEWS_SECRET: ${{ secrets.ASKNEWS_SECRET }}
+      KEENABLE_API_KEY: ${{ secrets.KEENABLE_API_KEY }}
+      SHA: ${{ github.sha }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.3.0
+        with:
+          version: "0.13.1"
+      - name: Install dependencies
+        run: uv sync --locked
+      # 앞선 실행의 기록(zero/)을 이어 쓰려고 test-results 가지를 먼저 받아요.
+      - name: Fetch earlier records
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/results" && cd "$RUNNER_TEMP/results"
+          git init -q
+          git config user.name "nunchi-bot-ci"
+          git config user.email "actions@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q origin test-results; then
+            git checkout -q -b test-results FETCH_HEAD
+          else
+            git checkout -q --orphan test-results
+          fi
+          mkdir -p zero
+          ls zero
+      - name: Shadow forecasts (no submission)
+        id: run
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          uv run python -m bot.shadow --records "$RUNNER_TEMP/results/zero" --summary zero_latest.md --commit "$SHA" 2>&1 | tee shadow.log
+      - name: Publish records to test-results branch
+        if: always()
+        env:
+          OUTCOME: ${{ steps.run.outcome }}
+        run: |
+          if [ ! -f zero_latest.md ]; then
+            printf '# 제0호 그림자 예측 (Metaculus에 제출 안 함)\n\n- 커밋: %s\n- 결과: 요약 없음 (Actions 기록 확인)\n' "$SHA" > zero_latest.md
+          fi
+          printf '\n- 그림자 예측 단계 결과(Actions): %s\n' "$OUTCOME" >> zero_latest.md
+          stamp=$(date -u +%Y%m%d-%H%M)
+          cd "$RUNNER_TEMP/results"
+          mkdir -p runs zero
+          cp "$GITHUB_WORKSPACE/zero_latest.md" zero_latest.md
+          cp zero_latest.md "runs/zero-${stamp}-${SHA:0:7}.md"
+          git add zero_latest.md zero "runs/zero-${stamp}-${SHA:0:7}.md"
+          git commit -qm "zero shadow result ${SHA:0:7} (${stamp} UTC)"
+          # 다른 결과와 같은 때 올리면 밀릴 수 있어서, 최신을 받아 다시 한 번 올려요.
+          git push -q origin test-results || {
+            git fetch -q origin test-results && git rebase -q FETCH_HEAD && git push -q origin test-results
+          }
