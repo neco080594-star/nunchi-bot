@@ -1,0 +1,46 @@
+{
+ "format": "nunchi-shadow-v1",
+ "post_id": 46800,
+ "question_id": 47061,
+ "type": "multiple_choice",
+ "title": "Who will win the 2026 NBA Cup?",
+ "url": "https://www.metaculus.com/questions/46800",
+ "close_time": "2026-12-10T12:00:00+00:00",
+ "run_started_at": "2026-12-07T19:45:02.889594+00:00",
+ "commit": "c343d861232c2f3ddab804f56d477bd897fcdfc1",
+ "status": "forecast",
+ "forecast_at": "2026-12-07T19:45:54.940264+00:00",
+ "prediction": {
+  "kind": "multiple_choice",
+  "options": [
+   {
+    "name": "Boston Celtics",
+    "probability": 0.122
+   },
+   {
+    "name": "Dallas Mavericks",
+    "probability": 0.086
+   },
+   {
+    "name": "Philadelphia 76ers",
+    "probability": 0.09
+   },
+   {
+    "name": "San Antonio Spurs",
+    "probability": 0.256
+   },
+   {
+    "name": "Detroit Pistons",
+    "probability": 0.146
+   },
+   {
+    "name": "Another team",
+    "probability": 0.29999999999999993
+   }
+  ]
+ },
+ "summary": "Boston Celtics 12.2%, Dallas Mavericks 8.6%, Philadelphia 76ers 9.0%, San Antonio Spurs 25.6%, Detroit Pistons 14.6%, Another team 30.0%",
+ "cost_usd": 0.19706500000000005,
+ "minor_errors": 0,
+ "note": ""
+}

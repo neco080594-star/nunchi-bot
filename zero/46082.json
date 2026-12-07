@@ -1,0 +1,21 @@
+{
+ "format": "nunchi-shadow-v1",
+ "post_id": 46082,
+ "question_id": 46320,
+ "type": "binary",
+ "title": "Will Safe Superintelligence (SSI) release an AI model to the public in 2026?",
+ "url": "https://www.metaculus.com/questions/46082",
+ "close_time": "2026-12-31T07:59:00+00:00",
+ "run_started_at": "2026-12-07T19:45:02.889594+00:00",
+ "commit": "c343d861232c2f3ddab804f56d477bd897fcdfc1",
+ "status": "forecast",
+ "forecast_at": "2026-12-07T19:46:48.978330+00:00",
+ "prediction": {
+  "kind": "binary",
+  "probability": 0.02
+ },
+ "summary": "2.0%",
+ "cost_usd": 0.11537420000000002,
+ "minor_errors": 0,
+ "note": ""
+}
