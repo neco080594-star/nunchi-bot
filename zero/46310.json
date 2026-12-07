@@ -1,0 +1,46 @@
+{
+ "format": "nunchi-shadow-v1",
+ "post_id": 46310,
+ "question_id": 46540,
+ "type": "multiple_choice",
+ "title": "How many inches of snow will fall in Central Park in December 2026?",
+ "url": "https://www.metaculus.com/questions/46310",
+ "close_time": "2026-12-16T09:00:00+00:00",
+ "run_started_at": "2026-12-07T19:07:43.831228+00:00",
+ "commit": "601a38805a3ced0df44b85d15c25bd9126c70925",
+ "status": "forecast",
+ "forecast_at": "2026-12-07T19:11:18.562306+00:00",
+ "prediction": {
+  "kind": "multiple_choice",
+  "options": [
+   {
+    "name": "Zero, including trace",
+    "probability": 0.158
+   },
+   {
+    "name": ">0 and <1 inch",
+    "probability": 0.198
+   },
+   {
+    "name": "≥1 and <3 inches",
+    "probability": 0.27
+   },
+   {
+    "name": "≥3 and <6 inches",
+    "probability": 0.19200000000000003
+   },
+   {
+    "name": "≥6 and <10 inches",
+    "probability": 0.11400000000000002
+   },
+   {
+    "name": "10 inches or more",
+    "probability": 0.068
+   }
+  ]
+ },
+ "summary": "Zero, including trace 15.8%, >0 and <1 inch 19.8%, ≥1 and <3 inches 27.0%, ≥3 and <6 inches 19.2%, ≥6 and <10 inches 11.4%, 10 inches or more 6.8%",
+ "cost_usd": 0.15942559999999995,
+ "minor_errors": 0,
+ "note": ""
+}

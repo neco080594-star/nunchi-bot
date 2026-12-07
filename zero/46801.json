@@ -1,0 +1,46 @@
+{
+ "format": "nunchi-shadow-v1",
+ "post_id": 46801,
+ "question_id": 47062,
+ "type": "multiple_choice",
+ "title": "How many awards will Grand Theft Auto VI win at The Game Awards 2026?",
+ "url": "https://www.metaculus.com/questions/46801",
+ "close_time": "2026-12-09T23:59:00+00:00",
+ "run_started_at": "2026-12-07T19:07:43.831228+00:00",
+ "commit": "601a38805a3ced0df44b85d15c25bd9126c70925",
+ "status": "forecast",
+ "forecast_at": "2026-12-07T19:09:02.840219+00:00",
+ "prediction": {
+  "kind": "multiple_choice",
+  "options": [
+   {
+    "name": "Less than 4",
+    "probability": 0.39500000000000013
+   },
+   {
+    "name": "4",
+    "probability": 0.17499999999999996
+   },
+   {
+    "name": "5",
+    "probability": 0.1525
+   },
+   {
+    "name": "6",
+    "probability": 0.11749999999999998
+   },
+   {
+    "name": "7",
+    "probability": 0.09
+   },
+   {
+    "name": "8",
+    "probability": 0.06999999999999999
+   }
+  ]
+ },
+ "summary": "Less than 4 39.5%, 4 17.5%, 5 15.2%, 6 11.7%, 7 9.0%, 8 7.0%",
+ "cost_usd": 0.21456359999999994,
+ "minor_errors": 1,
+ "note": ""
+}
