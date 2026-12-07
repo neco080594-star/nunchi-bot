@@ -11,8 +11,11 @@
   높을수록 좋아요. 예/아니오는 Brier·로그 점수도 같이 적어요.
 - 점수표는 두 파일이에요: scores.md(사람이 읽음), scores.json(다음 채점과 비교할 때 씀).
   정답 값과 문제 본문은 적지 않아요 (로그인해야 보이는 내용, BLOCKED.md 질문 2).
-- 지금은 --dry-run(가짜 AI, 인터넷·키·비용 없음)만 돼요. 진짜 AI 채점은 미래 엿보기 방지(F017)와
-  Actions 채점(F018) 다음에 열어요.
+- 미래 엿보기 방지(F017): 문제마다 조사 기준 날짜(마감 시각, 해결이 더 이르면 해결 시각)를 문제 객체에
+  붙여 봇에게 줘요. 봇의 조사 단계는 그 뒤 날짜의 검색 결과를 빼고, 날짜로 거를 수 없는 조사 도구면
+  멈춰요(bot/leak_guard.py). 기준 날짜를 못 읽으면 봇을 돌리기 전에 멈춰요.
+- 지금은 --dry-run(가짜 AI, 인터넷·키·비용 없음)만 돼요. 진짜 AI 채점은 Actions 채점(F018)과
+  채점용 비용 상한 결정(BLOCKED.md 질문 3) 다음에 열어요.
 """
 from __future__ import annotations
 
@@ -165,6 +168,20 @@ def question_from_record(record: dict):
     return question
 
 
+def research_cutoff_of_record(record: dict) -> datetime:
+    """조사 기준 날짜 (F017): 마감 시각. 해결이 더 이르면 해결 시각(해결 뒤 자료에는 정답이 있어서)."""
+    from bot import leak_guard
+
+    try:
+        cutoff = leak_guard.parse_cutoff(record.get("close_time"))
+        resolve = record.get("resolve_time")
+        if resolve is not None and resolve != "":
+            cutoff = min(cutoff, leak_guard.parse_cutoff(resolve))
+    except ValueError as error:
+        raise ValueError(f"{record.get('post_id')}번: 조사 기준 날짜를 읽을 수 없어요: {error}") from None
+    return cutoff
+
+
 def _check_answer(record: dict) -> None:
     answer = record.get("resolution")
     if not isinstance(answer, str) or not answer.strip() or answer in ("annulled", "ambiguous"):
@@ -246,10 +263,16 @@ def run_backtest(records: list[dict], forecaster: Forecaster, *, mode: str, ques
     """문제 세트를 봇(forecaster)에게 정답 없이 주고, 받은 예측을 정답과 맞춰 채점해요."""
     if not records:
         raise ValueError("채점할 문제가 없어요")
+    from bot import leak_guard
+
     # 봇을 돌리기 전에 모든 문제를 먼저 검사해요.
     for record in records:
         _check_answer(record)
+    cutoffs = [research_cutoff_of_record(record) for record in records]
     questions = [question_from_record(record) for record in records]
+    # 미래 엿보기 방지(F017): 봇의 조사 단계가 문제마다 이 날짜 뒤 자료를 빼요.
+    for question, cutoff in zip(questions, cutoffs):
+        leak_guard.set_research_cutoff(question, cutoff)
     reports = list(forecaster(questions))
     if len(reports) != len(questions):
         raise RuntimeError(f"봇이 {len(questions)}문제 중 {len(reports)}개만 답했어요")
@@ -290,6 +313,8 @@ def format_markdown(run: BacktestRun) -> str:
         f"- 채점 시각: {run.created_at.astimezone(kst):%Y-%m-%d %H:%M} KST ({run.created_at:%Y-%m-%d %H:%M} UTC)",
         f"- 채점한 문제: {s['scored']} / {s['total']} "
         f"(예측 실패 {s['forecast_failed']}, 채점 실패 {s['score_failed']}. 실패한 문제는 평균에서 빠져요)",
+        "- 미래 엿보기 방지: 조사는 문제마다 마감 시각(해결이 더 이르면 해결 시각)까지의 검색 자료만 써요. "
+        "한계: AI가 학습으로 이미 아는 결과는 거를 수 없어요.",
         "",
         "## 전체 점수",
         "",
@@ -363,8 +388,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if not args.dry_run:
-        print("진짜 AI로 채점하는 길은 아직 닫혀 있어요. 미래 엿보기 방지(F017)와 Actions 채점(F018) 다음에 열어요. "
-              "지금은 --dry-run 으로 돌려요.")
+        print("진짜 AI로 채점하는 길은 아직 닫혀 있어요. 미래 엿보기 방지(F017)는 됐고, Actions 채점(F018)과 "
+              "채점용 비용 상한 결정 다음에 열어요. 지금은 --dry-run 으로 돌려요.")
         return 2
 
     # litellm이 시작할 때 인터넷에서 가격표를 받지 않게 하고, 토큰 없음 경고는 숨겨요 (bot/dryrun.py와 같음).

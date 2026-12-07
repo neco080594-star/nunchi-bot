@@ -170,7 +170,7 @@
       "needs": "workspace",
       "description": "미래 엿보기 방지: 조사 단계에 기준 날짜를 넘겨 그 이후 자료를 뺀다",
       "test": "마감일 이후 날짜의 가짜 검색 결과가 제외되는 단위 시험 통과",
-      "passes": false
+      "passes": true
     },
     {
       "id": "F018",

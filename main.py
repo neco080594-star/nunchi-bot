@@ -45,6 +45,7 @@ from integrations.keenable_searcher import KeenableSearcher
 # 눈치봇 부품 (bot/ 폴더)
 from bot import config as bot_config
 from bot.cost_guard import RunCostGuard, ensure_prices_known
+from bot.leak_guard import CutoffKeenableSearcher, check_researcher_allowed, research_cutoff_for
 from bot.llm_setup import choose_llms, describe_llms
 
 dotenv.load_dotenv()
@@ -143,6 +144,11 @@ class FallTemplateBot2026(ForecastBot):
                 self.cost_guard.check(question.page_url)
             research = ""
             researcher = self.get_llm("researcher")
+            # 눈치봇: 미래 엿보기 방지(F017). 채점 중이면 문제에 붙은 기준 날짜(마감)를 조사에 넘겨요.
+            # 날짜로 거를 수 없는 조사 도구면 여기서 멈춰요. 실전(열린 문제)은 None이라 그대로예요.
+            cutoff = research_cutoff_for(question)
+            if cutoff is not None:
+                check_researcher_allowed(researcher)
 
             prompt = self._get_research_prompt(question, researcher)
 
@@ -168,7 +174,8 @@ class FallTemplateBot2026(ForecastBot):
                 )
                 research = await searcher.invoke(prompt)
             elif researcher == "keenable":
-                research = await KeenableSearcher().invoke(question.question_text)
+                searcher = KeenableSearcher() if cutoff is None else CutoffKeenableSearcher(cutoff)
+                research = await searcher.invoke(question.question_text)
             elif not researcher or researcher == "None" or researcher == "no_research":
                 research = ""
             else:
