@@ -810,7 +810,7 @@
       "needs": "live",
       "description": "시험 실행 기록(latest.md)에 문제마다 한 줄 요약(문제 번호, 유형, 최종 예측, 비용)을 남긴다. 지금은 로그 끝 150줄만 남아 마지막 문제 하나의 예측만 보이고, 봇 댓글은 토큰 없이는 못 읽어서 나머지 문제는 점검할 수 없음",
       "test": "[test] 실행 뒤 latest.md에 제출한 문제 수만큼 요약 줄이 있고, 줄마다 유형과 최종 예측이 보임",
-      "passes": false,
+      "passes": true,
       "added_by": "reviewer"
     },
     {
