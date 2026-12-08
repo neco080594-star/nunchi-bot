@@ -74,6 +74,8 @@ class DryrunResult:
     llm_prompts: dict[str, list[str]] = field(default_factory=dict)
     published: bool = False
     cost_usd: float = 0.0
+    # 글 번호 → 그 문제에서 부른 AI 횟수(목적별)와 추정 비용 (F020, bot/call_meter.py)
+    question_usage: dict = field(default_factory=dict)
 
     @property
     def ok(self) -> bool:
@@ -92,6 +94,7 @@ def run_dryrun(questions: list | None = None) -> DryrunResult:
     """가짜 AI로 봇을 돌려요. questions가 없으면 가짜 문제 4개를 써요."""
     with block_network() as attempts:
         import main as bot_main
+        from bot import call_meter
         from bot import config
         from bot import fixtures
         from bot.cost_guard import RunCostGuard
@@ -106,6 +109,8 @@ def run_dryrun(questions: list | None = None) -> DryrunResult:
         bot.folder_to_save_reports_to = None
         cost_guard = RunCostGuard(config.RUN_COST_LIMIT_USD)
         bot.cost_guard = cost_guard
+        # 문제마다 AI 호출 수와 비용을 재요 (F020). 봇 동작은 그대로예요.
+        question_usage = call_meter.meter_bot(bot)
         with cost_guard:
             reports = asyncio.run(bot.forecast_questions(questions, return_exceptions=True))
 
@@ -117,6 +122,7 @@ def run_dryrun(questions: list | None = None) -> DryrunResult:
         llm_prompts={purpose: list(llm.prompts) for purpose, llm in llms.items()},
         published=bool(bot.publish_reports_to_metaculus),
         cost_usd=cost_guard.spent_usd,
+        question_usage=dict(question_usage),
     )
 
 

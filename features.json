@@ -200,7 +200,7 @@
       "needs": "workspace",
       "description": "채점 결과에 AI 호출 수와 추정 비용을 함께 적는다",
       "test": "건식 실행 점수표에 호출 수 열이 있음",
-      "passes": false
+      "passes": true
     },
     {
       "id": "F021",

@@ -14,6 +14,8 @@
 - 미래 엿보기 방지(F017): 문제마다 조사 기준 날짜(마감 시각, 해결이 더 이르면 해결 시각)를 문제 객체에
   붙여 봇에게 줘요. 봇의 조사 단계는 그 뒤 날짜의 검색 결과를 빼고, 날짜로 거를 수 없는 조사 도구면
   멈춰요(bot/leak_guard.py). 기준 날짜를 못 읽으면 봇을 돌리기 전에 멈춰요.
+- AI 사용량(F020): 문제마다 AI를 부른 횟수(목적별)와 추정 비용을 점수표에 적어요(bot/call_meter.py).
+  실패한 문제에 쓴 것도 적어요. 봇이 사용량을 알려 주지 않으면(그냥 예측 목록) 칸은 '-'예요.
 - 지금은 --dry-run(가짜 AI, 인터넷·키·비용 없음)만 돼요. 진짜 AI 채점은 Actions 채점(F018)과
   채점용 비용 상한 결정(BLOCKED.md 질문 3) 다음에 열어요.
 """
@@ -54,7 +56,28 @@ FIXTURE_ANSWERS = {
 }
 FIXTURE_SET_LABEL = "가짜 문제 4개 (tests/fixtures, 정답은 지어낸 것)"
 
-Forecaster = Callable[[list], list]
+
+@dataclass
+class ForecastBatch:
+    """봇이 돌려준 예측과 AI 사용량 (F020).
+
+    reports: 문제 순서 그대로의 예측 보고서(또는 오류).
+    usage: 글 번호 → 계량기(bot/call_meter.py CallMeter: 목적별 호출 수 calls, 추정 비용 cost_usd).
+    unattributed_calls: 어느 문제에도 안 잡힌 AI 호출 수 (0이어야 정상).
+    tracked_cost_usd: 템플릿 비용 계산기가 잰 실행 전체 비용. 계량기 합과 맞춰 봐요(모르면 None).
+    """
+
+    reports: list
+    usage: dict | None = None
+    unattributed_calls: int = 0
+    tracked_cost_usd: float | None = None
+
+
+# 봇 자리: 문제 목록을 받아 예측 목록(사용량 모름)이나 ForecastBatch를 돌려줘요.
+Forecaster = Callable[[list], "list | ForecastBatch"]
+
+# 계량기 합과 템플릿 비용 계산기 합이 이보다 많이 다르면 점수표에 '주의'를 적어요.
+COST_MISMATCH_USD = 0.01
 
 
 @dataclass
@@ -69,6 +92,9 @@ class ScoreRow:
     brier: float | None = None
     log_score: float | None = None
     note: str = ""
+    llm_calls: int | None = None  # 이 문제에서 AI를 부른 횟수 (모르면 None)
+    llm_calls_by_purpose: dict[str, int] | None = None
+    cost_usd: float | None = None  # 이 문제의 추정 AI 비용(달러)
 
 
 @dataclass
@@ -77,10 +103,34 @@ class BacktestRun:
     mode: str
     question_set: str
     created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    unattributed_calls: int = 0
+    tracked_cost_usd: float | None = None
 
     @property
     def ok(self) -> bool:
         return bool(self.rows) and all(row.status == SCORED for row in self.rows)
+
+    def usage_summary(self) -> dict | None:
+        """AI 사용량 합계 (F020). 사용량을 아는 문제가 하나도 없으면 None."""
+        known = [row for row in self.rows if row.llm_calls is not None]
+        if not known:
+            return None
+        by_purpose: dict[str, int] = {}
+        for row in known:
+            for purpose, n in (row.llm_calls_by_purpose or {}).items():
+                by_purpose[purpose] = by_purpose.get(purpose, 0) + n
+        question_calls = sum(row.llm_calls for row in known)
+        cost = sum(row.cost_usd or 0.0 for row in known)
+        return {
+            "calls": question_calls + self.unattributed_calls,
+            "calls_by_purpose": by_purpose,
+            "cost_usd": cost,
+            "mean_calls_per_question": question_calls / len(known),
+            "mean_cost_per_question": cost / len(known),
+            "unattributed_calls": self.unattributed_calls,
+            "tracked_cost_usd": self.tracked_cost_usd,
+            "questions_without_usage": len(self.rows) - len(known),
+        }
 
     def summary(self) -> dict:
         scored = [row for row in self.rows if row.status == SCORED]
@@ -99,6 +149,7 @@ class BacktestRun:
             "score_failed": sum(row.status == SCORE_FAILED for row in self.rows),
             "mean_baseline": _mean(r.baseline_score for r in scored),
             "by_type": by_type,
+            "llm_usage": self.usage_summary(),
         }
 
 
@@ -227,7 +278,7 @@ def _prediction_text(prediction) -> str:
     return _short_prediction(prediction)
 
 
-def _score_row(record: dict, question, report) -> ScoreRow:
+def _score_row(record: dict, question, report, usage=None) -> ScoreRow:
     row = ScoreRow(
         post_id=record["post_id"],
         type=record["type"],
@@ -235,6 +286,10 @@ def _score_row(record: dict, question, report) -> ScoreRow:
         close_time=record["close_time"],
         status=SCORED,
     )
+    if usage is not None:  # 실패한 문제도 쓴 만큼 적어요
+        row.llm_calls = usage.total_calls
+        row.llm_calls_by_purpose = dict(usage.calls)
+        row.cost_usd = usage.cost_usd
     if isinstance(report, BaseException):
         cause = _first_cause(report)
         row.status = FORECAST_FAILED
@@ -268,20 +323,41 @@ def run_backtest(records: list[dict], forecaster: Forecaster, *, mode: str, ques
     # 봇을 돌리기 전에 모든 문제를 먼저 검사해요.
     for record in records:
         _check_answer(record)
+    # 문제별 AI 사용량(F020)을 글 번호로 나눠서, 같은 글이 두 번 있으면 어느 줄 것인지 알 수 없어요.
+    post_ids = [record.get("post_id") for record in records]
+    repeated = sorted({post for post in post_ids if post_ids.count(post) > 1}, key=str)
+    if repeated:
+        raise ValueError(f"같은 글이 두 번 이상 있어요: {', '.join(map(str, repeated))}")
     cutoffs = [research_cutoff_of_record(record) for record in records]
     questions = [question_from_record(record) for record in records]
     # 미래 엿보기 방지(F017): 봇의 조사 단계가 문제마다 이 날짜 뒤 자료를 빼요.
     for question, cutoff in zip(questions, cutoffs):
         leak_guard.set_research_cutoff(question, cutoff)
-    reports = list(forecaster(questions))
+    answer = forecaster(questions)
+    batch = answer if isinstance(answer, ForecastBatch) else ForecastBatch(reports=list(answer))
+    reports = list(batch.reports)
     if len(reports) != len(questions):
         raise RuntimeError(f"봇이 {len(questions)}문제 중 {len(reports)}개만 답했어요")
-    rows = [_score_row(record, q, report) for record, q, report in zip(records, questions, reports)]
-    return BacktestRun(rows=rows, mode=mode, question_set=question_set)
+    usage = batch.usage
+    rows = [
+        _score_row(record, q, report, None if usage is None else usage.get(record["post_id"]))
+        for record, q, report in zip(records, questions, reports)
+    ]
+    return BacktestRun(
+        rows=rows,
+        mode=mode,
+        question_set=question_set,
+        unattributed_calls=batch.unattributed_calls,
+        tracked_cost_usd=batch.tracked_cost_usd,
+    )
 
 
-def dryrun_forecaster(questions: list) -> list:
-    """건식 실행(F010)으로 예측해요: 진짜 봇 흐름 + 가짜 AI, 인터넷 막음, 제출 안 함."""
+def dryrun_forecaster(questions: list) -> ForecastBatch:
+    """건식 실행(F010)으로 예측해요: 진짜 봇 흐름 + 가짜 AI, 인터넷 막음, 제출 안 함.
+
+    문제마다 AI 호출 수와 비용도 돌려줘요(F020). 가짜 AI가 스스로 센 횟수와 문제별 계량기 합이 다르면
+    그 차이를 '어느 문제에도 안 잡힌 호출'로 적어요.
+    """
     from bot import dryrun
 
     result = dryrun.run_dryrun(questions)
@@ -289,7 +365,13 @@ def dryrun_forecaster(questions: list) -> list:
         raise RuntimeError(f"건식 실행 중 인터넷 연결 시도가 있었어요: {result.network_attempts[:3]}")
     if result.published:
         raise RuntimeError("건식 실행인데 예측 제출이 켜져 있었어요")
-    return result.reports
+    metered = sum(usage.total_calls for usage in result.question_usage.values())
+    return ForecastBatch(
+        reports=result.reports,
+        usage=result.question_usage,
+        unattributed_calls=sum(result.llm_calls.values()) - metered,
+        tracked_cost_usd=result.cost_usd,
+    )
 
 
 # ---- 점수표 ---------------------------------------------------------------------------
@@ -297,6 +379,43 @@ def dryrun_forecaster(questions: list) -> list:
 
 def _fmt(value: float | None, spec: str) -> str:
     return "-" if value is None else format(value, spec)
+
+
+def _usd(value: float | None) -> str:
+    return "-" if value is None else f"${value:.4f}"
+
+
+def _purpose_text(by_purpose: dict[str, int]) -> str:
+    from bot.call_meter import PURPOSE_LABELS
+
+    order = [p for p in PURPOSE_LABELS if p in by_purpose] + sorted(p for p in by_purpose if p not in PURPOSE_LABELS)
+    return ", ".join(f"{PURPOSE_LABELS.get(p, p)} {by_purpose[p]}" for p in order)
+
+
+def usage_line(run: BacktestRun) -> str:
+    """점수표 맨 위의 'AI 사용' 한 줄 (F020)."""
+    u = run.usage_summary()
+    if u is None:
+        return "- AI 사용: 이 봇은 AI 호출 수와 비용을 알려 주지 않았어요."
+    text = (
+        f"- AI 사용: 호출 {u['calls']}번(문제당 평균 {u['mean_calls_per_question']:.1f}번 · "
+        f"{_purpose_text(u['calls_by_purpose'])}), 추정 비용 {_usd(u['cost_usd'])}"
+        f"(문제당 평균 {_usd(u['mean_cost_per_question'])}). 실패한 문제에 쓴 것도 넣었어요. "
+        "비용은 AI 응답에 붙은 가격표 계산값이라 청구서와 조금 다를 수 있어요."
+    )
+    if run.mode == "dryrun":
+        text += " 건식 실행은 가짜 AI라 비용이 0이에요."
+    if u["unattributed_calls"]:
+        text += f" 어느 문제에도 안 잡힌 호출 {u['unattributed_calls']}번이 합계에 들어 있어요."
+    if u["questions_without_usage"]:
+        text += f" 사용량을 모르는 문제 {u['questions_without_usage']}개는 합계와 평균에서 빠졌어요."
+    tracked = u["tracked_cost_usd"]
+    if tracked is not None and abs(tracked - u["cost_usd"]) > COST_MISMATCH_USD:
+        text += (
+            f" 주의: 템플릿 비용 계산기는 {_usd(tracked)}를 쟀어요. "
+            "계량기를 못 단 AI가 있어서 문제별 비용이 모자라요."
+        )
+    return text
 
 
 def format_markdown(run: BacktestRun) -> str:
@@ -313,6 +432,7 @@ def format_markdown(run: BacktestRun) -> str:
         f"- 채점 시각: {run.created_at.astimezone(kst):%Y-%m-%d %H:%M} KST ({run.created_at:%Y-%m-%d %H:%M} UTC)",
         f"- 채점한 문제: {s['scored']} / {s['total']} "
         f"(예측 실패 {s['forecast_failed']}, 채점 실패 {s['score_failed']}. 실패한 문제는 평균에서 빠져요)",
+        usage_line(run),
         "- 미래 엿보기 방지: 조사는 문제마다 마감 시각(해결이 더 이르면 해결 시각)까지의 검색 자료만 써요. "
         "예측 부탁 글의 '오늘'도 그 시각 바로 앞의 날짜예요. "
         "한계: AI가 학습으로 이미 아는 결과는 거를 수 없어요.",
@@ -336,8 +456,8 @@ def format_markdown(run: BacktestRun) -> str:
         "",
         "## 문제별 점수",
         "",
-        "| 글 번호 | 유형 | 마감(UTC) | 봇 예측 | 기준 점수 | Brier | 로그 | 상태 | 메모 | 제목 |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| 글 번호 | 유형 | 마감(UTC) | 봇 예측 | 기준 점수 | Brier | 로그 | AI 호출 | 추정 비용 | 상태 | 메모 | 제목 |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for row in run.rows:
         cells = [
@@ -348,6 +468,8 @@ def format_markdown(run: BacktestRun) -> str:
             _fmt(row.baseline_score, "+.1f"),
             _fmt(row.brier, ".4f"),
             _fmt(row.log_score, ".3f"),
+            "-" if row.llm_calls is None else str(row.llm_calls),
+            _usd(row.cost_usd),
             _STATUS_LABELS[row.status],
             row.note or "-",
             row.title[:80],
