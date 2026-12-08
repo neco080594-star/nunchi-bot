@@ -108,11 +108,13 @@ def test_real_file_is_valid_now():
 
 
 def test_real_file_has_no_answers_before_resolution_times():
-    # F089 시점에는 정답 칸이 모두 비어 있어야 해요. 해결 예정 시각 전에는 validate가 막아요.
+    # 해결 예정 시각이 아직 안 온 문제는 정답 칸 세 개가 모두 비어 있어요.
+    # (뒷 세션이 해결 뒤에 정답을 채워도 이 시험은 그대로 통과해요.)
+    now = datetime.now(timezone.utc)
     data = zc.load(CRITERIA_FILE)
-    assert zc.validate(data, now=BEFORE_ALL) == []
     for q in data["questions"]:
-        assert q["answer"] is None and q["answer_source"] is None and q["answer_checked"] is None
+        if now < zc.parse_time(q["resolve"]):
+            assert [q[k] for k in zc.ANSWER_KEYS] == [None, None, None], q["id"]
 
 
 def test_real_close_times_match_reviewer_list():
