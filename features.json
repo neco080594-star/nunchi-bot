@@ -180,7 +180,7 @@
       "needs": "workspace",
       "description": "backtest.yaml: 커밋 메시지에 [backtest]가 있으면 Actions에서 실제 채점을 돌리고 결과를 test-results 가지 backtest_latest.md에 올린다",
       "test": "YAML 문법 검사 통과, 실행 조건 확인",
-      "passes": false
+      "passes": true
     },
     {
       "id": "F019",
