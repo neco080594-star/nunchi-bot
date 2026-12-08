@@ -137,7 +137,7 @@ def relay(
     api: Api,
     sleep: Callable[[float], object] = time.sleep,
     now: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
-    log: Callable[[str], object] = print,
+    log: Callable[[str], object] = lambda line: print(line, flush=True),
 ) -> int:
     """기다렸다가 다음 실행을 불러요. 0 = 정상(불렀거나 부를 필요 없음), 1 = 실패."""
     repo = env.get("GITHUB_REPOSITORY", "")

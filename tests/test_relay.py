@@ -434,5 +434,20 @@ def test_main_reads_environment(monkeypatch):
     assert calls == ["run_bot_on_tournament.yaml"]
 
 
+def test_default_log_shows_up_before_the_long_wait(capsys, monkeypatch):
+    """Actions 기록에서 '몇 초 기다린다'가 기다리기 전에 보여야 해요 (출력을 모아 두지 않기).
+
+    첫 실제 실행(12-09)에서 이 줄이 30분 기다린 뒤에야 찍혔어요.
+    """
+    printed = []
+
+    def fake_print(*args, **kwargs):
+        printed.append(kwargs.get("flush"))
+
+    monkeypatch.setattr("builtins.print", fake_print)
+    relay.relay(ENV, FakeGitHub(), sleep=lambda s: None, now=lambda: t("2026-12-09T00:00:40"))
+    assert printed and all(printed), "print마다 flush=True여야 해요"
+
+
 def test_kst_label():
     assert relay.kst(t("2026-12-08T15:00:00")) == "12-09 00:00 KST"
