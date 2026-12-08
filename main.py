@@ -45,7 +45,7 @@ from integrations.keenable_searcher import KeenableSearcher
 # 눈치봇 부품 (bot/ 폴더)
 from bot import config as bot_config
 from bot.cost_guard import RunCostGuard, ensure_prices_known
-from bot.leak_guard import CutoffKeenableSearcher, check_researcher_allowed, research_cutoff_for
+from bot.leak_guard import CutoffKeenableSearcher, check_researcher_allowed, prompt_today, research_cutoff_for
 from bot.llm_setup import choose_llms, describe_llms
 
 dotenv.load_dotenv()
@@ -233,7 +233,7 @@ class FallTemplateBot2026(ForecastBot):
             Your research assistant says:
             {research}
 
-            Today is {datetime.now().strftime("%Y-%m-%d")}.
+            Today is {prompt_today(question)}.
 
             Before answering you write:
             (a) The time left until the outcome to the question is known.
@@ -306,7 +306,7 @@ class FallTemplateBot2026(ForecastBot):
             Your research assistant says:
             {research}
 
-            Today is {datetime.now().strftime("%Y-%m-%d")}.
+            Today is {prompt_today(question)}.
 
             Before answering you write:
             (a) The time left until the outcome to the question is known.
@@ -384,7 +384,7 @@ class FallTemplateBot2026(ForecastBot):
             Your research assistant says:
             {research}
 
-            Today is {datetime.now().strftime("%Y-%m-%d")}.
+            Today is {prompt_today(question)}.
 
             {lower_bound_message}
             {upper_bound_message}
@@ -478,7 +478,7 @@ class FallTemplateBot2026(ForecastBot):
             Your research assistant says:
             {research}
 
-            Today is {datetime.now().strftime("%Y-%m-%d")}.
+            Today is {prompt_today(question)}.
 
             {lower_bound_message}
             {upper_bound_message}

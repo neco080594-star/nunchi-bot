@@ -12,6 +12,7 @@
   가장 늦게 끝나는 때(다음 날 12:00 UTC)로 봐요.
 - 기준 날짜가 있는데 날짜로 거를 수 없는 조사 도구(AskNews, smart-searcher, 검색하는 AI)면 멈춰요.
   설계서 5장: '날짜 제한이 안 되는 검색 도구면 그 도구는 채점에서 빼요.'
+- 예측 부탁 글의 '오늘'(F088)도 기준 날짜 바로 앞 순간의 날짜예요(prompt_today). 실전은 진짜 오늘.
 - 한계: 발행 뒤 내용을 고치고 고친 날짜를 안 적은 쪽(실시간 기사 등)은 거를 수 없어요.
   AI가 학습으로 이미 아는 결과도 거를 수 없어요(채점 결과표에 적어요).
 """
@@ -187,6 +188,21 @@ def research_cutoff_for(question) -> datetime | None:
             "채점은 backtest/run.py로 돌려요."
         )
     return None
+
+
+def prompt_today(question) -> str:
+    """예측 부탁 글의 '오늘'(YYYY-MM-DD, F088).
+
+    기준 날짜가 있으면(채점) 기준 날짜 바로 앞 순간의 날짜(UTC)예요. 예측은 마감 전에 하는 거라서,
+    기준 날짜가 자정 딱(00:00 UTC)이면 전날이에요. 진짜 오늘이 들어가면 봇이 '마감이 지났는데 소식이
+    없으니 아니오'처럼 풀 수 있어요(9조).
+    기준 날짜가 없으면(실전) 템플릿 그대로 이 컴퓨터의 오늘이에요. 닫힌 문제라도 멈추지 않아요
+    (실전 조건부 문제의 부모 문제는 닫혀 있을 수 있어요. 닫힌 문제 막기는 조사 단계가 해요).
+    """
+    value = (question.custom_metadata or {}).get(CUTOFF_KEY)
+    if value is None:
+        return datetime.now().strftime("%Y-%m-%d")
+    return (parse_cutoff(value) - timedelta(microseconds=1)).strftime("%Y-%m-%d")
 
 
 # ---- 조사 도구 검사 --------------------------------------------------------------------------
