@@ -121,8 +121,8 @@ uv run python -m backtest.run --dry-run --questions backtest/questions   # 모�
 
 - **지금은 `--dry-run`(건식 실행)만 돼요.** 진짜 봇 흐름(main.py)을 그대로 돌리고 AI만 가짜로 바꿔요(bot/dryrun.py).
   인터넷을 막고, 예측 제출을 끄고, 비용 0이에요. 점수는 장치 확인용이고 봇 실력이 아니에요.
-  `--dry-run` 없이 부르면 아무것도 안 하고 끝나요(종료 코드 2). 진짜 AI 채점은 Actions 채점(F018)과
-  채점용 비용 상한 결정(BLOCKED.md 질문 3) 다음에 열어요. 미래 엿보기 방지(F017)는 아래에 있어요.
+  `--dry-run` 없이 부르면 아무것도 안 하고 끝나요(종료 코드 2). Actions 채점(F018)은 아래에 있고, 진짜 AI 채점은
+  채점용 비용 상한 결정(BLOCKED.md 질문 3) 다음에 열어요(F019). 미래 엿보기 방지(F017)도 아래에 있어요.
 - **문제:** `backtest/collect.py`가 저장하는 모양(`nunchi-backtest-question/1`) 그대로 읽어요. 진짜 문제를 받을 길이
   열리면(BLOCKED.md 질문 3) `--questions` 로 같은 코드를 써요. `--questions` 가 없으면 가짜 문제 4개(tests/fixtures)에
   지어낸 정답(예/아니오 no, 숫자 523000, 단계형 3, 객관식 Green Party)을 붙여 써요.
@@ -139,7 +139,8 @@ uv run python -m backtest.run --dry-run --questions backtest/questions   # 모�
     (글 번호, 유형, 마감, 봇 예측, 기준 점수, Brier, 로그, 상태, 메모, 제목).
   - `scores.json`: 같은 내용을 기계가 읽는 모양(`nunchi-backtest-scores/1`). 다음 채점(템플릿 기준 봇 대 우리 봇)과 비교할 때 써요.
   - 정답 값과 문제 본문은 적지 않아요(로그인해야 보이는 내용, BLOCKED.md 질문 2). 다만 예/아니오는 예측과 점수를 보면
-    정답을 거꾸로 알 수 있어요. 진짜 채점 결과를 test-results 가지에 올릴 때(F018) 이 점을 다시 봐요.
+    정답을 거꾸로 알 수 있어요. 그래서 Actions 채점(F018)은 지금 가짜 문제(지어낸 정답)만 채점해서 올려요.
+    진짜 문제를 채점할 때(F019) 공개 기록에 문제별 줄을 남길지는 BLOCKED.md 질문 2의 답에 맞춰 정해요.
 
 건식 실행 결과 (가짜 AI는 35%, 4:3:2:1, 범위의 10·20·40·60·80·90% 지점으로 답해요):
 
@@ -150,6 +151,24 @@ uv run python -m backtest.run --dry-run --questions backtest/questions   # 모�
 | 단계형 900003 | 3 | +6.4 | 50 × ln(0.08304 ÷ (0.95/13)) |
 | 객관식 900004 | Green Party | +13.2 | 100 × ln(0.3 × 4) ÷ ln 4 |
 | 전체 평균 | | +15.0 | |
+
+## Actions 채점 (`.github/workflows/backtest.yaml`, F018)
+
+커밋 메시지에 `[backtest]`를 넣어 main에 올리거나 Actions 화면에서 손으로 누르면, GitHub Actions가 채점 실행기를 돌려
+점수표를 test-results 가지에 올려요. 예약 실행은 없어요. 다른 표시(`[test]`·`[collect]`·`[zero]`·`[keycheck]`)와는
+서로 깨우지 않아요. 커밋 메시지에 글자로 적기만 해도 도니, 필요 없을 때는 쓰지 않아요.
+
+- **지금 하는 일:** 건식 채점만(`--dry-run`, 가짜 문제 4개 + 가짜 AI). AI 키·Metaculus 토큰을 주지 않아서
+  비용 0이고 Metaculus에 아무것도 못 올려요. 봇(main.py)과 실전 스위치와는 상관없어요.
+- **올리는 파일 (test-results 가지):**
+  - `backtest_latest.md`: 커밋, 채점 단계 결과(success/failure), 요약 작성 시각, 그 아래 점수표(scores.md).
+    채점 실행기가 멈춰 점수표가 없으면 '점수표가 없어요'와 기록 끝 40줄을 적어요.
+  - `backtest_latest.json`: 그 점수표의 scores.json. 이번 점수표가 없으면 지난 파일을 지워요(지난 점수를 이번 것으로 잘못 읽지 않게).
+  - `runs/backtest-<시각>-<커밋 7자리>.md`: 지난 기록.
+  - 다른 워크플로의 결과 파일은 그대로 두고, 동시에 올라가 밀리면 최신을 받아 한 번 더 올려요(강제로 덮어쓰지 않음).
+- **나중에 할 일:** 진짜 AI·진짜 문제 채점(F019)은 해결된 문제를 받을 길과 채점용 비용 상한(BLOCKED.md 질문 3), 공개 기록에
+  문제별 줄을 남겨도 되는지(질문 2)가 정해진 뒤 `tests/test_backtest_workflow.py`를 일부러 고쳐서 열어요.
+  그전에 AI 키를 넣거나 `--dry-run`을 빼거나 `--questions`를 붙이면 그 시험이 실패해요.
 
 ## 미래 엿보기 방지 (`bot/leak_guard.py`, F017)
 

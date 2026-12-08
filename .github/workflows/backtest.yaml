@@ -1,0 +1,104 @@
+name: Backtest scoring
+
+# F018: AI 직원이 커밋 메시지에 [backtest]를 넣어 main에 올리거나 손으로 누르면,
+# 채점 실행기(backtest/run.py)를 돌려 점수표를 test-results 가지에 올려요.
+#   backtest_latest.md   사람이 읽는 점수표 (커밋, 채점 단계 결과, 점수표)
+#   backtest_latest.json 다음 채점과 비교할 때 쓰는 점수 (점수표가 없으면 옛 파일을 지워요)
+#   runs/backtest-<시각>-<커밋>.md  지난 기록
+# 지금은 건식 채점만 해요: 가짜 문제 4개 + 가짜 AI, 인터넷·AI 키 없음, 비용 0.
+# 진짜 AI 채점(F019)은 해결된 문제를 받을 길(BLOCKED.md 질문 3)과 채점용 비용 상한이 정해진 뒤 열어요.
+# 봇(main.py)이나 실전 스위치(config/live.txt)와는 상관없고, Metaculus에 아무것도 올리지 않아요.
+# 지키는 시험: tests/test_backtest_workflow.py
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  backtest:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[backtest]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SHA: ${{ github.sha }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.3.0
+        with:
+          version: "0.13.1"
+      - name: Install dependencies
+        run: uv sync --locked
+      # 점수표는 저장소 안이 아니라 Actions 임시 폴더에 써요.
+      - name: Score (dry run)
+        id: score
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          uv run python -m backtest.run --dry-run --out "$RUNNER_TEMP/backtest" 2>&1 | tee "$RUNNER_TEMP/backtest.log"
+      - name: Write backtest_latest.md
+        if: always()
+        env:
+          OUTCOME: ${{ steps.score.outcome }}
+        run: |
+          out="$RUNNER_TEMP/backtest"
+          mkdir -p "$out"
+          {
+            printf '# 과거 문제 채점 (Actions)\n\n'
+            printf -- '- 커밋: %s\n' "$SHA"
+            printf -- '- 채점 단계 결과(Actions): %s\n' "$OUTCOME"
+            printf -- '- 요약 작성: %s\n\n' "$(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST')"
+            if [ -f "$out/scores.md" ]; then
+              # 점수표의 제목들은 한 단계씩 내려요 (맨 위 제목은 하나만).
+              sed 's/^#/##/' "$out/scores.md"
+            else
+              printf '점수표가 없어요 (채점 실행기가 멈췄거나 돌지 않음). 기록 끝부분:\n\n```\n'
+              if [ -f "$RUNNER_TEMP/backtest.log" ]; then tail -n 40 "$RUNNER_TEMP/backtest.log"; else echo "(기록 없음, Actions 기록 확인)"; fi
+              printf '```\n'
+            fi
+          } > "$out/backtest_latest.md"
+      - name: Publish to test-results branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          out="$RUNNER_TEMP/backtest"
+          stamp=$(date -u +%Y%m%d-%H%M)
+          mkdir -p "$RUNNER_TEMP/results" && cd "$RUNNER_TEMP/results"
+          git init -q
+          git config user.name "nunchi-bot-ci"
+          git config user.email "actions@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q origin test-results; then
+            git checkout -q -b test-results FETCH_HEAD
+          else
+            git checkout -q --orphan test-results
+          fi
+          mkdir -p runs
+          cp "$out/backtest_latest.md" backtest_latest.md
+          cp backtest_latest.md "runs/backtest-${stamp}-${SHA:0:7}.md"
+          git add backtest_latest.md "runs/backtest-${stamp}-${SHA:0:7}.md"
+          if [ -f "$out/scores.json" ]; then
+            cp "$out/scores.json" backtest_latest.json
+            git add backtest_latest.json
+          else
+            # 이번 점수표가 없으면 지난 점수를 이번 것으로 잘못 읽지 않게 지워요.
+            git rm -q --ignore-unmatch backtest_latest.json
+          fi
+          git commit -qm "backtest result ${SHA:0:7} (${stamp} UTC)"
+          # 다른 결과와 같은 때 올리면 밀릴 수 있어서, 최신을 받아 다시 한 번 올려요.
+          git push -q origin test-results || {
+            git fetch -q origin test-results && git rebase -q FETCH_HEAD && git push -q origin test-results
+          }
