@@ -14,10 +14,12 @@ Actions에서는 저장소 부품 없이 파이썬 3.11 표준 라이브러리�
 - MISSING: 없는 키 이름들 (있으면 봇을 돌리지 않았어요)
 - SECONDS_TAKEN: 봇 실행에 걸린 초
 - STARTED_AT: 워크플로가 시작한 시각 (유닉스 초)
+- RUN_QUESTIONS_FILE: 봇이 쓴 문제별 기록 파일 이름 (없으면 run_questions.json, F081)
 - 비밀값 이름들(SECRET_NAMES): 로그에 섞였을 때 가리려고 읽어요
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 from dataclasses import dataclass
@@ -29,6 +31,19 @@ from typing import Mapping, Optional
 KST = timezone(timedelta(hours=9), "KST")
 LOG_TAIL_LINES = 150
 UNKNOWN = "알 수 없음"
+
+# 문제별 기록 (F081). 봇 쪽은 bot/question_lines.py가 같은 이름과 모양으로 써요.
+QUESTIONS_ENV = "RUN_QUESTIONS_FILE"
+DEFAULT_QUESTIONS_FILE = "run_questions.json"
+QUESTIONS_FORMAT = "nunchi-run-questions-v1"
+TITLE_LIMIT = 60
+_KIND_LABELS = {
+    "binary": "예/아니오",
+    "numeric": "숫자",
+    "discrete": "단계형",
+    "multiple_choice": "객관식",
+    "date": "날짜",
+}
 
 SECRET_NAMES = (
     "METACULUS_TOKEN",
@@ -127,7 +142,115 @@ def _verdict(summary: LogSummary, outcome: str, missing: str) -> str:
     return f"예측 {summary.succeeded}건 {action}, 실패 {summary.failed}건"
 
 
-def build_report(log: str, env: Mapping[str, str], now: datetime) -> str:
+def load_question_rows(text: Optional[str]) -> tuple[Optional[list], str]:
+    """봇이 쓴 문제별 기록을 읽어요. (줄 목록, 못 읽은 까닭)을 돌려줘요."""
+    if text is None:
+        return None, ""
+    try:
+        data = json.loads(text)
+    except ValueError as error:
+        return None, f"JSON이 아니에요: {error}"
+    if not isinstance(data, dict) or data.get("format") != QUESTIONS_FORMAT:
+        return None, f"모양이 달라요 ({QUESTIONS_FORMAT}이 아님)"
+    rows = data.get("questions")
+    if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+        return None, "문제 목록 모양이 달라요"
+    return rows, ""
+
+
+def _cell(value: object) -> str:
+    return " ".join(str(value).split()).replace("|", "/")
+
+
+def _title(value: object) -> str:
+    text = _cell(value or "")
+    return text if len(text) <= TITLE_LIMIT else text[:TITLE_LIMIT].rstrip() + "…"
+
+
+def _row_status(row: dict, published: Optional[bool]) -> str:
+    status = row.get("status")
+    if status == "ok":
+        label = {True: "제출함", False: "만듦 (제출 안 함)"}.get(published, "예측함")
+        minor = row.get("minor_errors") or 0
+        return f"{label} (작은 오류 {minor}건)" if minor else label
+    if status == "skipped":
+        return "건너뜀 (비용 상한)"
+    return f"실패 ({row.get('note') or '까닭 모름'})"
+
+
+def _question_line(row: dict, published: Optional[bool]) -> str:
+    post_id = row.get("post_id")
+    number = (
+        f"[{post_id}](https://www.metaculus.com/questions/{post_id}/)"
+        if isinstance(post_id, int) and not isinstance(post_id, bool)
+        else "-"
+    )
+    kind = row.get("type")
+    cost = row.get("cost_usd")
+    cells = [
+        number,
+        _KIND_LABELS.get(kind, kind) if kind else "-",
+        _row_status(row, published),
+        row.get("prediction") or "-",
+        f"${cost:.3f}" if isinstance(cost, (int, float)) and not isinstance(cost, bool) else "-",
+        _title(row.get("title")) or "-",
+    ]
+    return "| " + " | ".join(_cell(c) for c in cells) + " |"
+
+
+def _count_check(counts: Mapping[str, int], summary: LogSummary) -> str:
+    """문제별 줄 수를 위 결과 요약(로그의 마지막 요약 상자)의 숫자와 맞춰 봐요."""
+    parts, compared, differs = [], False, False
+    for key, label, known, unit in (
+        ("ok", "예측", summary.succeeded, "건"),
+        ("failed", "실패", summary.failed, "건"),
+        ("skipped", "건너뜀", summary.cost_skipped, "개"),
+    ):
+        have = counts[key]
+        if known is None:
+            parts.append(f"{label} {have}줄 (요약 없음)")
+            continue
+        compared = True
+        differs = differs or have != known
+        parts.append(f"{label} {have}줄 {'=' if have == known else '≠'} {known}{unit}")
+    verdict = "주의: 다름" if differs else ("맞음" if compared else "맞춰 볼 숫자가 없음")
+    return f"- 맞춰 보기 (위 결과 요약과): {', '.join(parts)} → {verdict}"
+
+
+def question_section(
+    questions_text: Optional[str], summary: LogSummary, file_name: str
+) -> list[str]:
+    """latest.md의 '문제별 요약' 칸 (F081). 문제마다 번호, 유형, 상태, 최종 예측, 비용, 제목."""
+    rows, problem = load_question_rows(questions_text)
+    if rows is None:
+        if problem:
+            note = f"- 문제별 기록을 읽지 못했어요 ({file_name}: {problem})"
+        else:
+            note = (
+                f"- 문제별 기록 파일({file_name})이 없어요. "
+                "봇이 끝까지 가지 못했거나 돌지 않았어요. 아래 로그를 보세요"
+            )
+        return ["## 문제별 요약", "", note]
+    counts = {key: sum(1 for row in rows if row.get("status") == key) for key in ("ok", "failed", "skipped")}
+    lines = [
+        f"## 문제별 요약 (예측 {counts['ok']}줄, 실패 {counts['failed']}줄, 건너뜀 {counts['skipped']}줄)",
+        "",
+    ]
+    if not rows:
+        return lines + ["- 이번 실행에서 다룬 문제가 없어요"]
+    lines += [
+        _count_check(counts, summary),
+        "",
+        "| 번호 | 유형 | 상태 | 최종 예측 | 비용 | 제목 |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    lines += [_question_line(row, summary.published) for row in rows]
+    return lines
+
+
+def build_report(
+    log: str, env: Mapping[str, str], now: datetime, questions_text: Optional[str] = None
+) -> str:
     log = _mask(log, env)
     missing = env.get("MISSING", "").strip()
     outcome = env.get("OUTCOME") or ("skipped" if missing else "unknown")
@@ -164,6 +287,8 @@ def build_report(log: str, env: Mapping[str, str], now: datetime) -> str:
         f"- 이번 실행 AI 비용: {summary.cost_usd or UNKNOWN}",
         f"- 비용 상한으로 건너뛴 문제: {_count(summary.cost_skipped, '개')}",
         "",
+        *(_mask(line, env) for line in question_section(questions_text, summary, _questions_file(env))),
+        "",
         f"## 로그 끝부분 (최대 {LOG_TAIL_LINES}줄)",
         "",
         "```",
@@ -173,10 +298,27 @@ def build_report(log: str, env: Mapping[str, str], now: datetime) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _questions_file(env: Mapping[str, str]) -> str:
+    return (env.get(QUESTIONS_ENV) or "").strip() or DEFAULT_QUESTIONS_FILE
+
+
+def _read_questions(path: Path) -> Optional[str]:
+    """없으면 None, 있는데 못 읽으면 빈 글(→ '읽지 못했어요')이에요."""
+    if not path.exists():
+        return None
+    try:
+        return path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+
+
 def main() -> None:
     log_path = Path("run.log")
     log = log_path.read_text(encoding="utf-8", errors="replace") if log_path.exists() else ""
-    report = build_report(log, os.environ, now=datetime.now(timezone.utc))
+    questions_text = _read_questions(Path(_questions_file(os.environ)))
+    report = build_report(
+        log, os.environ, now=datetime.now(timezone.utc), questions_text=questions_text
+    )
     Path("latest.md").write_text(report, encoding="utf-8")
 
 

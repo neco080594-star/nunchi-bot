@@ -5,6 +5,8 @@ sandbox.py
 backtest/questions/*.json
 # 채점 실행기 점수표 (F016). 건식 실행은 가짜 점수라 올리지 않고, 진짜 채점 결과는 Actions가 test-results 가지에 올려요 (F018)
 backtest/results/
+# 시험 실행의 문제별 기록 (F081). Actions가 latest.md 표로 옮겨 올려요
+run_questions.json
 
 
 ### General gitignore ###

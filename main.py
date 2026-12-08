@@ -47,6 +47,7 @@ from bot import config as bot_config
 from bot.cost_guard import RunCostGuard, ensure_prices_known
 from bot.leak_guard import CutoffKeenableSearcher, check_researcher_allowed, prompt_today, research_cutoff_for
 from bot.llm_setup import choose_llms, describe_llms
+from bot.question_lines import save_from_env as save_question_lines
 
 dotenv.load_dotenv()
 logger = logging.getLogger(__name__)
@@ -813,3 +814,5 @@ if __name__ == "__main__":
         )
     finally:
         print(cost_guard.summary_text())
+        # 눈치봇: 시험 실행 기록(latest.md)의 문제별 요약용 (F081). 시험 실행 워크플로만 켜요.
+        save_question_lines(forecast_reports, cost_guard.skipped)

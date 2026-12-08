@@ -32,6 +32,9 @@ jobs:
       ASKNEWS_CLIENT_ID: ${{ secrets.ASKNEWS_CLIENT_ID }}
       ASKNEWS_SECRET: ${{ secrets.ASKNEWS_SECRET }}
       KEENABLE_API_KEY: ${{ secrets.KEENABLE_API_KEY }}
+      # 봇(main.py)이 문제마다 한 줄 기록을 이 파일에 쓰고, 요약 단계(bot/run_report.py)가
+      # latest.md의 '문제별 요약' 표로 옮겨요 (F081). 실전 워크플로에는 없어서 실전은 그대로예요.
+      RUN_QUESTIONS_FILE: run_questions.json
     steps:
       # 실행 시각을 latest.md에 적으려고 맨 처음에 시작 시각(유닉스 초)을 기록해요.
       - name: Record start time
