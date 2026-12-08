@@ -60,3 +60,24 @@ jobs:
           ASKNEWS_CLIENT_ID: ${{ secrets.ASKNEWS_CLIENT_ID }}
           ASKNEWS_SECRET: ${{ secrets.ASKNEWS_SECRET }}
           KEENABLE_API_KEY: ${{ secrets.KEENABLE_API_KEY }}
+  # F085 이어달리기: GitHub 예약 실행은 몇 시간씩 빠져서(12-05~12-08 나흘에 9번)
+  # 3시간만 열리는 대회 문제를 놓쳐요. 그래서 실행이 끝날 때 실행 시작부터 30분이 되도록
+  # 기다렸다가 같은 워크플로를 손 실행으로 다시 불러요(bot/relay.py). 예약 실행은 사슬이 끊기면 다시 잇는 예비예요.
+  # 이 일은 봇을 돌리지 않고 AI 키·대회 토큰도 받지 않아요. 예측은 위 forecast_job이 실전 스위치 on일 때만 해요.
+  # 멈추기: Actions에서 이 워크플로를 Disable, 또는 저장소 변수 NUNCHI_RELAY를 off로, 또는 도는 실행을 Cancel.
+  relay:
+    needs: [gate, forecast_job]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && vars.NUNCHI_RELAY != 'off' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait, then call the next run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELAY_WORKFLOW: run_bot_on_tournament.yaml
+          RELAY_EVERY_MINUTES: "30"
+        run: python3 bot/relay.py
