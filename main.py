@@ -47,6 +47,7 @@ from bot import config as bot_config
 from bot.cost_guard import RunCostGuard, ensure_prices_known
 from bot.leak_guard import CutoffKeenableSearcher, check_researcher_allowed, prompt_today, research_cutoff_for
 from bot.llm_setup import choose_llms, describe_llms
+from bot.question_context import question_context
 from bot.question_lines import save_from_env as save_question_lines
 
 dotenv.load_dotenv()
@@ -191,6 +192,8 @@ class FallTemplateBot2026(ForecastBot):
         if GeneralLlm.to_model_name(researcher) == "asknews/news-summaries":
             return question.question_text
 
+        # 눈치봇: 문제는 제목·유형·배경·해결 기준·세부 조건·날짜를 한 덩어리로 넣어요
+        # (F021, bot/question_context.py). 예측 부탁 글 네 가지도 같은 덩어리를 써요.
         prompt = clean_indents(
             f"""
             You are an assistant to a superforecaster.
@@ -198,13 +201,7 @@ class FallTemplateBot2026(ForecastBot):
             To be a great assistant, you generate a concise but detailed rundown of the most relevant news, including if the question would resolve Yes or No based on current information.
             You do not produce forecasts yourself.
 
-            Question:
-            {question.question_text}
-
-            This question's outcome will be determined by the specific criteria below:
-            {question.resolution_criteria}
-
-            {question.fine_print}
+            {question_context(question)}
             """
         )
         return prompt
@@ -219,16 +216,9 @@ class FallTemplateBot2026(ForecastBot):
             You are a professional forecaster interviewing for a job.
 
             Your interview question is:
-            {question.question_text}
+            {question_context(question)}
 
-            Question background:
-            {question.background_info}
-
-
-            This question's outcome will be determined by the specific criteria below. These criteria have not yet been satisfied:
-            {question.resolution_criteria}
-
-            {question.fine_print}
+            The resolution criteria above have not yet been satisfied.
 
 
             Your research assistant says:
@@ -291,17 +281,9 @@ class FallTemplateBot2026(ForecastBot):
             You are a professional forecaster interviewing for a job.
 
             Your interview question is:
-            {question.question_text}
+            {question_context(question)}
 
             The options are: {question.options}
-
-
-            Background:
-            {question.background_info}
-
-            {question.resolution_criteria}
-
-            {question.fine_print}
 
 
             Your research assistant says:
@@ -371,14 +353,7 @@ class FallTemplateBot2026(ForecastBot):
             You are a professional forecaster interviewing for a job.
 
             Your interview question is:
-            {question.question_text}
-
-            Background:
-            {question.background_info}
-
-            {question.resolution_criteria}
-
-            {question.fine_print}
+            {question_context(question)}
 
             Units for answer: {question.unit_of_measure if question.unit_of_measure else "Not stated (please infer this)"}
 
@@ -467,14 +442,7 @@ class FallTemplateBot2026(ForecastBot):
             You are a professional forecaster interviewing for a job.
 
             Your interview question is:
-            {question.question_text}
-
-            Background:
-            {question.background_info}
-
-            {question.resolution_criteria}
-
-            {question.fine_print}
+            {question_context(question)}
 
             Your research assistant says:
             {research}

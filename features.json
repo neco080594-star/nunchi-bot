@@ -210,7 +210,7 @@
       "needs": "workspace",
       "description": "제목, 배경, 해결 기준, 세부 조건, 날짜를 하나의 문맥으로 묶어 프롬프트에 넣는다",
       "test": "가짜 문제의 모든 필드가 프롬프트 문자열에 들어 있는 시험 통과",
-      "passes": false
+      "passes": true
     },
     {
       "id": "F022",
