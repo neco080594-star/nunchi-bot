@@ -220,7 +220,7 @@
       "needs": "workspace",
       "description": "오늘 날짜와 마감까지 남은 기간을 문맥에 적는다",
       "test": "프롬프트에 오늘 날짜와 남은 일수가 들어감",
-      "passes": false
+      "passes": true
     },
     {
       "id": "F023",

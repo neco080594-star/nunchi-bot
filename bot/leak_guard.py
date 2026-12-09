@@ -190,19 +190,28 @@ def research_cutoff_for(question) -> datetime | None:
     return None
 
 
-def prompt_today(question) -> str:
-    """예측 부탁 글의 '오늘'(YYYY-MM-DD, F088).
+def prompt_now(question) -> datetime:
+    """부탁 글이 보는 '지금'(UTC, F022). '오늘'과 '마감까지 남은 기간'이 모두 이 순간에서 나와요.
 
-    기준 날짜가 있으면(채점) 기준 날짜 바로 앞 순간의 날짜(UTC)예요. 예측은 마감 전에 하는 거라서,
-    기준 날짜가 자정 딱(00:00 UTC)이면 전날이에요. 진짜 오늘이 들어가면 봇이 '마감이 지났는데 소식이
-    없으니 아니오'처럼 풀 수 있어요(9조).
-    기준 날짜가 없으면(실전) 템플릿 그대로 이 컴퓨터의 오늘이에요. 닫힌 문제라도 멈추지 않아요
+    기준 날짜가 있으면(채점) 기준 날짜 바로 앞 순간이에요. 예측은 마감 전에 하는 거라서요.
+    기준 날짜가 없으면(실전) 진짜 지금이에요. 닫힌 문제라도 멈추지 않아요
     (실전 조건부 문제의 부모 문제는 닫혀 있을 수 있어요. 닫힌 문제 막기는 조사 단계가 해요).
     """
     value = (question.custom_metadata or {}).get(CUTOFF_KEY)
     if value is None:
-        return datetime.now().strftime("%Y-%m-%d")
-    return (parse_cutoff(value) - timedelta(microseconds=1)).strftime("%Y-%m-%d")
+        return datetime.now(timezone.utc)
+    return parse_cutoff(value) - timedelta(microseconds=1)
+
+
+def prompt_today(question) -> str:
+    """예측 부탁 글의 '오늘'(YYYY-MM-DD, F088) = prompt_now의 날짜(UTC).
+
+    기준 날짜가 자정 딱(00:00 UTC)이면 전날이에요. 진짜 오늘이 들어가면 봇이 '마감이 지났는데 소식이
+    없으니 아니오'처럼 풀 수 있어요(9조).
+    실전은 진짜 오늘이에요. 템플릿은 이 컴퓨터 시각의 날짜였는데, GitHub Actions 컴퓨터 시각이 UTC라
+    같은 값이에요. 남은 기간(F022)과 어긋나지 않게 UTC로 맞췄어요.
+    """
+    return prompt_now(question).strftime("%Y-%m-%d")
 
 
 # ---- 조사 도구 검사 --------------------------------------------------------------------------

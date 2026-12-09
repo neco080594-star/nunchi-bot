@@ -19,8 +19,11 @@
 """
 from __future__ import annotations
 
-from datetime import datetime, timezone
+import math
+from datetime import datetime, timedelta, timezone
 from typing import Any
+
+from bot.leak_guard import prompt_now
 
 NONE_GIVEN = "(none given)"
 NOT_GIVEN = "(not given)"
@@ -82,3 +85,61 @@ def question_context(question) -> str:
         f"- Scheduled resolution: {_when(getattr(question, 'scheduled_resolution_time', None))}",
     ]
     return "\n".join(lines)
+
+
+# ---- 오늘 날짜와 남은 기간 (F022) ------------------------------------------------------------------
+
+_DAYS_PER_MONTH = 365.25 / 12
+_DAYS_PER_YEAR = 365.25
+
+
+def _as_utc(value: datetime) -> datetime:
+    if value.tzinfo is None or value.utcoffset() is None:
+        return value.replace(tzinfo=timezone.utc)  # _when과 같이 시간대 없는 값은 UTC
+    return value.astimezone(timezone.utc)
+
+
+def _span(delta: timedelta) -> str:
+    """0 이상인 기간을 글자로. 48시간 미만은 소수 한 자리 일과 시간(1시간 미만은 분), 그 위는 버린 일수."""
+    days = delta.total_seconds() / 86400
+    if delta < timedelta(hours=1):
+        return f"{days:.1f} days ({round(delta.total_seconds() / 60)} minutes)"
+    if delta < timedelta(hours=48):
+        return f"{days:.1f} days ({round(delta.total_seconds() / 3600)} hours)"
+    whole = math.floor(days)
+    if days < 60:
+        return f"{whole} days"
+    if days < 730:
+        return f"{whole} days (about {days / _DAYS_PER_MONTH:.1f} months)"
+    return f"{whole} days (about {days / _DAYS_PER_YEAR:.1f} years)"
+
+
+def _left(now: datetime, target: Any) -> str:
+    if not isinstance(target, datetime):
+        return NOT_GIVEN
+    delta = _as_utc(target) - now
+    if delta < timedelta(0):
+        return f"already passed {_span(-delta)} ago"
+    return _span(delta)
+
+
+def time_left_context(question, now: datetime | None = None) -> str:
+    """오늘 날짜와 마감·해결 예정까지 남은 기간 (F022).
+
+    '지금'은 leak_guard.prompt_now: 채점이면 기준 날짜 바로 앞 순간, 실전이면 진짜 지금(UTC).
+    그래서 '오늘'은 예측 부탁 글의 'Today is ...'(prompt_today)와 늘 같은 날짜예요.
+    새 정보는 없어요. 위 덩어리의 예정 날짜와 오늘로 뺄셈만 해요(정답·실제 해결 시각은 안 씀, 9조).
+    한계: 과거 문제에서 일찍 끝난 문제는 예정 시각이 실제 시각으로 고쳐져 있을 수 있는데(위 맨 위 설명),
+    그러면 '해결까지 0분'처럼 그 사실이 눈에 더 잘 띄어요. 날짜 줄(F021)에 이미 있는 정보예요.
+    now는 시험에서 시각을 고정할 때만 넘겨요.
+    """
+    if now is None:
+        now = prompt_now(question)
+    now = _as_utc(now)
+    lines = [
+        f"Time left, counted from today ({now.strftime('%Y-%m-%d')} UTC):",
+        f"- Until forecasting closes: {_left(now, getattr(question, 'close_time', None))}",
+        f"- Until scheduled resolution: {_left(now, getattr(question, 'scheduled_resolution_time', None))}",
+    ]
+    return "\n".join(lines)
+

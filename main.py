@@ -47,7 +47,7 @@ from bot import config as bot_config
 from bot.cost_guard import RunCostGuard, ensure_prices_known
 from bot.leak_guard import CutoffKeenableSearcher, check_researcher_allowed, prompt_today, research_cutoff_for
 from bot.llm_setup import choose_llms, describe_llms
-from bot.question_context import question_context
+from bot.question_context import question_context, time_left_context
 from bot.question_lines import save_from_env as save_question_lines
 
 dotenv.load_dotenv()
@@ -194,6 +194,7 @@ class FallTemplateBot2026(ForecastBot):
 
         # 눈치봇: 문제는 제목·유형·배경·해결 기준·세부 조건·날짜를 한 덩어리로 넣어요
         # (F021, bot/question_context.py). 예측 부탁 글 네 가지도 같은 덩어리를 써요.
+        # 바로 뒤에 오늘 날짜와 마감·해결 예정까지 남은 기간을 붙여요(F022). 예측 부탁 글도 같아요.
         prompt = clean_indents(
             f"""
             You are an assistant to a superforecaster.
@@ -202,6 +203,8 @@ class FallTemplateBot2026(ForecastBot):
             You do not produce forecasts yourself.
 
             {question_context(question)}
+
+            {time_left_context(question)}
             """
         )
         return prompt
@@ -217,6 +220,8 @@ class FallTemplateBot2026(ForecastBot):
 
             Your interview question is:
             {question_context(question)}
+
+            {time_left_context(question)}
 
             The resolution criteria above have not yet been satisfied.
 
@@ -282,6 +287,8 @@ class FallTemplateBot2026(ForecastBot):
 
             Your interview question is:
             {question_context(question)}
+
+            {time_left_context(question)}
 
             The options are: {question.options}
 
@@ -354,6 +361,8 @@ class FallTemplateBot2026(ForecastBot):
 
             Your interview question is:
             {question_context(question)}
+
+            {time_left_context(question)}
 
             Units for answer: {question.unit_of_measure if question.unit_of_measure else "Not stated (please infer this)"}
 
@@ -443,6 +452,8 @@ class FallTemplateBot2026(ForecastBot):
 
             Your interview question is:
             {question_context(question)}
+
+            {time_left_context(question)}
 
             Your research assistant says:
             {research}
