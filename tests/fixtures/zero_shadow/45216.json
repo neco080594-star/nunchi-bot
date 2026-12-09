@@ -1,0 +1,30 @@
+{
+ "format": "nunchi-shadow-v1",
+ "post_id": 45216,
+ "question_id": 45409,
+ "type": "multiple_choice",
+ "title": "Who will win the 2026 World Chess Championship?",
+ "url": "https://www.metaculus.com/questions/45216",
+ "close_time": "2026-12-14T17:30:00+00:00",
+ "run_started_at": "2026-12-07T19:07:43.831228+00:00",
+ "commit": "601a38805a3ced0df44b85d15c25bd9126c70925",
+ "status": "forecast",
+ "forecast_at": "2026-12-07T19:10:14.315243+00:00",
+ "prediction": {
+  "kind": "multiple_choice",
+  "options": [
+   {
+    "name": "Gukesh Dommaraju",
+    "probability": 0.53
+   },
+   {
+    "name": "Javokhir Sindarov",
+    "probability": 0.47000000000000003
+   }
+  ]
+ },
+ "summary": "Gukesh Dommaraju 53.0%, Javokhir Sindarov 47.0%",
+ "cost_usd": 0.1484379999999999,
+ "minor_errors": 0,
+ "note": ""
+}

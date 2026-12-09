@@ -1,0 +1,21 @@
+{
+ "format": "nunchi-shadow-v1",
+ "post_id": 46720,
+ "question_id": 46984,
+ "type": "binary",
+ "title": "Will Avengers: Doomsday set the all-time domestic gross opening weekend record?",
+ "url": "https://www.metaculus.com/questions/46720",
+ "close_time": "2026-12-18T00:00:00+00:00",
+ "run_started_at": "2026-12-07T19:07:43.831228+00:00",
+ "commit": "601a38805a3ced0df44b85d15c25bd9126c70925",
+ "status": "forecast",
+ "forecast_at": "2026-12-07T19:11:54.695830+00:00",
+ "prediction": {
+  "kind": "binary",
+  "probability": 0.38
+ },
+ "summary": "38.0%",
+ "cost_usd": 0.20767599999999997,
+ "minor_errors": 0,
+ "note": ""
+}

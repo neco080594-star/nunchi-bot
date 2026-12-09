@@ -27,3 +27,7 @@ questions = load_all_fixture_questions()   # 4개, 예/아니오·숫자·단계
 ```
 
 파일을 고치면 `uv run pytest -q tests/test_fixtures.py`로 확인해요.
+
+## zero_shadow/
+
+제0호 대 봇 채점표(F090) 시험용으로, `test-results` 가지(f001bad)의 그림자 봇 예측 `zero/<번호>.json` 8개를 그대로 옮긴 것이에요(F087, 실제 봇 예측, 제출 안 함).

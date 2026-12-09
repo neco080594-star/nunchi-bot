@@ -246,3 +246,16 @@ uv run python -m backtest.zero_criteria --check-live  # 공개 API와 맞춰 보
   40글자 넘게 그대로 겹치지 않는지 봐요(주소와 5글자 이상 선택지 이름은 빼고 셈, 대소문자·띄어쓰기 무시). 원문이 비어 오면(마감 뒤) '참고'로 적어요.
 - 시험 `tests/test_zero_criteria.py`는 요약이 그 문제 마감 전에 커밋됐고 마감 뒤 안 바뀌었는지 git 기록으로도 봐요.
   늦게 적은 문제는 `"missed": true`로 표시해요.
+
+## 제0호 대 봇 채점표 (`zero_score.py`, F090)
+
+```bash
+uv run python -m backtest.zero_score --shadow-dir <test-results 가지 zero 폴더> --out <폴더>
+```
+
+- 읽는 것: 봉인 파일(지문 `4f52ff5f…`가 다르면 멈춤), 판정 근거 정답 칸(`predictions/zero_criteria.json`, 검사를 먼저 돌려 해결 예정 전 정답·선택지에 없는 정답이면 멈춤), 그림자 봇 예측(`zero/<번호>.json`).
+- 질문 꼴 점수 = 100 − 100 × (p − 정답)². 봇 p는 제0호 질문 꼴로 바꿔요: 객관식은 해당 선택지 합, 단계형은 1 − (경계 − 0.5)까지 누적(46333 '66점 이상' = 1 − 65.5까지 누적).
+- 선택지 전체 점수 = `scoring.py` 객관식 기준 점수 그대로. 단계형은 제0호가 나눈 칸으로 봇 누적 분포를 묶어요. 정답 칸에 0%면 0.1%로 보고 표에 적어요.
+- 제0호 선택지(한국어)와 봇 선택지(원문 이름)는 `PAIRS` 표로 짝 지어요. 시험이 제0호 p = 제0호 분포의 '예' 쪽 합인지로 짝 표를 확인해요.
+- 마감 뒤에 나온 봇 예측, 놓친 문제는 비교하지 않아요. 합계는 둘 다 점수를 받은 문제만 평균 내요.
+- Actions: `.github/workflows/zero_score.yaml`, 커밋 메시지 `[zero-score]` 또는 손 실행. 시험 `tests/test_zero_score.py`, `tests/test_zero_score_workflow.py`.

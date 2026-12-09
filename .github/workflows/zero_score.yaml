@@ -1,0 +1,102 @@
+name: Zero vs bot score
+
+# F090: 제0호 봉인 예측(predictions/2026-12-05-zero.json)과 그림자 봇 예측(test-results 가지 zero/)을
+# 같은 식으로 채점해 test-results 가지에 올려요 (backtest/zero_score.py).
+#   zero_score.md    사람이 읽는 채점표 (합계, 문제별, 채점 단계 결과)
+#   zero_score.json  리뷰어가 지표로 옮길 때 쓰는 점수 (채점표가 없으면 옛 파일을 지워요)
+#   runs/zero-score-<시각>-<커밋>.md  지난 기록
+# 정답은 predictions/zero_criteria.json 정답 칸(F089)에서 읽어요. 정답을 채운 커밋에 [zero-score]를 넣거나
+# 손으로 누를 때만 돌아요. AI를 부르지 않아 비용 0이고, Metaculus 토큰·AI 키를 받지 않아요.
+# 봇(main.py)이나 실전 스위치(config/live.txt)와는 상관없어요.
+# 지키는 시험: tests/test_zero_score_workflow.py
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  score:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[zero-score]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SHA: ${{ github.sha }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      # 표준 라이브러리만 써서 의존성 설치가 없어요.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      # 그림자 봇 예측(zero/)을 읽고 결과를 이어 올리려고 test-results 가지를 먼저 받아요.
+      - name: Fetch shadow records
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/results" && cd "$RUNNER_TEMP/results"
+          git init -q
+          git config user.name "nunchi-bot-ci"
+          git config user.email "actions@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q origin test-results; then
+            git checkout -q -b test-results FETCH_HEAD
+          else
+            git checkout -q --orphan test-results
+          fi
+          mkdir -p zero
+          ls zero
+      - name: Score zero vs bot
+        id: score
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python -m backtest.zero_score --shadow-dir "$RUNNER_TEMP/results/zero" --out "$RUNNER_TEMP/zero_score" --commit "$SHA" 2>&1 | tee "$RUNNER_TEMP/zero_score.log"
+      - name: Write zero_score.md
+        if: always()
+        env:
+          OUTCOME: ${{ steps.score.outcome }}
+        run: |
+          out="$RUNNER_TEMP/zero_score"
+          mkdir -p "$out"
+          if [ ! -f "$out/zero_score.md" ]; then
+            {
+              printf '# 제0호 대 봇 채점표 (F090)\n\n'
+              printf -- '- 커밋: %s\n\n' "$SHA"
+              printf '채점표가 없어요 (채점이 멈췄거나 돌지 않음). 기록 끝부분:\n\n```\n'
+              if [ -f "$RUNNER_TEMP/zero_score.log" ]; then tail -n 40 "$RUNNER_TEMP/zero_score.log"; else echo "(기록 없음, Actions 기록 확인)"; fi
+              printf '```\n'
+            } > "$out/zero_score.md"
+            # 이번 채점표가 없으면 점수 파일도 없어야 해요.
+            rm -f "$out/zero_score.json"
+          fi
+          printf '\n- 채점 단계 결과(Actions): %s\n' "$OUTCOME" >> "$out/zero_score.md"
+      - name: Publish to test-results branch
+        if: always()
+        run: |
+          out="$RUNNER_TEMP/zero_score"
+          stamp=$(date -u +%Y%m%d-%H%M)
+          cd "$RUNNER_TEMP/results"
+          mkdir -p runs
+          cp "$out/zero_score.md" zero_score.md
+          cp zero_score.md "runs/zero-score-${stamp}-${SHA:0:7}.md"
+          git add zero_score.md "runs/zero-score-${stamp}-${SHA:0:7}.md"
+          if [ -f "$out/zero_score.json" ]; then
+            cp "$out/zero_score.json" zero_score.json
+            git add zero_score.json
+          else
+            # 지난 점수를 이번 것으로 잘못 읽지 않게 지워요.
+            git rm -q --ignore-unmatch zero_score.json
+          fi
+          git commit -qm "zero score result ${SHA:0:7} (${stamp} UTC)"
+          # 다른 결과와 같은 때 올리면 밀릴 수 있어서, 최신을 받아 다시 한 번 올려요.
+          git push -q origin test-results || {
+            git fetch -q origin test-results && git rebase -q FETCH_HEAD && git push -q origin test-results
+          }
