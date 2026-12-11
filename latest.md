@@ -1,43 +1,38 @@
 # 시험 실행 결과
 
-- 실행 시작: 2026-12-11 22:07 KST (2026-12-11 13:07 UTC)
-- 요약 작성: 2026-12-11 22:09 KST (2026-12-11 13:09 UTC)
-- 커밋: cd97e29f1c4c300bfd5a70b86f5e074d89633d72
-- 커밋 메시지: F025 진행: Claude 설정의 조사 도구를 검색 없는 Sonnet에서 키 없는 Keenable 검색으로 바꿈(bot/config.py CLAUDE_RESEARCHER). 봇이 기억만으로 조사해서 최신 소식을 못 봤기 때문. 검색어 AI(Haiku, F024)가 문제마다 검색어 3~5개를 만들어 하나씩 검색. 확인용으로 검색기가 결과 수를 기억하고, 문제마다 '검색 결과 수' 로그 한 줄, latest.md에 '검색' 칸을 더함. 가격표 확인이 조사 자리를 AI로 봐서 시작에서 멈추던 것을 main.py·그림자 예측 둘 다 고침(ai_model_names). 시험 30개(먼저 실패 확인), 고장 22가지 모두 잡음, 진짜 봇 끝까지 8문제 예측·검색어 32개·결과 40개·인터넷 0번, 따로 만든 점검 통과(틀린 복사본 4가지 모두 잡음), 파이썬 3.11 같음, 시험 1155개 통과. 판정은 다음 세션 [test]
+- 실행 시작: 2026-12-12 07:05 KST (2026-12-11 22:05 UTC)
+- 요약 작성: 2026-12-12 07:06 KST (2026-12-11 22:06 UTC)
+- 커밋: 88e8ac3d7fe833eea9b1b0102fda96bbe4e434d1
+- 커밋 메시지: F093 진행: 한 번 실행 비용 상한(1달러)이 실제로 지켜지게 함. 템플릿은 조사만 한 문제씩 하고 돈이 드는 예측 5번은 여러 문제가 동시에 돌아 12-11 시험 실행이 3.99달러를 써서, 문제 하나를 조사부터 제출까지 통째로 한 문제씩 하고(main.py 문제 문, MAX_CONCURRENT_QUESTIONS) 상한 검사를 그 문에서 함. 리뷰어가 함께 고치라고 한 F084 방식도 넣음: 쓴 돈 + 문제당 평균 × (진행 중 + 이번 문제)가 상한을 넘으면 시작 안 함(bot/cost_guard.py). 총비용은 '상한 + 가장 비싼 문제 하나'를 못 넘음. 시험 25개(먼저 실패 확인, 고치기 전 0.80달러×10문제에 8.00달러), 0.80달러→1문제 0.80, 0.16달러→6문제 0.96(손 계산과 같음), 고장 14가지 모두 잡음, 따로 만든 점검 통과(고치기 전 코드는 실패), 파이썬 3.11 같음, 시험 1180개 통과. 판정은 다음 세션 [test]
 - 결과: success
-- 걸린 시간(초): 98
+- 걸린 시간(초): 56
 - 없는 키: 없음
 
 ## 결과 요약
 
-- 한 줄 판정: 예측 5건 제출, 실패 0건
-- 성공한 예측: 5건 (시험 구역에 제출함)
+- 한 줄 판정: 예측 1건 제출, 실패 0건
+- 성공한 예측: 1건 (시험 구역에 제출함)
 - 실패한 문제: 0건
 - 작은 오류가 붙은 예측: 0건
-- 이번 실행 AI 비용: $3.9906
-- 비용 상한으로 건너뛴 문제: 5개
+- 이번 실행 AI 비용: $0.9147
+- 비용 상한으로 건너뛴 문제: 8개
 
 ## 검색 (F025)
 
-- 한 줄 판정: 검색 결과 240개 (검색한 문제 5개, 검색어 24개, 결과 0개인 검색어 0개)
+- 한 줄 판정: 검색 결과 50개 (검색한 문제 1개, 검색어 5개, 결과 0개인 검색어 0개)
 
 - https://www.metaculus.com/questions/46224 · 검색어 5개 · 결과 50개 (10·10·10·10·10)
-- https://www.metaculus.com/questions/46223 · 검색어 5개 · 결과 50개 (10·10·10·10·10)
-- https://www.metaculus.com/questions/45517 · 검색어 4개 · 결과 40개 (10·10·10·10)
-- https://www.metaculus.com/questions/43327 · 검색어 5개 · 결과 50개 (10·10·10·10·10)
-- https://www.metaculus.com/questions/43325 · 검색어 5개 · 결과 50개 (10·10·10·10·10)
 
-## 문제별 요약 (예측 5줄, 실패 0줄, 건너뜀 5줄)
+## 문제별 요약 (예측 1줄, 실패 0줄, 건너뜀 8줄)
 
-- 맞춰 보기 (위 결과 요약과): 예측 5줄 = 5건, 실패 0줄 = 0건, 건너뜀 5줄 = 5개 → 맞음
+- 맞춰 보기 (위 결과 요약과): 예측 1줄 = 1건, 실패 0줄 = 0건, 건너뜀 8줄 = 8개 → 맞음
 
 | 번호 | 유형 | 상태 | 최종 예측 | 비용 | 제목 |
 | --- | --- | --- | --- | --- | --- |
-| [46224](https://www.metaculus.com/questions/46224/) | 숫자 | 제출함 | 10%=7.26296e+06, 20%=7.8588e+06, 40%=8.09399e+06, 60%=8.25186e+06, 80%=8.48658e+06, 90%=8.74958e+06 | $0.982 | What will net outlays by the US government be in millions of… |
-| [46223](https://www.metaculus.com/questions/46223/) | 객관식 | 제출함 | Democratic Party 63.4%, Republican Party 35.3%, Other 1.3% | $0.847 | Which party's nominee will win the 2028 US presidential elec… |
-| [45517](https://www.metaculus.com/questions/45517/) | 단계형 | 제출함 | 10%=0.095, 20%=0.095, 40%=0.150915, 60%=0.214105, 80%=0.347154, 90%=0.506357 | $0.574 | What will the average new forecasters per day be on this que… |
-| [43327](https://www.metaculus.com/questions/43327/) | 예/아니오 | 제출함 | 1.0% | $0.903 | Will any of Belgium, France, Italy, Luxembourg, Netherlands,… |
-| [43325](https://www.metaculus.com/questions/43325/) | 예/아니오 | 제출함 | 3.0% | $0.685 | Will the sitting U.S. president’s net worth reach ≥4x its va… |
+| [46224](https://www.metaculus.com/questions/46224/) | 숫자 | 제출함 | 10%=7.2231e+06, 20%=7.79952e+06, 40%=8.00495e+06, 60%=8.15186e+06, 80%=8.35272e+06, 90%=8.61203e+06 | $0.915 | What will net outlays by the US government be in millions of… |
+| [46223](https://www.metaculus.com/questions/46223/) | - | 건너뜀 (비용 상한) | - | - | - |
+| [45517](https://www.metaculus.com/questions/45517/) | - | 건너뜀 (비용 상한) | - | - | - |
+| [43327](https://www.metaculus.com/questions/43327/) | - | 건너뜀 (비용 상한) | - | - | - |
 | [43325](https://www.metaculus.com/questions/43325/) | - | 건너뜀 (비용 상한) | - | - | - |
 | [43324](https://www.metaculus.com/questions/43324/) | - | 건너뜀 (비용 상한) | - | - | - |
 | [43323](https://www.metaculus.com/questions/43323/) | - | 건너뜀 (비용 상한) | - | - | - |
@@ -47,109 +42,114 @@
 ## 로그 끝부분 (최대 150줄)
 
 ```
-- NL Times (April 2024, erode the EU): https://nltimes.nl/2024/04/08/wilders-wants-erode-eus-power-within-wont-press-nexit
-- The Guardian (2023): https://theguardian.com/world/2023/nov/23/netherlands-geert-wilders-aims-to-become-dutch-pm-after-shock-election-win
-- Xinhua (2016): http://news.xinhuanet.com/english/2016-06/29/c_135473703.htm
-- Business Standard (2016, motion): https://business-standard.com/article/international/dutch-parliament-rejects-motion-for-eu-referendum-116062900131_1.html
-- The Guardian (2016, "Frexit, Nexit or Oexit?"): https://theguardian.com/politics/2016/jun/27/frexit-nexit-or-oexit-who-will-be-next-to-leave-the-eu
-- Business Standard (2016, petition): https://business-standard.com/article/pti-stories/dutch-petition-for-nexit-vote-gets-over-56-000-signatures-116062900968_1.html
-- BBC (2016): https://bbc.com/news/world-europe-36722915
-
-*Germany*
-- Brussels Signal (AfD backs away from Dexit): https://brusselssignal.eu/2026/10/afd-backs-away-from-dexit-pledge-calls-for-radical-eu-and-euro-reforms
-- Brussels Signal (AfD and ESN plan): https://brusselssignal.eu/2026/10/afd-and-esn-set-out-plan-to-strip-brussels-of-its-powers
-- Harici: https://harici.com.tr/en/afd-drops-dexit-to-back-single-market-in-new-europe-strategy?amp=1
-- DW: https://dw.com/en/afds-alice-weidel-to-unveil-plan-to-cut-eu-powers-report/a-79717944
-- tz.de: https://tz.de/politik/weidel-der-plan-der-afd-zur-zerstoerung-der-eu-dexit-zr-94559766.html
-- Rheinische Post: https://rp-online.de/politik/eu/weidel-wirbt-in-strassburg-um-anschluss-bei-europas-rechten_aid-157053529
-- REGA: https://rega-net.org/en/news/article/goodbye-to-dexit-and-leaving-the-euro
-- Firstpost: https://firstpost.com/world/afd-eyes-path-to-power-in-germany-rethinks-anti-euro-roots-amid-changing-european-politics-14057201.html
-- 1News.az: https://1news.az/en/news/20261020140039846-A-new-Dexit-How-the-AfD-wants-to-redraw-the-European-Union
-
-*Italy*
-- ANSA: https://ansa.it/english/news/politics/2024/06/09/melonis-fdi-to-get-26-30-in-eu-elections-exit-poll_5fad6ced-c065-4c9d-b3a4-7155fda806a4.html
-- The Guardian (2022): https://theguardian.com/world/2022/sep/25/italy-elections-exit-polls-point-to-victory-for-coalition-led-by-far-right-giorgia-meloni
-- Repubblica (Dec 2026): https://repubblica.it/en/politics/2026/12/08/news/political_polls_fratelli_d_italia_and_the_lega_are_gaining_ground_whilst_the_centre-left_coalition_is_falling_but_remains_-425780235
-- Independent (2022): https://independent.co.uk/news/world/europe/italy-far-right-election-meloni-b2175021.html
-- Il Foglio: https://ilfoglio.it/en/politics/2026/12/10/news/sondaggi-il-campo-largo-vincerebbe-le-elezioni-ma-il-pd-continua-a-perdere-voti-mentre-crescono-i-5-stelle--416274
-- Reuters (2022): https://reuters.com/world/europe/polls-open-italy-right-wing-alliance-seen-winning-2022-09-25
-- Euronews (2024): https://euronews.com/my-europe/2024/06/10/italy-pm-meloni-established-as-kingmaker-as-party-secures-win-in-elections
-- Repubblica (Nov 2026, 3 and 10 Nov): https://repubblica.it/en/politics/2026/11/03/news/political_polls_fratelli_d_italia_and_forza_italia_fall_whilst_the_centre-left_coalition_gains_ground-425695822 and https://repubblica.it/en/politics/2026/11/10/news/political_polls_pd_rises_fdi_falls_broad_centre-left_alliance_ahead_of_the_centre-right_coalition-425712714
-- Il Tempo: https://iltempo.it/news/politica/sondaggi-il-centrodestra-corre-e-il-campo-largo-affonda-dove-finisce-vannacci
-
-*Article 50 / Brexit*
-- Wikipedia (Article 50): https://en.wikipedia.org/wiki/Article_50_of_the_Treaty_on_European_Union
-- Wikipedia (Brexit): https://en.wikipedia.org/wiki/Britain's_exit_from_the_EU
-- Council of the EU: https://consilium.europa.eu/en/policies/the-eu-uk-withdrawal-agreement
-- EUR-Lex: https://eur-lex.europa.eu/eli/dec/2019/1810/oj/eng
-- Wikipedia (UK invocation): https://wikipedia.org/wiki/United_Kingdom_invocation_of_Article_50_of_the_Treaty_on_European_Union
-- Columbia Law Library: https://guides.law.columbia.edu/c.php?g=1221803&p=11449837
-- Legislation.gov.uk: https://legislation.gov.uk/eut/teu/article/50?view=plain
-- Springer: https://link.springer.com/chapter/10.1007/978-3-032-29603-0_22
-- The Conversation: https://theconversation.com/article-50-can-be-revoked-heres-what-it-means-for-brexit-108522
-- Akin Gump: https://akingump.com/en/article-50-of-the-treaty-on-european-union
-
-
-
-<<<<<<<<<<<<<<<<<<<< First Rationale >>>>>>>>>>>>>>>>>>>>>
-Failed to get first rationale: The indexes for the sections are probably off. Target section title should contain the word 'forecast'
--------------------------------------------------------------------------------------------
-
-
-URL: https://www.metaculus.com/questions/43325
-Errors: []
-<<<<<<<<<<<<<<<<<<<< Summary >>>>>>>>>>>>>>>>>>>>>
-# SUMMARY
-*Question*: Will the sitting U.S. president’s net worth reach ≥4x its value before they became president at any point in the following years? (2027-2028)
-*Final Prediction*: 3.0%
-*Total Cost*: $0.6846 (estimated)
-*Time Spent*: 1.28 minutes
-*LLMs*: `{'default': {'original_model': 'anthropic/claude-sonnet-5-5', 'allowed_tries': 2, 'model': 'anthropic/claude-sonnet-5-5', 'temperature': 0.3, 'timeout': 120}, 'researcher': 'keenable', 'summarizer': {'original_model': 'anthropic/claude-haiku-5-5', 'allowed_tries': 2, 'model': 'anthropic/claude-haiku-5-5', 'temperature': 0.3, 'timeout': 120}, 'parser': {'original_model': 'anthropic/claude-haiku-5-5', 'allowed_tries': 2, 'model': 'anthropic/claude-haiku-5-5', 'temperature': 0.3, 'timeout': 120}, 'query_writer': {'original_model': 'anthropic/claude-haiku-5-5', 'allowed_tries': 2, 'model': 'anthropic/claude-haiku-5-5', 'temperature': 0.3, 'timeout': 120}}`
 *Bot Name*: FallTemplateBot2026
 
 
 ## Report 1 Summary
 ### Forecasts
-*Forecaster 1*: 2.0%
-*Forecaster 2*: 3.0%
-*Forecaster 3*: 3.0%
-*Forecaster 4*: 2.0%
-*Forecaster 5*: 3.0%
+*Forecaster 1*: Probability distribution:
+- 10.00% chance of value below 7600000.0
+- 20.00% chance of value below 7810000.0
+- 40.00% chance of value below 8010000.0
+- 60.00% chance of value below 8150000.0
+- 80.00% chance of value below 8350000.0
+- 90.00% chance of value below 8550000.0
+
+*Forecaster 2*: Probability distribution:
+- 10.00% chance of value below 7600000.0
+- 20.00% chance of value below 7800000.0
+- 40.00% chance of value below 8000000.0
+- 60.00% chance of value below 8130000.0
+- 80.00% chance of value below 8330000.0
+- 90.00% chance of value below 8550000.0
+
+*Forecaster 3*: Probability distribution:
+- 10.00% chance of value below 7600000.0
+- 20.00% chance of value below 7850000.0
+- 40.00% chance of value below 8100000.0
+- 60.00% chance of value below 8260000.0
+- 80.00% chance of value below 8500000.0
+- 90.00% chance of value below 8750000.0
+
+*Forecaster 4*: Probability distribution:
+- 10.00% chance of value below 7600000.0
+- 20.00% chance of value below 7810000.0
+- 40.00% chance of value below 8010000.0
+- 60.00% chance of value below 8140000.0
+- 80.00% chance of value below 8320000.0
+- 90.00% chance of value below 8480000.0
+
+*Forecaster 5*: Probability distribution:
+- 10.00% chance of value below 7500000.0
+- 20.00% chance of value below 7780000.0
+- 40.00% chance of value below 8010000.0
+- 60.00% chance of value below 8160000.0
+- 80.00% chance of value below 8370000.0
+- 90.00% chance of value below 8600000.0
+
 
 
 ### Research Summary
-The research reports that Donald Trump's net worth was estimated at about $7 billion in Forbes' 2026 Forbes 400 list (published September 15, 2026), down about $300 million from $7.3 billion in 2025. Forbes' real-time estimates were lower later in 2026, at about $6.8 billion in mid-October and $6.3 billion in early November. Bloomberg's Billionaires Index put the Trump family's net worth at $6.1 billion on December 8, 2026, its lowest level of the year and about $700 million below the start of 2026. The decline was attributed mainly to falling shares of Trump Media & Technology Group (DJT), in which Trump holds a 41% stake now valued at under $400 million, down from more than $6 billion in May 2024. Crypto holdings, including the $TRUMP memecoin and World Liberty Financial tokens, also fell. Earlier Forbes figures for Trump's pre-presidency wealth include $4.5 billion in 2015, $3.7 billion in 2016, $2.5 billion in 2021, and $4.3 billion in 2024 during his campaign. Forbes also said his net worth was about $2.7 billion higher than when he won the 2024 election.
+**Summary:**
 
-The research also describes the sources of Trump's wealth and their recent trends. Forbes listed $1.9 billion in liquid assets, about $1.8 billion from golf and club properties, and about $1.1 billion from real estate in its 2026 breakdown. Trump's 2025 financial disclosure, as reported by the New York Times and CNBC, showed about $1.4 billion in crypto-related income and at least $2.2 billion in total income that year. The Joint Economic Committee (minority staff) reported that his oil and gas stock holdings were estimated at up to $81.6 million as of October 19, 2026. DJT stock traded around $3.17 on December 10, 2026, compared with a 52-week high of $17.09. Some sources give differing figures for the same period, and several secondary sites appear to repeat or paraphrase Forbes data.
+The research centers on Congressional Budget Office (CBO) baseline projections as reported in the Joint Economic Committee's (JEC) Monthly Fiscal Update series from mid-2026 through the end of FY2026. The most recent 10-year projection cited in these updates forecasts total net outlays of $7.772 trillion in FY2027, $8.151 trillion in FY2028, and $8.340 trillion in FY2029, with deficits of $2.080 trillion in FY2028 and receipts of $6.071 trillion in FY2028. An earlier projection cited in a December JEC update gave $8.019 trillion for FY2028 net outlays and a $1.911 trillion deficit. CBO's February 2026 baseline, as summarized by the Committee for a Responsible Federal Budget (CRFB) and CBO's National Income and Product Accounts publication, projects spending rising from 23.1% of GDP ($7.0 trillion) in 2025 to 24.4% ($11.4 trillion) by 2036, with a deficit of $1.9 trillion in 2026 that grows thereafter. Actual FY2026 results reported by the Treasury's Monthly Treasury Statement show total outlays of $7.395.8 billion, receipts of $5.403.3 billion, and a deficit of $1.992.5 billion, up from $7.010 billion in outlays in FY2025.
+
+The remaining research covers related topics that do not directly state FY2028 outlays: a Government Accountability Office (GAO) review finding that DOGE's claimed $110 billion in savings was incorrect or unsupported in many cases, GAO estimates of about $6.7 billion spent on the deferred resignation program, and congressional activity in late 2026 including a continuing resolution through March 19, 2027, a failed Senate "megabill" vote (45-50), and reconciliation packages (the Secure America Act signed June 10, 2026, and a proposed third budget resolution of roughly $95 billion).
 
 **Sources used:**
 
-- Forbes: "The Definitive Net Worth Of Donald Trump" – https://forbes.com/sites/danalexander/article/the-definitive-networth-of-donaldtrump
-- Forbes: "Why Trump's Net Worth Dropped $300 Million Over The Last Year" – https://forbes.com/sites/danalexander/2026/09/15/president-trumps-fortune-falls-as-everyday-supporters-lose-faith
-- Forbes: "Forbes Releases Its 45th Annual Forbes 400 Ranking Of Richest Americans" – https://forbes.com/sites/pr/2026/09/15/forbes-releases-its-45th-annual-forbes-400-ranking-of-richest-americans
-- Forbes: "Trump Moves Up Forbes Billionaire Rankings" – https://forbes.com/sites/luisakroll/2026/03/10/heres-how-much-donald-trump-is-worth
-- Forbes: "Trump's Net Worth Tumbles Over $200 Million As DJT Stock Plunges" – https://forbes.com/sites/conormurray/2026/11/04/trump-loses-168-million-trump-media-falls-25-after-democratic-midterm-rout
-- Forbes: "Trump's Financial Disclosure Reveals SpaceX, Tesla, Nvidia Trades" – https://forbes.com/sites/maryroeloffs/2026/11/19/trump-reports-tesla-and-spacex-purchases-sells-mcdonalds-and-home-depot-stock
-- Forbes Australia: "Here's how much Donald Trump is worth" – https://forbes.com.au/news/billionaires/heres-how-much-donald-trump-is-worth
-- Bloomberg: "Trump's Net Worth Drops by More Than $100 Million in 2026 Low" – https://bloomberg.com/news/articles/2026-12-08/trump-s-net-worth-drops-by-more-than-100-million-in-2026-low
-- Bloomberg Law: "Trump's Fortune Falls to 2026 Low as Trump Media, Crypto Slump" – https://news.bloomberglaw.com/banking-law/trumps-fortune-falls-to-2026-low-as-trump-media-crypto-slump
-- Sky News – https://news.sky.com/story/trumps-net-worth-falls-to-lowest-level-this-year-after-dropping-more-than-100m-in-a-single-day-13621761
-- The Independent – https://independent.co.uk/news/world/americas/us-politics/trump-net-worth-drop-billionaire-b3099498.html
-- Seattle Times – https://seattletimes.com/nation-world/trump-familys-net-worth-drops-by-more-than-100-million-to-a-2026-low
-- Orlando Sentinel – https://orlandosentinel.com/2026/12/08/trumps-net-worth-drops-by-more-than-100-million-in-2026-low
-- Prisma News – https://prismanews.com/en/briefing/trump-family-wealth-falls-to-2026-low-as-trump-media-and-crypto-bets-sli-400a6330-5963d345
-- Time: "Trump Says 'You Should've Had Stock' to Build Net Worth" – https://time.com/article/2026/11/10/trump-net-worth-second-term
-- PolitiFact – https://politifact.com/factchecks/2026/nov/09/donald-trump/60-minutes-3-billion-net-worth-stocks-crypto
-- New York Times: "Trump Pulled In About $1.4 Billion From Crypto Ventures, Financial Disclosure Shows" – https://nytimes.com/2026/06/30/us/politics/trump-financial-disclosure-crypto-windfall.html?eafs_enabled=false
-- CNBC: "Trump's annual financial disclosure shows more than $580M in crypto-related income" – https://cnbc.com/2026/06/30/trump-financial-disclosure-released.html
-- CNBC: "Trump's municipal bond portfolio reaches as much as $1 billion" – https://cnbc.com/2026/09/29/trump-municipal-bond-portfolio.html
-- Joint Economic Committee (Minority): "Update: Trump Has Raked in Millions From His Oil and Gas Stocks" – https://jec.senate.gov/public/index.cfm/democrats/2026/10/update-trump-has-raked-in-millions-from-his-oil-and-gas-stocks-while-americans-paid-more-at-the-pump
-- Palm Beach Daily News (via USA Today) – https://ftw.usatoday.com/story/news/local/2026/09/15/at-least-35-palm-beach-billionaires-including-trump-on-forbes-400/91772978007
-- Networth.com – https://networth.com/politicians/donald-trump
-- Trump Insight – https://trumpinsight.com/donald-trump-net-worth
-- Mythpost – https://mythpost.com/money-deals/donald-trump-net-worth-2026
-- Reporteri – https://reporteri.net/business/trump-net-worth-hits-year-low
-- Stock data: Stock Analysis (https://stockanalysis.com/stocks/djt/history), Yahoo Finance (https://finance.yahoo.com/quote/DJT/history and https://finance.yahoo.com/quote/DJT), Morningstar (https://morningstar.com/stocks/xnas/djt/historical-data), Macrotrends (https://macrotrends.net/stocks/charts/DJT/trump-media-technology-group/stock-price-history), Robinhood (https://robinhood.com/us/en/stocks/DJT), CNBC quote (https://cnbc.com/quotes/DJT?qsearchterm=DJT), Investing.com (https://au.investing.com/equities/digital-world-acquisition-technical), Trader's Union (https://tradersunion.com/currencies/price/djt-usd), and Keenable (https://cards.keenable.ai/w/01a26537-fdde-78e2-b32c-3f5b26056903)
+*Joint Economic Committee (Monthly Fiscal Updates and press releases):*
+- https://jec.senate.gov/public/vendor/_accounts/JEC-R/fiscal/Monthly%20Fiscal%20Update%20(PDF).pdf
+- https://jec.senate.gov/public/index.cfm/newsroom?ID=3C735708-F711-4976-A827-F4A86157ECD2
+- https://jec.senate.gov/posts_rep/fy2026-ends-with-1-992-trillion-deficit-12-23-percent-above-fy2025-27-percent-not-paid-by-revenues-1a06e325
+- https://jec.senate.gov/public/index.cfm/republicans/2026/10/fy2026-ends-with-1-992-trillion-deficit-12-23-percent-above-fy2025-27-percent-not-paid-by-revenues
+- https://jec.senate.gov/public/vendor/_accounts/JEC-R/fiscal/Monthly%20Fiscal%20Update%20mobile.html
+- https://jec.senate.gov/public/vendor/_accounts/JEC-R/fiscal/Monthly%20Fiscal%20Update.html
+- https://jec.senate.gov/public/index.cfm/republicans/2026/8/july-closes-with-432-billion-deficit-largest-monthly-deficit-since-march-2021
+- https://jec.senate.gov/public/index.cfm/republicans/2026/9/august-amassed-167-billion-deficit-1-97-trillion-deficit-so-far-in-fy2026
+- https://jec.senate.gov/public/index.cfm/republicans/2026/7/june-closes-with-120-billion-deficit-up-to-1-367-trillion-deficit-for-fy2026
+- https://jec.senate.gov/public/index.cfm/republicans/2026/6/may-closes-with-293-billion-deficit-up-to-1-246-trillion-deficit-for-fy2026
+- https://jec.senate.gov/public/index.cfm/republicans/2026/4/march-closes-with-164-10-billion-deficit-up-to-1-169-trillion-deficit-for-fy2026
+- https://jec.senate.gov/public/index.cfm/republicans/2026/1/december-closes-with-144-75-billion-deficit-up-to-602-38-billion-deficit-for-fy2026
+- https://jec.senate.gov/posts_rep/november-ends-with-173-3-billion-deficit-up-to-457-6-billion-deficit-for-fy2026-1b980625
+
+*CBO and CRFB:*
+- https://cbo.gov/publication/62876
+- https://crfb.org/sites/default/files/media/documents/CRFB_CBO_February_2026_Budget_And_Economic_Outlook_4.pdf
+
+*Treasury Monthly Treasury Statements:*
+- https://fiscaldata.treasury.gov/static-data/published-reports/mts/MonthlyTreasuryStatement_202611.pdf
+- https://fiscaldata.treasury.gov/static-data/published-reports/mts/MonthlyTreasuryStatement_202610.pdf
+- https://fiscaldata.treasury.gov/static-data/published-reports/mts/MonthlyTreasuryStatement_202609.pdf
+- https://fiscaldata.treasury.gov/static-data/published-reports/mts/MonthlyTreasuryStatement_202608.pdf
+- https://fiscaldata.treasury.gov/static-data/published-reports/mts/MonthlyTreasuryStatement_202607.pdf
+- https://fiscaldata.treasury.gov/static-data/published-reports/mts/MonthlyTreasuryStatement_202606.pdf
+- https://citedcharts.com/04-where-tax-dollars-go
+- https://independent.org/article/2026/10/26/what-federal-government-spent-2026
+
+*DOGE and GAO reporting:*
+- https://fortune.com/2026/12/08/elon-musk-doge-magic-money-computers-treasury-200-billion
+- https://gao.gov/products/gao-26-108615
+- https://cnn.com/2026/08/06/politics/doge-savings-gao-report-elon-musk
+- https://cnbc.com/2026/08/06/doge-elon-musk-gao-government-cost-cuts.html
+- https://time.com/article/2026/09/16/federal-spending-layoffs-deferred-resignation-opm-doge-gao-report
+- https://cnn.com/2026/09/16/politics/trump-doge-gao-report
+- https://bbc.com/news/articles/cvg0rg9wmvlo
+- https://politico.com/news/2026/08/06/doge-savings-overstated-watchdog-report-01027797
+- https://pbs.org/newshour/politics/a-year-after-trumps-doge-cuts-workers-whose-lives-were-upended-ask-what-was-saved
+- https://fortune.com/2026/12/04/elon-musk-doge-department-of-energy-costs-deferred-resignation-program?rand=8593
+
+*Congressional funding and reconciliation reporting:*
+- https://theguardian.com/us-news/live/2026/dec/11/senate-shutdown-bill-funding-donald-trump-latest-news-updates
+- https://cato.org/blog/congress-should-offset-any-new-lame-duck-spending-keep-snap-reform-schedule
+- https://political.org/2026/12/09/senate-megabill-fails-45-50-as-house-passes-stopgap-leaving-government-funding-deadline-friday-in-doubt
+- https://axios.com/2026/11/19/republicans-reconciliation-defense-spending
+- https://politico.com/live-updates/2026/12/09/congress/house-passes-shutdown-patch-as-senate-negotiations-on-larger-package-flounder-01201983
+- https://qz.com/congress-funding-deadline-reconciliation-dead-lame-duck-113026
+- https://cnbc.com/2026/12/09/house-senate-government-shutdown.html?doc=108567856
+- https://ballotpedia.org/Budget_reconciliation_in_U.S._Congress
+- https://nlihc.org/resource/house-budget-committee-republicans-pass-resolution-third-reconciliation-package
+- https://pwc.com/us/en/services/tax/library/house-passes-budget-resolution-without-tax-committee-instructions.html
 
 
 
@@ -159,15 +159,11 @@ Failed to get first rationale: The indexes for the sections are probably off. Ta
 
 Bot: FallTemplateBot2026
 ✅ URL: https://www.metaculus.com/questions/46224 | Minor Errors: 0
-✅ URL: https://www.metaculus.com/questions/46223 | Minor Errors: 0
-✅ URL: https://www.metaculus.com/questions/45517 | Minor Errors: 0
-✅ URL: https://www.metaculus.com/questions/43327 | Minor Errors: 0
-✅ URL: https://www.metaculus.com/questions/43325 | Minor Errors: 0
 
 Stats for passing reports:
-Total cost estimated: $3.99061
-Average cost per question: $0.79812
-Average time spent per question: 0.9020 minutes
+Total cost estimated: $0.91469
+Average cost per question: $0.91469
+Average time spent per question: 0.5494 minutes
 Note: LLM costs are calculated via litellm, and models or search tools not supported by litellm will not be tracked. See what is supported here: https://models.litellm.ai/. 
 ----------------------------------------------------------------------------------------------------
 
@@ -177,20 +173,19 @@ Note: LLM costs are calculated via litellm, and models or search tools not suppo
 
 
 ================================================================================
-🎉  Bot submitted 5 forecast(s).
+🎉  Bot submitted 1 forecast(s).
 
   ✅ https://www.metaculus.com/questions/46224
-  ✅ https://www.metaculus.com/questions/46223
-  ✅ https://www.metaculus.com/questions/45517
-  ✅ https://www.metaculus.com/questions/43327
-  ✅ https://www.metaculus.com/questions/43325
 
   Tournament: https://www.metaculus.com/tournament/bot-testing-area/
 ================================================================================
 
 ================================================================================
-💰 이번 실행 AI 비용: $3.9906 (한 번 상한 $1.00, 한 달 목표 $60)
-⏭️  비용 상한으로 건너뛴 문제 5개:
+💰 이번 실행 AI 비용: $0.9147 (한 번 상한 $1.00, 한 달 목표 $60)
+⏭️  비용 상한으로 건너뛴 문제 8개:
+  - https://www.metaculus.com/questions/46223
+  - https://www.metaculus.com/questions/45517
+  - https://www.metaculus.com/questions/43327
   - https://www.metaculus.com/questions/43325
   - https://www.metaculus.com/questions/43324
   - https://www.metaculus.com/questions/43323
