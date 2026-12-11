@@ -7,7 +7,7 @@
 
 | 번호 | 문제 | 마감 | 해결 예정 | 정답 |
 | --- | --- | --- | --- | --- |
-| [46801](https://www.metaculus.com/questions/46801/) | GTA 6가 게임 어워드 2026에서 받는 상 개수 | 12-10 08:59 | 12-11 21:00 | (비어 있음) |
+| [46801](https://www.metaculus.com/questions/46801/) | GTA 6가 게임 어워드 2026에서 받는 상 개수 | 12-10 08:59 | 12-11 21:00 | 7 |
 | [46800](https://www.metaculus.com/questions/46800/) | 2026 NBA컵 우승팀 | 12-10 21:00 | 12-12 21:00 | (비어 있음) |
 | [45216](https://www.metaculus.com/questions/45216/) | 2026 세계 체스 챔피언십 우승자 | 12-15 02:30 | 12-16 08:59 | (비어 있음) |
 | [45619](https://www.metaculus.com/questions/45619/) | 메타큘러스 컵 가을 2026 최종 상위 10자리 가운데 봇 수 | 12-15 10:00 | 01-02 09:00 | (비어 있음) |
@@ -30,7 +30,7 @@
   - 8개 밖의 부문에서 받은 상은 세지 않아요.
   - 0~3개면 `Less than 4`, 4~8개는 같은 숫자 선택지예요.
   - 시상식이 미뤄지거나 취소될 때의 처리는 원문에 따로 적혀 있지 않아요.
-- 정답: (비어 있음) · 확인한 출처: - · 확인 날짜: -
+- 정답: 7 · 확인한 출처: https://www.videogameschronicle.com/news/the-game-awards-2026-complete-list-of-winners-as-gta-6-wins-game-of-the-year-and-7-more-awards/ · 확인 날짜: 2026-12-11
 
 ## 46800 · 2026 NBA컵 우승팀
 

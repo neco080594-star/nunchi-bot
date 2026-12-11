@@ -46,8 +46,17 @@ def shadows() -> dict:
     return zs.load_shadows(SHADOW_DIR)
 
 
-def with_answers(answers: dict) -> dict:
+def blank_criteria() -> dict:
+    """진짜 판정 근거 파일에서 정답 칸만 비운 것. 뒷 세션이 정답을 채워도 이 시험들은 그대로예요."""
     data = criteria()
+    for q in data["questions"]:
+        for key in ("answer", "answer_source", "answer_checked"):
+            q[key] = None
+    return data
+
+
+def with_answers(answers: dict) -> dict:
+    data = blank_criteria()
     for q in data["questions"]:
         if q["id"] in answers:
             q["answer"] = answers[q["id"]]
@@ -263,7 +272,7 @@ def test_discrete_46333_below_range_answer_45():
 
 
 def test_no_answers_means_all_waiting():
-    result = zs.score(zero_data(), criteria(), shadows(), now=BEFORE_ALL)
+    result = zs.score(zero_data(), blank_criteria(), shadows(), now=BEFORE_ALL)
     assert [r["state"] for r in result["rows"]] == ["대기"] * 8
     assert all(r["zero_score"] is None and r["bot_score"] is None for r in result["rows"])
     assert result["totals"]["ask"]["n"] == 0
@@ -272,7 +281,7 @@ def test_no_answers_means_all_waiting():
 
 
 def test_rows_are_in_resolve_order():
-    result = zs.score(zero_data(), criteria(), shadows(), now=BEFORE_ALL)
+    result = zs.score(zero_data(), blank_criteria(), shadows(), now=BEFORE_ALL)
     assert [r["id"] for r in result["rows"]] == [46801, 46800, 45216, 46720, 46333, 46082, 46310, 45619]
 
 
@@ -297,6 +306,14 @@ def test_totals_average_only_scored_rows():
     assert round(dist["zero_avg"], 2) == 20.35
     assert round(dist["bot_avg"], 2) == -19.51
     assert result["totals"]["waiting"] == 6
+
+
+def test_real_criteria_file_scores_with_real_clock():
+    """진짜 판정 근거 파일(채운 정답 포함)을 지금 시각으로 채점해도 멈추지 않아요.
+    해결 예정 전에 적은 정답이나 선택지에 없는 정답이 들어가면 여기서 깨져요."""
+    result = zs.score(zero_data(), criteria(), shadows(), now=datetime.now(KST))
+    filled = [q["id"] for q in criteria()["questions"] if q.get("answer") is not None]
+    assert sorted(r["id"] for r in result["rows"] if r["state"] != "대기") == sorted(filled)
 
 
 def test_lead_goes_to_bot_when_bot_is_higher():
@@ -390,8 +407,13 @@ def test_md_shows_formula_fingerprint_totals_and_rows():
 
 
 def test_cli_writes_md_and_json(tmp_path, capsys):
+    blank = tmp_path / "criteria.json"
+    blank.write_text(json.dumps(blank_criteria(), ensure_ascii=False), encoding="utf-8")
     out = tmp_path / "out"
-    code = zs.main(["--shadow-dir", str(SHADOW_DIR), "--out", str(out), "--commit", "abc1234"], now=BEFORE_ALL)
+    code = zs.main(
+        ["--criteria", str(blank), "--shadow-dir", str(SHADOW_DIR), "--out", str(out), "--commit", "abc1234"],
+        now=BEFORE_ALL,
+    )
     assert code == 0
     data = json.loads((out / "zero_score.json").read_text(encoding="utf-8"))
     assert data["format"] == "nunchi-zero-score-v1"
