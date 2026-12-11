@@ -15,7 +15,7 @@
 - 3개 이상이면 앞에서 5개까지 써요. 3개 미만이면 한 번 더 물어요(설정 2번). 그래도 모자라면 멈춰요
   (검색 실패를 AI 단독 조사로 넘기는 건 F029).
 - 봇: 조사 도구가 keenable일 때만 검색어 AI(query_writer)를 부르고, 검색어마다 차례로 검색해요.
-  지금 실전 설정(조사 = 검색 없는 Claude)에서는 부르지 않아요. 비용·동작 그대로예요.
+  조사 도구가 검색 없는 AI면 부르지 않아요. Claude 설정의 조사 도구는 F025부터 keenable이에요.
 - 채점(기준 날짜 있음)이면 검색어 AI도 날짜로 거를 수 없는 검색 AI면 멈춰요(9조).
 
 기대 글은 손으로 적은 글이에요. 코드로 기대값을 만들지 않아요.
@@ -494,7 +494,7 @@ def test_live_run_does_not_check_the_query_writer(keenable_requests):
 
 @pytest.mark.parametrize("kind", ALL_KINDS)
 def test_research_without_keenable_does_not_call_the_query_writer(kind):
-    # 지금 실전 설정(조사 = 검색 없는 AI)은 그대로: 검색어 AI를 부르지 않아요(비용 0).
+    # 조사 도구가 검색 없는 AI면 검색어 AI를 부르지 않아요(비용 0). Claude 설정은 F025부터 keenable이에요.
     llms = fake_llms()
     bot = bot_main.build_bot("test_questions", llms)
     asyncio.run(bot.run_research(question_with_cutoff(kind)))

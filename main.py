@@ -46,7 +46,7 @@ from integrations.keenable_searcher import KeenableSearcher
 from bot import config as bot_config
 from bot.cost_guard import RunCostGuard, ensure_prices_known
 from bot.leak_guard import CutoffKeenableSearcher, check_researcher_allowed, prompt_today, research_cutoff_for
-from bot.llm_setup import choose_llms, describe_llms
+from bot.llm_setup import ai_model_names, choose_llms, describe_llms
 from bot.question_context import not_resolved_notice, question_context, time_left_context
 from bot.question_lines import save_from_env as save_question_lines
 from bot.search_queries import make_search_queries, search_each
@@ -192,7 +192,8 @@ class FallTemplateBot2026(ForecastBot):
                 if cutoff is not None:
                     check_researcher_allowed(query_writer)
                 queries = await make_search_queries(question, query_writer)
-                research = await search_each(searcher, queries)
+                # 문제마다 '검색 결과 수' 로그 한 줄을 남겨요(F025, 시험 실행 기록의 '검색' 칸).
+                research = await search_each(searcher, queries, label=question.page_url)
             elif not researcher or researcher == "None" or researcher == "no_research":
                 research = ""
             else:
@@ -759,7 +760,7 @@ if __name__ == "__main__":
     # 눈치봇: ANTHROPIC_API_KEY가 있으면 Claude 모델(bot/config.py), 없으면 템플릿 기본값.
     llms = choose_llms()
     if llms is not None:
-        ensure_prices_known(llm.model for llm in llms.values())
+        ensure_prices_known(ai_model_names(llms))
     logger.info(f"눈치봇 모델: {describe_llms(llms)}")
 
     # 눈치봇: 봇 설정값(예측 횟수, 이미 예측한 문제 건너뛰기 등)은 bot/config.py에 있어요.

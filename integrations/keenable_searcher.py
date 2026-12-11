@@ -21,12 +21,16 @@ class KeenableSearcher:
         self.api_key = (api_key or os.getenv("KEENABLE_API_KEY") or "").strip() or None
         self.max_results = max(1, min(max_results, 50))
         self.timeout_seconds = timeout_seconds
+        # 눈치봇(F025): 마지막 검색의 결과 수. 검색 전이면 None. 로그의 '검색 결과 수' 줄이 읽어요.
+        self.last_result_count: int | None = None
 
     async def invoke(self, query: str) -> str:
         return await asyncio.to_thread(self.get_formatted_results, query)
 
     def get_formatted_results(self, query: str) -> str:
+        self.last_result_count = None
         results = self._search(query)
+        self.last_result_count = len(results)
         if not results:
             return "No Keenable search results found."
         lines = []

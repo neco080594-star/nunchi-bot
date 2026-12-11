@@ -13,8 +13,10 @@
   검색 실패를 AI 단독 조사로 넘기는 건 F029예요.
 - search_each: 검색어마다 차례로 검색하고 'Search query n of N: ...' 머리를 붙여 이어요.
   한꺼번에 보내지 않고 차례로 보내요(키 없는 검색이라 너무 몰아서 묻지 않게요).
+  끝에 로그 한 줄 '🔎 검색 결과 수: <문제 주소> · 검색어 n개 · 결과 m개 (검색어별)'을 남겨요(F025).
+  시험 실행 기록(latest.md)의 '검색' 칸(bot/run_report.py)이 이 줄을 모아요.
 
-봇(main.py)은 조사 도구가 keenable일 때만 이걸 써요. 지금 실전 조사 도구는 검색 없는 Claude라 안 불려요.
+봇(main.py)은 조사 도구가 keenable일 때만 이걸 써요. Claude 설정의 조사 도구가 keenable이에요(F025).
 
 미래 엿보기(9조): 부탁 글에는 정답·실제 해결 시각이 없어요. '오늘'은 채점이면 기준 날짜 바로 앞이에요.
 AI가 결과를 기억해 검색어에 담을 수는 있지만, 검색 결과 자체는 기준 날짜로 걸러져요(leak_guard).
@@ -133,10 +135,25 @@ async def make_search_queries(question, llm) -> list[str]:
     )
 
 
-async def search_each(searcher, queries: list[str]) -> str:
-    """검색어마다 차례로 검색하고, 검색어 머리를 붙여 한 글로 이어요."""
+SEARCH_COUNT_MARK = "🔎 검색 결과 수:"
+
+
+def search_count_line(label: str | None, counts: list[int | None]) -> str:
+    """문제 하나의 검색 결과 수 로그 줄(F025). 결과 수를 모르는 검색어는 '?'이고, 그러면 합계도 모름이에요.
+    bot/run_report.py가 같은 모양을 읽어요(표준 라이브러리만 써서 이 모듈을 못 불러와요)."""
+    per = "·".join("?" if c is None else str(c) for c in counts)
+    total = "알 수 없음" if any(c is None for c in counts) else f"{sum(counts)}개"
+    return f"{SEARCH_COUNT_MARK} {label or '-'} · 검색어 {len(counts)}개 · 결과 {total} ({per})"
+
+
+async def search_each(searcher, queries: list[str], label: str | None = None) -> str:
+    """검색어마다 차례로 검색하고, 검색어 머리를 붙여 한 글로 이어요. 끝에 결과 수 로그 한 줄."""
     parts: list[str] = []
+    counts: list[int | None] = []
     for number, query in enumerate(queries, start=1):
         results = await searcher.invoke(query)
+        # Keenable 검색기는 마지막 검색의 결과 수를 기억해요(F025). 세지 않는 검색기면 모름(None).
+        counts.append(getattr(searcher, "last_result_count", None))
         parts.append(f"Search query {number} of {len(queries)}: {query}\n{results}")
+    logger.info(search_count_line(label, counts))
     return "\n\n".join(parts)

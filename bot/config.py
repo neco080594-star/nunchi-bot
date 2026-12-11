@@ -59,7 +59,7 @@ SMART_SEARCHER_USE_ADVANCED_FILTERS = False
 
 # ---- 검색어 (F024, bot/search_queries.py) ----------------------------------
 # 조사 도구가 keenable일 때, 문제마다 AI(query_writer)가 검색어를 만들고 하나씩 검색해요.
-# 지금 실전 조사 도구는 검색 없는 Claude라 쓰이지 않아요(Keenable 연결은 F025).
+# Claude 설정의 조사 도구가 keenable이라(F025, CLAUDE_RESEARCHER) 실전·시험 실행에서 쓰여요.
 SEARCH_QUERIES_MIN = 3
 SEARCH_QUERIES_MAX = 5
 # 이보다 긴 줄은 검색어가 아니라 설명 글로 보고 버려요.
@@ -71,8 +71,9 @@ SEARCH_QUERY_ATTEMPTS = 2
 # 감독 지시(2026-12-05): 예측은 Sonnet, 요약·답 해석은 Haiku.
 CLAUDE_FORECAST_MODEL = "anthropic/claude-sonnet-5-5"
 CLAUDE_HELPER_MODEL = "anthropic/claude-haiku-5-5"
-# 검색 도구를 붙이기 전(F025)까지는 AI가 아는 지식만으로 조사해요.
-CLAUDE_RESEARCH_MODEL = CLAUDE_FORECAST_MODEL
+# 조사 도구(F025): 키 없이 쓰는 Keenable 검색. 검색어 AI(query_writer, Haiku)가 문제마다 검색어
+# 3~5개를 만들고 하나씩 검색해요(F024). 전에는 검색 없이 Sonnet이 아는 지식만으로 조사했어요.
+CLAUDE_RESEARCHER = "keenable"
 
 FORECAST_TEMPERATURE = 0.3
 HELPER_TEMPERATURE = 0.3

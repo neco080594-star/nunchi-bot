@@ -70,6 +70,11 @@ _BANNER_HEADLINE = re.compile(
 _COST = re.compile(r"💰 이번 실행 AI 비용: (\$[0-9.]+)")
 _SKIPPED_SOME = re.compile(r"비용 상한으로 건너뛴 문제 (\d+)개")
 _SKIPPED_NONE = re.compile(r"비용 상한으로 건너뛴 문제: 없음")
+# 검색 결과 수 (F025). 봇 쪽은 bot/search_queries.py search_count_line이 같은 모양으로 써요.
+#   '🔎 검색 결과 수: <문제 주소> · 검색어 4개 · 결과 37개 (10·9·10·8)'  (모르는 검색어는 '?')
+_SEARCH_LINE = re.compile(
+    r"🔎 검색 결과 수: (?P<label>\S+) · 검색어 (?P<n>\d+)개 · 결과 (?:\d+개|알 수 없음) \((?P<per>[0-9?·]*)\)"
+)
 
 
 @dataclass
@@ -140,6 +145,24 @@ def _verdict(summary: LogSummary, outcome: str, missing: str) -> str:
         return f"봇이 마지막 요약까지 가지 못함 (결과: {outcome}). 아래 로그를 보세요"
     action = "제출" if summary.published is not False else "건식으로 만듦"
     return f"예측 {summary.succeeded}건 {action}, 실패 {summary.failed}건"
+
+
+def search_section(log: str) -> list[str]:
+    """latest.md의 '검색' 칸 (F025). 문제마다 검색어 수와 결과 수, 맨 위에 합계 한 줄."""
+    found = [m for m in _SEARCH_LINE.finditer(log) if len(m.group("per").split("·")) == int(m.group("n"))]
+    lines = ["## 검색 (F025)", ""]
+    if not found:
+        return lines + ["- 검색 기록 없음 (조사 도구가 검색을 쓰지 않았거나, 봇이 조사 전에 멈췄어요)"]
+    counts = [c for m in found for c in m.group("per").split("·")]
+    known = [int(c) for c in counts if c != "?"]
+    unknown = len(counts) - len(known)
+    total = f"{sum(known)}개" + (" 이상" if unknown else "")
+    detail = f"검색한 문제 {len(found)}개, 검색어 {len(counts)}개, 결과 0개인 검색어 {known.count(0)}개"
+    if unknown:
+        detail += f", 결과 수를 모르는 검색어 {unknown}개"
+    lines += [f"- 한 줄 판정: 검색 결과 {total} ({detail})", ""]
+    lines += ["- " + m.group(0).split("검색 결과 수: ", 1)[1] for m in found]
+    return lines
 
 
 def load_question_rows(text: Optional[str]) -> tuple[Optional[list], str]:
@@ -286,6 +309,8 @@ def build_report(
         f"- 작은 오류가 붙은 예측: {_count(summary.with_minor_errors, '건')}",
         f"- 이번 실행 AI 비용: {summary.cost_usd or UNKNOWN}",
         f"- 비용 상한으로 건너뛴 문제: {_count(summary.cost_skipped, '개')}",
+        "",
+        *search_section(log),
         "",
         *(_mask(line, env) for line in question_section(questions_text, summary, _questions_file(env))),
         "",

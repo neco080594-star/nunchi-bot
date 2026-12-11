@@ -9,7 +9,7 @@ def test_claude_key_picks_claude_models():
     assert llms["default"].model == "anthropic/claude-sonnet-5-5"
     assert llms["parser"].model == "anthropic/claude-haiku-5-5"
     assert llms["summarizer"].model == "anthropic/claude-haiku-5-5"
-    assert llms["researcher"].model == config.CLAUDE_RESEARCH_MODEL
+    assert llms["researcher"] == config.CLAUDE_RESEARCHER == "keenable"  # Keenable 검색 (F025)
     assert llms["query_writer"].model == "anthropic/claude-haiku-5-5"  # 검색어 AI (F024)
     assert set(llms) == {"default", "researcher", "summarizer", "parser", "query_writer"}
 

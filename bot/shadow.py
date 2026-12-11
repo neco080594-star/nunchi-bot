@@ -480,11 +480,11 @@ def main(argv: list[str] | None = None) -> int:
     from forecasting_tools import MetaculusClient
 
     from bot.cost_guard import ensure_prices_known
-    from bot.llm_setup import choose_llms, describe_llms
+    from bot.llm_setup import ai_model_names, choose_llms, describe_llms
 
     llms = choose_llms()
     if llms is not None:
-        ensure_prices_known(llm.model for llm in llms.values())
+        ensure_prices_known(ai_model_names(llms))
     logger.info(f"눈치봇 모델: {describe_llms(llms)}")
     client = MetaculusClient()
     try:
