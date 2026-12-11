@@ -1,7 +1,7 @@
 {
  "format": "nunchi-zero-score-v1",
- "scored_at": "2026-12-09T09:56+09:00",
- "commit": "03a06b9ff3c21cbef935646af9fba6df52907f7a",
+ "scored_at": "2026-12-11T21:54+09:00",
+ "commit": "1a5e832adad721945ac47404fac8c3a227604193",
  "zero_sha256": "4f52ff5f400c53e687f98cfa8abf016bcbe9b52d443e6a76b308a53dddd7b054",
  "rows": [
   {
@@ -9,16 +9,16 @@
    "title_ko": "GTA 6가 게임 어워드 2026에서 받는 상 개수",
    "ask": "GTA 6가 후보 8개 부문 중 6개 이상 받는다",
    "resolve": "2026-12-11T21:00:00+09:00",
-   "answer": null,
-   "state": "대기",
-   "truth": null,
+   "answer": "7",
+   "state": "채점",
+   "truth": true,
    "zero_p": 0.53,
    "bot_p": 0.27749999999999997,
    "bot_state": "예측",
-   "zero_score": null,
-   "bot_score": null,
-   "zero_dist_score": null,
-   "bot_dist_score": null,
+   "zero_score": 77.91,
+   "bot_score": 47.799375,
+   "zero_dist_score": 4.2952774888520935,
+   "bot_dist_score": -34.39000323460207,
    "notes": []
   },
   {
@@ -143,19 +143,19 @@
  ],
  "totals": {
   "ask": {
-   "n": 0,
-   "zero_avg": null,
-   "bot_avg": null,
-   "lead": "-"
+   "n": 1,
+   "zero_avg": 77.91,
+   "bot_avg": 47.799375,
+   "lead": "제0호"
   },
   "dist": {
-   "n": 0,
-   "zero_avg": null,
-   "bot_avg": null,
-   "lead": "-"
+   "n": 1,
+   "zero_avg": 4.2952774888520935,
+   "bot_avg": -34.39000323460207,
+   "lead": "제0호"
   },
-  "scored": 0,
-  "waiting": 8,
+  "scored": 1,
+  "waiting": 7,
   "void": 0,
   "bot_unscored": 0
  }
