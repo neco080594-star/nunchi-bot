@@ -143,3 +143,37 @@ def time_left_context(question, now: datetime | None = None) -> str:
     ]
     return "\n".join(lines)
 
+
+# ---- '이미 해결됐다고 가정하지 말 것' (F023) ----------------------------------------------------------
+
+# 조사·예측 부탁 글에 똑같이 들어가는 두 문장.
+NOT_RESOLVED_CORE = (
+    "This question is still open and has not resolved yet. "
+    "Do not assume it has already resolved, even if you think you remember the outcome "
+    "or a date in it seems to have passed."
+)
+_NOT_RESOLVED_TAIL = {
+    # 조사 담당은 예측을 안 해요. 지금 상태를 알리고, 모르면 모른다고 쓰게 해요.
+    "research": "Report its current status as of today, and say plainly when you cannot confirm it.",
+    # 답 해석(parser)은 '이미 정해진 것으로 보는 글'에서 답을 꺼내지 않아요(main.py
+    # _create_resolved_question_parsing_message). 거의 확실하면 확률로 보이게 해서 문제가 실패하지 않게요.
+    "forecast": (
+        "If the evidence says the outcome is already almost certain, show that in your forecast "
+        "instead of treating the question as decided."
+    ),
+}
+
+
+def not_resolved_notice(purpose: str) -> str:
+    """'문제가 아직 안 끝났으니 끝났다고 가정하지 말 것' 한 줄 (F023).
+
+    purpose: 'research'(조사 부탁 글) 또는 'forecast'(예측 부탁 글 네 가지). 다른 값이면 멈춰요.
+    템플릿은 예/아니오 예측 부탁 글에만 '해결 기준은 아직 충족되지 않았다'가 있었어요(그 줄은 그대로 둬요).
+    숫자가 없는 고정된 글이라 날짜·정답 같은 새 정보는 안 들어가요(9조). 채점에서는 봇이 보는 '오늘'
+    (기준 날짜 바로 앞)에서 문제가 아직 안 끝났으니 사실 그대로이고, AI가 결과를 기억해 '이미 끝났다'고
+    쓰는 미래 엿보기를 줄여요.
+    """
+    if purpose not in _NOT_RESOLVED_TAIL:
+        raise ValueError(f"모르는 부탁 글 종류예요: {purpose!r} (research 또는 forecast)")
+    return f"{NOT_RESOLVED_CORE} {_NOT_RESOLVED_TAIL[purpose]}"
+
