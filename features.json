@@ -250,7 +250,7 @@
       "needs": "live",
       "description": "키 없이 쓰는 Keenable 검색을 조사에 연결한다",
       "test": "[test] 실행 로그에 검색 결과 수가 1 이상",
-      "passes": false
+      "passes": true
     },
     {
       "id": "F026",
