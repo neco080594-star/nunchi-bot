@@ -5,14 +5,22 @@
 동작 방식
 - 실행 전체를 `RunCostGuard`로 감싸면, forecasting_tools의 비용 계산기(litellm 기반)가
   AI 호출이 끝날 때마다 비용을 더해 줘요.
-- 봇은 문제마다 조사를 시작하기 직전에 `check()`를 불러요. 상한에 닿았으면
-  그 문제는 시작하지 않고 `CostLimitReached`로 건너뛰고, 건너뛴 문제 주소를 남겨요.
-- 이미 진행 중인 문제는 끝까지 해요. 그래서 실제 비용은 상한을 조금 넘을 수 있어요.
+- 봇은 문제 하나를 조사부터 제출까지 `track_question()` 안에서 해요(main.py `_run_individual_question`).
+  들어갈 때 `check()`로 이 문제를 시작해도 되는지 보고, 안 되면 `CostLimitReached`로 건너뛰고
+  건너뛴 문제 주소를 남겨요. 나올 때 '끝난 문제 수'를 하나 올려요(실패해도 셈).
+- 시작하지 않는 경우 (F093·F084):
+  1. 지금까지 쓴 돈이 상한 이상.
+  2. 끝난 문제가 있으면, 지금까지 쓴 돈 + 문제당 평균 × (아직 안 끝난 문제 + 이번 문제)가 상한을 넘을 때.
+     문제당 평균 = 지금까지 쓴 돈 ÷ 끝난 문제 수. 첫 문제는 평균을 몰라서 1번만 봐요.
+- 봇은 문제를 한 번에 하나씩 끝까지 해요(bot/config.py MAX_CONCURRENT_QUESTIONS = 1).
+  문제는 '쓴 돈 < 상한'일 때만 시작하니, 한 번 실행 총비용은 '상한 + 가장 비싼 문제 하나'를 넘지 않아요.
+  평균이 맞으면 보통 상한 아래에서 멈춰요.
 """
 from __future__ import annotations
 
 import logging
-from typing import Iterable
+from contextlib import contextmanager
+from typing import Iterable, Iterator
 
 import litellm
 from forecasting_tools import MonetaryCostManager
@@ -88,6 +96,9 @@ class RunCostGuard:
     def __init__(self, limit_usd: float = config.RUN_COST_LIMIT_USD) -> None:
         self.limit_usd = limit_usd
         self.skipped: list[str] = []
+        # 문제 수 세기(F084): 시작했지만 아직 안 끝난 문제, 끝난 문제(실패 포함).
+        self.in_flight = 0
+        self.finished = 0
         # hard_limit=0: forecasting_tools 쪽 강제 중단은 끄고, 비용 재기만 맡겨요.
         self._tracker = MonetaryCostManager(hard_limit=0)
 
@@ -106,18 +117,54 @@ class RunCostGuard:
     def limit_reached(self) -> bool:
         return self.limit_usd > 0 and self.spent_usd >= self.limit_usd
 
+    @property
+    def average_question_usd(self) -> float | None:
+        """끝난 문제 하나에 평균 얼마 들었는지. 끝난 문제가 없으면 None(모름)."""
+        if self.finished <= 0:
+            return None
+        return self.spent_usd / self.finished
+
+    def _skip_reason(self) -> str | None:
+        """새 문제를 시작하면 안 되는 까닭. 시작해도 되면 None."""
+        if self.limit_usd <= 0:
+            return None
+        spent = self.spent_usd
+        limit = f"${self.limit_usd:.2f}"
+        if spent >= self.limit_usd:
+            return f"비용 상한 {limit}에 닿아서 건너뜀 (지금까지 ${spent:.4f})"
+        average = self.average_question_usd
+        if average is None:
+            return None
+        questions = self.in_flight + 1
+        expected = spent + average * questions
+        if expected > self.limit_usd:
+            return (
+                f"비용 상한 {limit}을 넘을 것 같아서 건너뜀 (지금까지 ${spent:.4f} + "
+                f"문제당 평균 ${average:.4f} × {questions}문제 = ${expected:.4f} 예상)"
+            )
+        return None
+
     def check(self, question_url: str) -> None:
-        """상한에 닿았으면 이 문제를 건너뛰었다고 적고 CostLimitReached를 일으켜요."""
-        if not self.limit_reached:
+        """이 문제를 시작하면 안 되면 건너뛰었다고 적고 CostLimitReached를 일으켜요."""
+        reason = self._skip_reason()
+        if reason is None:
             return
         if question_url not in self.skipped:
             self.skipped.append(question_url)
-        message = (
-            f"비용 상한 ${self.limit_usd:.2f}에 닿아서 건너뜀 "
-            f"(지금까지 ${self.spent_usd:.4f}): {question_url}"
-        )
+        message = f"{reason}: {question_url}"
         logger.warning(message)
         raise CostLimitReached(message)
+
+    @contextmanager
+    def track_question(self, question_url: str) -> Iterator[None]:
+        """문제 하나를 이 안에서 해요. 들어갈 때 check(), 나올 때 끝난 문제 수를 올려요(실패해도)."""
+        self.check(question_url)
+        self.in_flight += 1
+        try:
+            yield
+        finally:
+            self.in_flight -= 1
+            self.finished += 1
 
     def split_reports(self, reports: list) -> tuple[list, list[BaseException]]:
         """실행 결과에서 '비용 상한으로 건너뛴 문제'를 따로 떼어 내요."""

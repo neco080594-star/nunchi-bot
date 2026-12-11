@@ -106,3 +106,83 @@ def test_fake_claude_call_is_counted(monkeypatch, model):
             return guard.spent_usd
 
     assert asyncio.run(run()) > 0
+
+
+# ---- 문제 수를 세서 다음 문제 비용까지 보기 (F093·F084) ------------------------------------
+
+
+def test_first_question_starts_without_an_average():
+    with RunCostGuard(1.0) as guard:
+        assert guard.average_question_usd is None
+        with guard.track_question("https://example.org/q/1"):
+            assert guard.in_flight == 1
+            _add_cost(0.6)
+    assert guard.in_flight == 0 and guard.finished == 1
+    assert guard.average_question_usd == pytest.approx(0.6)
+    assert guard.skipped == []
+
+
+def test_next_question_is_skipped_when_the_average_would_cross_the_limit():
+    with RunCostGuard(1.0) as guard:
+        with guard.track_question("https://example.org/q/1"):
+            _add_cost(0.6)
+        # 0.6 + 0.6 × 1 = 1.2 > 1: 아직 상한 아래지만 시작 안 함
+        assert not guard.limit_reached
+        with pytest.raises(CostLimitReached, match="넘을 것 같아서 건너뜀"):
+            with guard.track_question("https://example.org/q/2"):
+                raise AssertionError("시작하면 안 돼요")
+    assert guard.skipped == ["https://example.org/q/2"]
+    assert guard.finished == 1 and guard.in_flight == 0  # 건너뛴 문제는 안 셈
+
+
+def test_next_question_starts_when_the_average_still_fits():
+    with RunCostGuard(1.0) as guard:
+        with guard.track_question("https://example.org/q/1"):
+            _add_cost(0.5)
+        with guard.track_question("https://example.org/q/2"):  # 0.5 + 0.5 = 1.0, 넘지 않음
+            _add_cost(0.5)
+    assert guard.skipped == [] and guard.finished == 2
+
+
+def test_questions_still_running_count_in_the_estimate():
+    with RunCostGuard(1.0) as guard:
+        with guard.track_question("https://example.org/q/1"):
+            _add_cost(0.4)
+        with guard.track_question("https://example.org/q/2"):
+            # 끝난 문제 평균 0.4. 진행 중 1 + 이번 1 → 0.4 + 0.4 × 2 = 1.2 > 1
+            with pytest.raises(CostLimitReached):
+                guard.check("https://example.org/q/3")
+    with RunCostGuard(1.0) as alone:
+        with alone.track_question("https://example.org/q/1"):
+            _add_cost(0.4)
+        alone.check("https://example.org/q/3")  # 진행 중 없음: 0.4 + 0.4 = 0.8, 시작함
+
+
+def test_failed_question_still_counts_as_finished():
+    with RunCostGuard(1.0) as guard:
+        with pytest.raises(ValueError):
+            with guard.track_question("https://example.org/q/1"):
+                _add_cost(0.2)
+                raise ValueError("문제 실패")
+    assert guard.finished == 1 and guard.in_flight == 0
+    assert guard.average_question_usd == pytest.approx(0.2)
+
+
+def test_zero_limit_never_skips_even_with_an_average():
+    with RunCostGuard(0) as guard:
+        for n in range(3):
+            with guard.track_question(f"https://example.org/q/{n}"):
+                _add_cost(5.0)
+    assert guard.skipped == [] and guard.finished == 3
+
+
+def test_summary_lines_keep_their_shape_for_the_run_report():
+    with RunCostGuard(1.0) as guard:
+        with guard.track_question("https://example.org/q/1"):
+            _add_cost(0.6)
+        with pytest.raises(CostLimitReached):
+            guard.check("https://example.org/q/2")
+    text = guard.summary_text()
+    assert "💰 이번 실행 AI 비용: $0.6000 (한 번 상한 $1.00" in text
+    assert "⏭️  비용 상한으로 건너뛴 문제 1개:" in text
+    assert "  - https://example.org/q/2" in text

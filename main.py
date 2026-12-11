@@ -20,6 +20,7 @@ from forecasting_tools import (
     AskNewsSearcher,
     BinaryQuestion,
     ForecastBot,
+    ForecastReport,
     GeneralLlm,
     MetaculusClient,
     MetaculusQuestion,
@@ -136,6 +137,10 @@ class FallTemplateBot2026(ForecastBot):
     _structure_output_validation_samples = bot_config.STRUCTURE_OUTPUT_VALIDATION_SAMPLES
     # 눈치봇: 한 번 실행의 AI 비용 상한 (아래 실행부에서 넣어 줘요). None이면 상한 없음.
     cost_guard: RunCostGuard | None = None
+    # 눈치봇(F093): 문제 하나를 조사부터 제출까지 통째로 지키는 문. 이벤트 루프마다 새로 만들어요
+    # (대회 모드는 asyncio.run을 두 번 해요).
+    _question_gate: asyncio.Semaphore | None = None
+    _question_gate_loop: asyncio.AbstractEventLoop | None = None
 
     @classmethod
     def _llm_config_defaults(cls) -> dict[str, str | GeneralLlm | None]:
@@ -145,14 +150,32 @@ class FallTemplateBot2026(ForecastBot):
         defaults["query_writer"] = super()._llm_config_defaults()["summarizer"]
         return defaults
 
+    ##################################### QUESTION GATE ################################
+
+    def _current_question_gate(self) -> asyncio.Semaphore:
+        loop = asyncio.get_running_loop()
+        if self._question_gate is None or self._question_gate_loop is not loop:
+            self._question_gate = asyncio.Semaphore(self._max_concurrent_questions)
+            self._question_gate_loop = loop
+        return self._question_gate
+
+    async def _run_individual_question(self, question: MetaculusQuestion) -> ForecastReport:
+        # 눈치봇(F093): 템플릿은 조사만 한 문제씩 하고, 돈이 드는 예측 5번은 여러 문제가 동시에 돌아서
+        # 비용이 늦게 쌓였어요(12-11 시험 실행: 상한 1달러에 3.99달러). 그래서 문제 하나를 조사부터
+        # 제출까지 통째로 이 문 안에서 해요(설정 MAX_CONCURRENT_QUESTIONS개씩, 지금 1).
+        # 문에 들어간 뒤 비용 상한을 봐요: 상한에 닿았거나, 문제당 평균으로 이번 문제까지 더하면
+        # 상한을 넘을 것 같으면 건너뛰어요(CostLimitReached, bot/cost_guard.py).
+        async with self._current_question_gate():
+            if self.cost_guard is None:
+                return await super()._run_individual_question(question)
+            with self.cost_guard.track_question(question.page_url):
+                return await super()._run_individual_question(question)
+
     ##################################### RESEARCH #####################################
 
     async def run_research(self, question: MetaculusQuestion) -> str:
         async with self._concurrency_limiter:
-            # 눈치봇: 조사는 문제마다 한 번씩 차례로 시작해요. 시작 직전에 비용 상한을 보고,
-            # 닿았으면 이 문제는 건너뛰어요 (CostLimitReached).
-            if self.cost_guard is not None:
-                self.cost_guard.check(question.page_url)
+            # 눈치봇: 비용 상한은 문제 문(_run_individual_question)에서 이미 봤어요(F093).
             research = ""
             researcher = self.get_llm("researcher")
             # 눈치봇: 미래 엿보기 방지(F017). 채점 중이면 문제에 붙은 기준 날짜(마감)를 조사에 넘겨요.

@@ -18,7 +18,9 @@ PREDICTIONS_PER_RESEARCH_REPORT = 5
 USE_RESEARCH_SUMMARY_TO_FORECAST = False
 # AI 답을 형식(확률, 분포)으로 바꿀 때 몇 번 맞춰 볼지.
 STRUCTURE_OUTPUT_VALIDATION_SAMPLES = 2
-# 문제를 한 번에 몇 개씩 다룰지. 1이면 한 문제씩 차례로 (비용 상한이 정확히 걸려요).
+# 문제를 한 번에 몇 개씩 다룰지. 문제 하나를 조사부터 예측·제출까지 통째로 세요(F093, main.py 문제 문).
+# 1이면 한 문제씩 차례로라 한 번 실행 총비용이 '상한 + 문제 하나 비용'을 넘지 않아요.
+# 2 이상이면 동시에 도는 문제만큼 더 넘을 수 있어요.
 MAX_CONCURRENT_QUESTIONS = 1
 
 # 예/아니오 확률을 이 범위로 잘라요. 지금은 템플릿 그대로 1%~99%.

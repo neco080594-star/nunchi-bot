@@ -1,6 +1,8 @@
 """봇 전체 흐름 시험: 가짜 AI로 문제 4개를 돌려, 비용 상한에 닿은 뒤의 문제는 건너뛰는지 봐요."""
 import asyncio
 
+import pytest
+
 from forecasting_tools import (
     BinaryQuestion,
     ForecastReport,
@@ -63,7 +65,8 @@ def _questions(n: int) -> list[BinaryQuestion]:
 
 
 def test_questions_after_limit_are_skipped_and_recorded(monkeypatch):
-    # 조사 한 번에 0.6달러: 1번째(0→0.6), 2번째(0.6→1.2)까지 하고, 3·4번째는 건너뛰어야 해요.
+    # 조사 한 번에 0.6달러: 1번째(0→0.6)를 하고, 2번째는 0.6 + 평균 0.6 = 1.2 > 1이라 시작하지 않아요(F084).
+    # (F093 전에는 2번째까지 해서 1.2달러로 상한을 넘었어요.) 2·3·4번째는 건너뛰어야 해요.
     researcher = FakeLlm("research notes", 0.6)
     bot = _make_bot(monkeypatch, researcher)
     guard = RunCostGuard(1.0)
@@ -73,13 +76,28 @@ def test_questions_after_limit_are_skipped_and_recorded(monkeypatch):
         reports = asyncio.run(bot.forecast_questions(_questions(4), return_exceptions=True))
 
     kept, skipped = guard.split_reports(reports)
-    assert len(kept) == 2 and all(isinstance(r, ForecastReport) for r in kept)
-    assert len(skipped) == 2
-    assert len(guard.skipped) == 2
-    assert researcher.calls == 2
-    assert guard.spent_usd == 1.2
+    assert len(kept) == 1 and all(isinstance(r, ForecastReport) for r in kept)
+    assert len(skipped) == 3
+    assert len(guard.skipped) == 3
+    assert researcher.calls == 1
+    assert guard.spent_usd == 0.6
     # 건너뛴 문제는 오류 요약에 '진짜 실패'로 섞이지 않아요.
     bot.log_report_summary(kept)
+
+
+def test_questions_run_while_the_average_still_fits_under_the_limit(monkeypatch):
+    # 조사 한 번에 0.3달러: 0→0.3, 0.3+0.3≤1 →0.6, 0.6+0.3≤1 →0.9, 0.9+0.3=1.2>1 → 4번째 건너뜀.
+    researcher = FakeLlm("research notes", 0.3)
+    bot = _make_bot(monkeypatch, researcher)
+    guard = RunCostGuard(1.0)
+    bot.cost_guard = guard
+    with guard:
+        reports = asyncio.run(bot.forecast_questions(_questions(4), return_exceptions=True))
+    kept, skipped = guard.split_reports(reports)
+    assert len(kept) == 3 and len(skipped) == 1
+    assert guard.skipped == ["https://example.org/questions/4"]
+    assert guard.spent_usd == pytest.approx(0.9)
+    assert guard.finished == 3 and guard.in_flight == 0
 
 
 def test_no_guard_runs_every_question(monkeypatch):

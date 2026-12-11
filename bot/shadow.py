@@ -300,12 +300,13 @@ def run_shadow(
         for question in todo:
             post_id = question.id_of_post
             close_time = _utc(question.close_time)
-            # 비용 상한은 봇이 조사를 시작하기 직전에 봐요(main.py run_research). 닿았으면 CostLimitReached.
+            # 비용 상한은 봇이 문제를 시작하기 직전에 봐요(main.py _run_individual_question, F093).
+            # 상한에 닿았거나 문제당 평균으로 넘을 것 같으면 CostLimitReached.
             (report,) = await bot.forecast_questions([question], return_exceptions=True)
             finished_at = _utc(now())
             if isinstance(report, BaseException):
                 if contains_cost_limit(report):
-                    run.items.append(ShadowItem(post_id, "waiting", "비용 상한에 닿아 시작 안 함", close_time))
+                    run.items.append(ShadowItem(post_id, "waiting", "비용 상한 때문에 시작 안 함", close_time))
                 else:
                     run.items.append(ShadowItem(post_id, "failed", _why(report), close_time))
                 continue
