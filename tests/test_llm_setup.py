@@ -10,7 +10,8 @@ def test_claude_key_picks_claude_models():
     assert llms["parser"].model == "anthropic/claude-haiku-5-5"
     assert llms["summarizer"].model == "anthropic/claude-haiku-5-5"
     assert llms["researcher"].model == config.CLAUDE_RESEARCH_MODEL
-    assert set(llms) == {"default", "researcher", "summarizer", "parser"}
+    assert llms["query_writer"].model == "anthropic/claude-haiku-5-5"  # 검색어 AI (F024)
+    assert set(llms) == {"default", "researcher", "summarizer", "parser", "query_writer"}
 
 
 def test_claude_wins_when_both_keys_exist():

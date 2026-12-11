@@ -47,6 +47,9 @@ def choose_llms(env: Mapping[str, str] | None = None) -> dict[str, GeneralLlm] |
         "researcher": forecast_llm(config.CLAUDE_RESEARCH_MODEL),
         "summarizer": helper_llm(),
         "parser": helper_llm(),
+        # 검색어 만들기(F024). 조사 도구가 keenable일 때만 불려요. 요약과 같은 모델이지만 다른 객체라
+        # 계량기(call_meter)가 목적을 따로 세요.
+        "query_writer": helper_llm(),
     }
 
 

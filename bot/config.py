@@ -57,6 +57,16 @@ SMART_SEARCHER_NUM_SEARCHES = 2
 SMART_SEARCHER_SITES_PER_SEARCH = 10
 SMART_SEARCHER_USE_ADVANCED_FILTERS = False
 
+# ---- 검색어 (F024, bot/search_queries.py) ----------------------------------
+# 조사 도구가 keenable일 때, 문제마다 AI(query_writer)가 검색어를 만들고 하나씩 검색해요.
+# 지금 실전 조사 도구는 검색 없는 Claude라 쓰이지 않아요(Keenable 연결은 F025).
+SEARCH_QUERIES_MIN = 3
+SEARCH_QUERIES_MAX = 5
+# 이보다 긴 줄은 검색어가 아니라 설명 글로 보고 버려요.
+SEARCH_QUERY_MAX_CHARS = 150
+# 검색어가 SEARCH_QUERIES_MIN개보다 적게 나오면 모두 몇 번까지 물을지(첫 번째 포함).
+SEARCH_QUERY_ATTEMPTS = 2
+
 # ---- 모델 (ANTHROPIC_API_KEY가 있을 때 쓰는 Claude 설정) --------------------
 # 감독 지시(2026-12-05): 예측은 Sonnet, 요약·답 해석은 Haiku.
 CLAUDE_FORECAST_MODEL = "anthropic/claude-sonnet-5-5"

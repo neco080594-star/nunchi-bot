@@ -1,7 +1,7 @@
 """AI 호출 계량기 (F020): 문제마다 AI를 몇 번 불렀고 추정 비용이 얼마였는지 재요.
 
 - 봇의 AI(GeneralLlm)마다 맨 끝 호출 자리(`_mockable_direct_call_to_model`, 템플릿이 흉내 내라고 열어 둔
-  자리)를 감싸서, 부를 때마다 지금 켜진 계량기에 목적(조사·요약·예측·답 해석)과 비용을 적어요.
+  자리)를 감싸서, 부를 때마다 지금 켜진 계량기에 목적(검색어·조사·요약·예측·답 해석)과 비용을 적어요.
   템플릿이 다시 묻기(재시도)를 하면 그 자리를 다시 지나서 한 번씩 더 세요.
   답이 안 온 호출도 세고, 비용은 몰라서 0으로 적어요. 오류는 그대로 봇에게 돌려줘요.
 - 비용은 AI 응답에 붙은 값이에요. 진짜 AI면 litellm이 토큰 수와 가격표로 계산한 추정값(청구서 아님),
@@ -18,7 +18,14 @@ from contextvars import ContextVar, Token
 from typing import Any, Mapping
 
 # 봇이 쓰는 AI 목적 이름 → 사람이 읽는 이름 (점수표에 이 순서로 적어요)
-PURPOSE_LABELS = {"researcher": "조사", "summarizer": "요약", "default": "예측", "parser": "답 해석"}
+# query_writer(검색어, F024)는 조사 도구가 keenable일 때만 불려요.
+PURPOSE_LABELS = {
+    "query_writer": "검색어",
+    "researcher": "조사",
+    "summarizer": "요약",
+    "default": "예측",
+    "parser": "답 해석",
+}
 
 _ACTIVE: ContextVar[tuple["CallMeter", ...]] = ContextVar("nunchi_call_meters", default=())
 _METERED_MARK = "_nunchi_metered_purpose"

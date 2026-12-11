@@ -62,7 +62,9 @@ class PricedFakeLlm(FakeLlm):
 
 
 def priced_fake_llms() -> dict[str, FakeLlm]:
-    return {purpose: PricedFakeLlm(purpose) for purpose in ("default", "researcher", "summarizer", "parser")}
+    # 검색어 AI(query_writer, F024)도 가짜로 채워요. 빠지면 봇이 템플릿 기본 AI(진짜 모델)를 끼워 넣어요.
+    purposes = ("default", "researcher", "summarizer", "parser", "query_writer")
+    return {purpose: PricedFakeLlm(purpose) for purpose in purposes}
 
 
 # ---- 계량기 ---------------------------------------------------------------------------

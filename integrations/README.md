@@ -55,7 +55,7 @@ Two extras ship with this template:
 
 ### Keenable
 
-**[keenable_searcher.py](keenable_searcher.py)** - Uses [Keenable](https://docs.keenable.ai) web search as the bot's researcher. It searches the question text and passes the top results (title, URL, snippet) to the forecaster. Nothing extra to install.
+**[keenable_searcher.py](keenable_searcher.py)** - Uses [Keenable](https://docs.keenable.ai) web search as the bot's researcher. It searches the question text and passes the top results (title, URL, snippet) to the forecaster. Nothing extra to install. (눈치봇: instead of the question text, a helper model (`query_writer`) writes 3 to 5 search queries per question and each one is searched in turn — see `bot/search_queries.py`, F024.)
 
 1. In `main.py`, pass `llms={"researcher": "keenable"}` to `FallTemplateBot2026(...)` near the bottom (or change the `"researcher"` line if you already set `llms`). Other models keep their defaults.
 2. Optional: add a `KEENABLE_API_KEY` to your `.env` or repository secrets. Without a key, everyone on the same IP address shares a limit of 1,000 requests per hour, so a key is recommended for a bot that runs on a schedule. Keys are free up to 100,000 requests a month (see [Keenable's docs](https://docs.keenable.ai/rate-limits)). Setting the key alone does not switch the researcher.

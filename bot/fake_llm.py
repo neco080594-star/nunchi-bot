@@ -6,6 +6,7 @@
 그래서 재시도, 답 형식 맞추기(structure_output), 비용 기록은 진짜 코드가 그대로 돌아요.
 
 받은 부탁(프롬프트)을 보고 정해진 답을 해요. 모르는 부탁이면 아무 답이나 하지 않고 실패해요.
+- 검색어 부탁 → 문제 제목 앞 여섯 낱말에 각도 낱말을 붙인 검색어 4개 (F024)
 - 조사 부탁 → 가짜 조사 글
 - 요약 부탁 → 가짜 요약
 - 예/아니오 예측 → "Probability: 35%"
@@ -32,6 +33,7 @@ FAKE_SUMMARY = "[DRY RUN] fake summary: the research says nothing has changed ye
 _PARSER_MARK = "You are a data analyst helping to convert text into structured data"
 _SUMMARY_MARK = "Please summarize the following research"
 _RESEARCH_MARK = "You are an assistant to a superforecaster"
+_QUERY_MARK = "You write web search queries for a superforecaster's research assistant."
 _BINARY_MARK = 'final answer as: "Probability: ZZ%"'
 _MULTIPLE_CHOICE_MARK = "final probabilities for the N options"
 _NUMERIC_MARK = "Percentile 10: XX (lowest number value)"
@@ -69,14 +71,19 @@ class FakeLlm(GeneralLlm):
 
 
 def fake_llms() -> dict[str, FakeLlm]:
-    """봇이 쓰는 네 가지 AI 자리를 모두 가짜로 채워요."""
-    return {purpose: FakeLlm(purpose) for purpose in ("default", "researcher", "summarizer", "parser")}
+    """봇이 쓰는 AI 자리를 모두 가짜로 채워요. 검색어 AI(query_writer, F024)도 있어요."""
+    return {
+        purpose: FakeLlm(purpose)
+        for purpose in ("default", "researcher", "summarizer", "parser", "query_writer")
+    }
 
 
 def fake_answer(prompt: str) -> str:
     # 답 해석 부탁에는 예측 글이 통째로 들어 있어서 맨 먼저 봐요.
     if _PARSER_MARK in prompt:
         return _parse(prompt)
+    if _QUERY_MARK in prompt:
+        return _queries_answer(prompt)
     if _SUMMARY_MARK in prompt:
         return FAKE_SUMMARY
     if _RESEARCH_MARK in prompt:
@@ -97,6 +104,23 @@ def _reasoning(final_answer: str) -> str:
         "(b) Status quo: nothing changes.\n\n"
         f"{final_answer}"
     )
+
+
+# ---- 검색어 (F024) ---------------------------------------------------------------
+
+FAKE_QUERY_ANGLES: tuple[str, ...] = ("latest news", "official data", "upcoming events", "past cases")
+_FAKE_QUERY_WORDS = 6
+
+
+def _queries_answer(prompt: str) -> str:
+    """문제 제목 앞 여섯 낱말(물음표 뺌) + 각도 낱말로 검색어 4개. 'Query:'가 없는 머리 줄도 하나 붙여요."""
+    match = re.search(r"^Question: (.+)$", prompt, re.M)
+    if not match:
+        raise FakeLlmError("검색어 부탁에서 문제 제목을 못 찾았어요")
+    base = " ".join(match.group(1).replace("?", " ").split()[:_FAKE_QUERY_WORDS])
+    lines = ["[DRY RUN] fake search queries written by the dry-run fake AI, not a model."]
+    lines += [f"Query: {base} {angle}" for angle in FAKE_QUERY_ANGLES]
+    return "\n".join(lines)
 
 
 # ---- 예측 글 만들기 ------------------------------------------------------------

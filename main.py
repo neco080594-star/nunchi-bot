@@ -49,6 +49,7 @@ from bot.leak_guard import CutoffKeenableSearcher, check_researcher_allowed, pro
 from bot.llm_setup import choose_llms, describe_llms
 from bot.question_context import not_resolved_notice, question_context, time_left_context
 from bot.question_lines import save_from_env as save_question_lines
+from bot.search_queries import make_search_queries, search_each
 
 dotenv.load_dotenv()
 logger = logging.getLogger(__name__)
@@ -136,6 +137,14 @@ class FallTemplateBot2026(ForecastBot):
     # 눈치봇: 한 번 실행의 AI 비용 상한 (아래 실행부에서 넣어 줘요). None이면 상한 없음.
     cost_guard: RunCostGuard | None = None
 
+    @classmethod
+    def _llm_config_defaults(cls) -> dict[str, str | GeneralLlm | None]:
+        # 눈치봇: 검색어 AI(query_writer, F024)의 기본값은 템플릿의 요약 AI와 같은 설정이에요.
+        # 다른 자리는 템플릿 그대로예요. 계량기가 목적을 따로 세게 새 객체로 받아요.
+        defaults = super()._llm_config_defaults()
+        defaults["query_writer"] = super()._llm_config_defaults()["summarizer"]
+        return defaults
+
     ##################################### RESEARCH #####################################
 
     async def run_research(self, question: MetaculusQuestion) -> str:
@@ -177,7 +186,13 @@ class FallTemplateBot2026(ForecastBot):
                 research = await searcher.invoke(prompt)
             elif researcher == "keenable":
                 searcher = KeenableSearcher() if cutoff is None else CutoffKeenableSearcher(cutoff)
-                research = await searcher.invoke(question.question_text)
+                # 눈치봇: 제목 한 줄 대신, 검색어 AI가 만든 검색어 3~5개로 하나씩 검색해요
+                # (F024, bot/search_queries.py). 채점이면 검색어 AI도 날짜로 거를 수 없는 검색 AI인지 봐요.
+                query_writer = self.get_llm("query_writer", "llm")
+                if cutoff is not None:
+                    check_researcher_allowed(query_writer)
+                queries = await make_search_queries(question, query_writer)
+                research = await search_each(searcher, queries)
             elif not researcher or researcher == "None" or researcher == "no_research":
                 research = ""
             else:
