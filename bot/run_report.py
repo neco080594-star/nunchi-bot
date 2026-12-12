@@ -76,6 +76,15 @@ _SEARCH_LINE = re.compile(
     r"🔎 검색 결과 수: (?P<label>\S+) · 검색어 (?P<n>\d+)개 · 결과 (?:\d+개|알 수 없음) \((?P<per>[0-9?·]*)\)"
 )
 
+# 해설 댓글 (F095). 봇 쪽은 bot/comment.py Comment.log_line이 같은 모양으로 써요.
+#   '💬 해설 댓글: <문제 주소> · 21,345글자 (상한 50,000) · 차례 맞음 · 예측 추론 5개 · 조사 칸: …'
+_COMMENT_LINE = re.compile(
+    r"💬 해설 댓글: (?P<label>\S+) · (?P<chars>[0-9,]+)글자 \(상한 (?P<max>[0-9,]+)\) · 차례 (?P<order>\S+)(?P<rest>.*)$",
+    re.MULTILINE,
+)
+# 템플릿(forecast_bot.py log_report_summary)이 댓글 차례가 어긋났을 때 찍는 글
+_FIRST_RATIONALE_FAILED = "Failed to get first rationale"
+
 
 @dataclass
 class LogSummary:
@@ -162,6 +171,28 @@ def search_section(log: str) -> list[str]:
         detail += f", 결과 수를 모르는 검색어 {unknown}개"
     lines += [f"- 한 줄 판정: 검색 결과 {total} ({detail})", ""]
     lines += ["- " + m.group(0).split("검색 결과 수: ", 1)[1] for m in found]
+    return lines
+
+
+def comment_section(log: str) -> list[str]:
+    """latest.md의 '해설 댓글' 칸 (F095). 문제마다 댓글 길이와 차례, 맨 위에 합계 한 줄."""
+    found = list(_COMMENT_LINE.finditer(log))
+    failed = log.count(_FIRST_RATIONALE_FAILED)
+    lines = ["## 해설 댓글 (F095)", ""]
+    if not found:
+        return lines + [
+            f"- 한 줄 판정: 해설 댓글 기록 없음 (봇이 댓글을 만들기 전에 멈췄거나 예측이 없었어요), "
+            f"'{_FIRST_RATIONALE_FAILED}' {failed}번"
+        ]
+    ok = sum(1 for m in found if m.group("order").startswith("맞음"))
+    longest = max(found, key=lambda m: int(m.group("chars").replace(",", "")))
+    over = sum(1 for m in found if int(m.group("chars").replace(",", "")) > int(m.group("max").replace(",", "")))
+    verdict = (
+        f"해설 댓글 {len(found)}개 · 차례 맞음 {ok}개 · 상한 넘음 {over}개 · "
+        f"'{_FIRST_RATIONALE_FAILED}' {failed}번 · 가장 긴 댓글 {longest.group('chars')}글자 (상한 {longest.group('max')})"
+    )
+    lines += [f"- 한 줄 판정: {verdict}", ""]
+    lines += ["- " + m.group(0).split("해설 댓글: ", 1)[1] for m in found]
     return lines
 
 
@@ -311,6 +342,8 @@ def build_report(
         f"- 비용 상한으로 건너뛴 문제: {_count(summary.cost_skipped, '개')}",
         "",
         *search_section(log),
+        "",
+        *comment_section(log),
         "",
         *(_mask(line, env) for line in question_section(questions_text, summary, _questions_file(env))),
         "",

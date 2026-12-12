@@ -45,6 +45,7 @@ from integrations.keenable_searcher import KeenableSearcher
 
 # 눈치봇 부품 (bot/ 폴더)
 from bot import config as bot_config
+from bot.comment import ForecastPiece, ReportPiece, build_comment, log_comment, template_metadata
 from bot.cost_guard import RunCostGuard, ensure_prices_known
 from bot.leak_guard import CutoffKeenableSearcher, check_researcher_allowed, prompt_today, research_cutoff_for
 from bot.llm_setup import ai_model_names, choose_llms, describe_llms
@@ -170,6 +171,51 @@ class FallTemplateBot2026(ForecastBot):
                 return await super()._run_individual_question(question)
             with self.cost_guard.track_question(question.page_url):
                 return await super()._run_individual_question(question)
+
+    ##################################### COMMENT ######################################
+
+    def _create_unified_explanation(
+        self,
+        question: MetaculusQuestion,
+        research_prediction_collections: list,
+        aggregated_prediction: PredictionTypes,
+        final_cost: float,
+        time_spent_in_minutes: float,
+    ) -> str:
+        # 눈치봇(F095): 템플릿 댓글(_create_comment)은 검색 원문을 통째로 넣고 들여쓰기 정리를 해서, 원문 속
+        # '   # 제목' 줄이 맨 위 제목이 되어 차례가 깨졌어요(시험 실행마다 'Failed to get first rationale').
+        # 150,000글자를 넘으면 앞 2,000글자만 남기도 했어요. 그래서 댓글은 bot/comment.py가 만들어요:
+        # 조사 칸은 검색어와 결과 제목·주소만, 끼워 넣는 글의 제목은 한 단계 아래로, 길이는 COMMENT_MAX_CHARS 이하.
+        # 차례(SUMMARY·RESEARCH·FORECASTS)와 머리 정보는 템플릿과 같아요. 템플릿이 이 함수를 바꿔 쓰라고 남겨 뒀어요.
+        from forecasting_tools.data_models.data_organizer import DataOrganizer
+
+        report_type = DataOrganizer.get_report_type_for_question_type(type(question))
+        reports = [
+            ReportPiece(
+                research=collection.research_report,
+                summary=collection.summary_report,
+                forecasts=[
+                    ForecastPiece(report_type.make_readable_prediction(p.prediction_value), p.reasoning)
+                    for p in collection.predictions
+                ],
+            )
+            for collection in research_prediction_collections
+        ]
+        metadata = template_metadata(
+            final_cost,
+            time_spent_in_minutes,
+            self.make_llm_dict(),
+            self.__class__.__name__,
+            enabled=self.extra_metadata_in_explanation,
+        )
+        comment = build_comment(
+            question.question_text,
+            report_type.make_readable_prediction(aggregated_prediction),
+            metadata,
+            reports,
+        )
+        log_comment(comment, question.page_url)
+        return comment.text
 
     ##################################### RESEARCH #####################################
 
