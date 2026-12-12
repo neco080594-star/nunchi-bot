@@ -1,7 +1,7 @@
 {
  "format": "nunchi-zero-score-v1",
- "scored_at": "2026-12-11T21:54+09:00",
- "commit": "1a5e832adad721945ac47404fac8c3a227604193",
+ "scored_at": "2026-12-12T21:49+09:00",
+ "commit": "4dd5d204de57b014f734cd733793c2949824f42b",
  "zero_sha256": "4f52ff5f400c53e687f98cfa8abf016bcbe9b52d443e6a76b308a53dddd7b054",
  "rows": [
   {
@@ -26,16 +26,16 @@
    "title_ko": "2026 NBA컵 우승팀",
    "ask": "샌안토니오 스퍼스가 NBA컵 우승",
    "resolve": "2026-12-12T21:00:00+09:00",
-   "answer": null,
-   "state": "대기",
-   "truth": null,
+   "answer": "Boston Celtics",
+   "state": "채점",
+   "truth": false,
    "zero_p": 0.45,
    "bot_p": 0.256,
    "bot_state": "예측",
-   "zero_score": null,
-   "bot_score": null,
-   "zero_dist_score": null,
-   "bot_dist_score": null,
+   "zero_score": 79.75,
+   "bot_score": 93.4464,
+   "zero_dist_score": -40.963599617331276,
+   "bot_dist_score": -17.411643157395105,
    "notes": []
   },
   {
@@ -143,19 +143,19 @@
  ],
  "totals": {
   "ask": {
-   "n": 1,
-   "zero_avg": 77.91,
-   "bot_avg": 47.799375,
+   "n": 2,
+   "zero_avg": 78.83,
+   "bot_avg": 70.62288749999999,
    "lead": "제0호"
   },
   "dist": {
-   "n": 1,
-   "zero_avg": 4.2952774888520935,
-   "bot_avg": -34.39000323460207,
+   "n": 2,
+   "zero_avg": -18.33416106423959,
+   "bot_avg": -25.900823195998587,
    "lead": "제0호"
   },
-  "scored": 1,
-  "waiting": 7,
+  "scored": 2,
+  "waiting": 6,
   "void": 0,
   "bot_unscored": 0
  }
