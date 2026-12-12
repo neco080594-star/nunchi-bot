@@ -10,7 +10,8 @@
 - 조사 부탁 → 가짜 조사 글
 - 요약 부탁 → 가짜 요약
 - 예/아니오 예측 → "Probability: 35%"
-- 숫자·단계형 예측 → 범위(아래 끝~위 끝)의 10·20·40·60·80·90% 지점을 백분위 값으로
+- 숫자·단계형 예측 → 범위(아래 끝~위 끝)의 1·5·10·20·40·60·80·90·95·99% 지점을 백분위 값으로,
+  열린 경계마다 '경계 밖 확률' 줄(Probability below/above)이 부탁 글에 있으면 FAKE_OUTSIDE_PERCENT로 (F096)
 - 객관식 예측 → 선택지 N개에 N : N-1 : ... : 1 비율
 - 답 해석(parser) 부탁 → 위 예측 글에서 숫자를 읽어 정해진 형식(JSON)으로
 날짜형 문제는 아직 대회 가짜 문제에 없어서 다루지 않아요(실패해요).
@@ -25,7 +26,9 @@ from forecasting_tools import GeneralLlm
 from forecasting_tools.ai_models.ai_utils.response_types import TextTokenCostResponse
 
 FAKE_BINARY_PERCENT = 35
-FAKE_PERCENTILES: tuple[int, ...] = (10, 20, 40, 60, 80, 90)
+FAKE_PERCENTILES: tuple[int, ...] = (1, 5, 10, 20, 40, 60, 80, 90, 95, 99)
+# 열린 경계 밖 확률(%). 1% 지점보다 작아야 백분위와 맞아요(F096). 템플릿이 줄 없을 때 넣는 값(0.5%)과 다르게 둬요.
+FAKE_OUTSIDE_PERCENT = 0.3
 FAKE_RESEARCH = "[DRY RUN] fake research: no real news was searched. Nothing has changed yet."
 FAKE_SUMMARY = "[DRY RUN] fake summary: the research says nothing has changed yet."
 
@@ -36,7 +39,9 @@ _RESEARCH_MARK = "You are an assistant to a superforecaster"
 _QUERY_MARK = "You write web search queries for a superforecaster's research assistant."
 _BINARY_MARK = 'final answer as: "Probability: ZZ%"'
 _MULTIPLE_CHOICE_MARK = "final probabilities for the N options"
-_NUMERIC_MARK = "Percentile 10: XX (lowest number value)"
+_NUMERIC_MARK = "Percentile 1: XX (lowest number value)"
+# 부탁 글 끝 답 형식의 경계 밖 확률 줄 (F096, bot/numeric_tails.final_answer_block)
+_OUTSIDE_FORMAT = re.compile(r"^(Probability (below|above) [^\n]*?): XX%$", re.M)
 
 _NUMBER = r"(-?\d+(?:\.\d+)?)"
 
@@ -141,10 +146,15 @@ def _multiple_choice_answer(prompt: str) -> str:
 def _numeric_answer(prompt: str) -> str:
     low = _bound(prompt, "lower")
     high = _bound(prompt, "higher")
+    outside = {side: label for label, side in _OUTSIDE_FORMAT.findall(prompt)}
     lines = []
+    if "below" in outside:
+        lines.append(f"{outside['below']}: {FAKE_OUTSIDE_PERCENT}%")
     for percentile in FAKE_PERCENTILES:
         value = low + (high - low) * percentile / 100
         lines.append(f"Percentile {percentile}: {_plain_number(value)}")
+    if "above" in outside:
+        lines.append(f"{outside['above']}: {FAKE_OUTSIDE_PERCENT}%")
     return "\n".join(lines)
 
 

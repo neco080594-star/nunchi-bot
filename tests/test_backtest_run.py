@@ -443,11 +443,13 @@ def test_dry_run_multiple_choice_score_matches_hand_calculation(dry_run):
 
 
 def test_dry_run_numeric_and_discrete_scores_match_template_distribution(dry_run):
-    # 템플릿이 가짜 AI 백분위로 만든 분포의 칸 확률(건식 실행에서 읽은 값)로 손 계산:
-    # 숫자 523000 칸: 0.004990055 → 50 × ln(0.004990055 ÷ 0.00475) = +2.4651
-    # 단계형 3 칸: 0.0830401 → 50 × ln(0.0830401 ÷ (0.95/13)) = +6.3905
-    assert _row(dry_run, 900002).baseline_score == pytest.approx(2.4651, abs=1e-3)
-    assert _row(dry_run, 900003).baseline_score == pytest.approx(6.3905, abs=1e-3)
+    # F096 뒤: 가짜 AI는 범위(아래 끝~위 끝)의 1·5·…·99% 지점을 고르게 말해서, 봇이 뜻한 분포는 범위 안에서
+    # 고른 분포예요. 제출 분포가 봇이 뜻한 그대로라(정리 두 번 밀림 없음) 칸 확률을 손으로 셀 수 있어요.
+    # 숫자 523000 칸(10만~90만, 200칸): 1/200 = 0.005 → 50 × ln(0.005 ÷ 0.00475) = +2.5647
+    # 단계형 3 칸(0~12개, 13칸): 1/12 → 50 × ln((1/12) ÷ (0.95/13)) = +6.5668
+    # (F096 전 템플릿 방식은 0.004990055 → +2.4651, 0.0830401 → +6.3905였어요.)
+    assert _row(dry_run, 900002).baseline_score == pytest.approx(2.5646647, abs=1e-4)
+    assert _row(dry_run, 900003).baseline_score == pytest.approx(6.5668001, abs=1e-4)
 
 
 def test_dryrun_forecaster_refuses_network_attempts(monkeypatch):

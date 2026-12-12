@@ -6,7 +6,7 @@ AI 부르는 곳만 가짜 AI(bot/fake_llm.py)로 바뀌어야 해요.
 
 기대값은 가짜 AI 규칙으로 손으로 계산한 값이에요.
 - 예/아니오: 35%
-- 숫자·단계형: 범위(아래 끝~위 끝)의 10·20·40·60·80·90% 지점
+- 숫자·단계형: 범위(아래 끝~위 끝)의 1·5·10·20·40·60·80·90·95·99% 지점, 열린 경계 밖 0.3% (F096)
 - 객관식: 선택지가 N개면 N : N-1 : ... : 1 비율 (4개면 40·30·20·10%)
 """
 from __future__ import annotations
@@ -19,6 +19,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+import numpy as np
 import pytest
 from forecasting_tools import (
     BinaryReport,
@@ -77,32 +78,27 @@ def test_multiple_choice_prediction_follows_option_order(result):
     )
 
 
-@pytest.mark.parametrize(
-    "post_id, expected_values",
-    [
-        # 숫자형: 10만~90만 → 범위 80만의 10·20·40·60·80·90% 지점
-        (900002, [180000, 260000, 420000, 580000, 740000, 820000]),
-        # 단계형: 0~12개 → 범위 12의 10·20·40·60·80·90% 지점
-        (900003, [1.2, 2.4, 4.8, 7.2, 9.6, 10.8]),
-    ],
-)
-def test_numeric_prediction_comes_from_fake_percentiles(result, post_id, expected_values):
+@pytest.mark.parametrize("post_id", [900002, 900003])
+def test_numeric_prediction_comes_from_fake_percentiles(result, post_id):
+    # 가짜 AI는 범위(아래 끝~위 끝)의 p% 지점을 'Percentile p'로 말하고, 열린 위 경계 밖을 0.3%로 말해요.
+    # F096 뒤로는 실제로 올라가는 분포(get_cdf)가 봇이 말한 지점을 한 칸 안에서 그대로 지나요.
+    # (숫자형 10만~90만: 10% 지점 18만, 90% 지점 82만 / 단계형 0~12개: 10% 지점 1.2개, 90% 지점 10.8개)
+    from bot.fake_llm import FAKE_OUTSIDE_PERCENT, FAKE_PERCENTILES
+
     question, report = _report_for(result, post_id)
     assert isinstance(report, NumericReport)
-    one_forecast = NumericDistribution.from_question(
-        [
-            Percentile(percentile=p, value=v)
-            for p, v in zip([0.1, 0.2, 0.4, 0.6, 0.8, 0.9], expected_values)
-        ],
-        question,
-    )
-    # 봇은 예측 5번의 분포를 템플릿 방식(누적 분포의 중앙값)으로 합쳐요. 같은 방식으로 합친 값과 비교해요.
-    copies = [one_forecast] * config.PREDICTIONS_PER_RESEARCH_REPORT
-    expected = asyncio.run(NumericReport.aggregate_predictions(copies, question))
-    got_cdf = [p.percentile for p in report.prediction.get_cdf()]
-    expected_cdf = [p.percentile for p in expected.get_cdf()]
-    assert len(got_cdf) == question.cdf_size
-    assert got_cdf == pytest.approx(expected_cdf, abs=1e-9)
+    cdf = report.prediction.get_cdf()
+    heights = [p.percentile for p in cdf]
+    values = [p.value for p in cdf]
+    assert len(cdf) == question.cdf_size
+    low, high = question.nominal_lower_bound, question.nominal_upper_bound
+    cell = (question.upper_bound - question.lower_bound) / (question.cdf_size - 1)
+    for p in FAKE_PERCENTILES:
+        said = low + (high - low) * p / 100
+        assert abs(float(np.interp(p / 100, heights, values)) - said) <= cell, p
+    # 두 가짜 문제 모두 아래 닫힘, 위 열림
+    assert heights[0] == 0.0
+    assert 1 - heights[-1] == pytest.approx(FAKE_OUTSIDE_PERCENT / 100, abs=1e-6)
 
 
 def test_dryrun_uses_configured_number_of_ai_calls(result):

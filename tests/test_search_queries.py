@@ -147,7 +147,7 @@ def test_prompt_is_not_mistaken_for_another_kind_of_request():
         "Please summarize the following research",
         'final answer as: "Probability: ZZ%"',
         "final probabilities for the N options",
-        "Percentile 10: XX (lowest number value)",
+        "Percentile 1: XX (lowest number value)",
     ):
         assert other_mark not in prompt
 

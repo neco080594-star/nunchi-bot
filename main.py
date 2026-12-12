@@ -49,6 +49,7 @@ from bot.comment import ForecastPiece, ReportPiece, build_comment, log_comment, 
 from bot.cost_guard import RunCostGuard, ensure_prices_known
 from bot.leak_guard import CutoffKeenableSearcher, check_researcher_allowed, prompt_today, research_cutoff_for
 from bot.llm_setup import ai_model_names, choose_llms, describe_llms
+from bot import numeric_tails
 from bot.question_context import not_resolved_notice, question_context, time_left_context
 from bot.question_lines import save_from_env as save_question_lines
 from bot.search_queries import make_search_queries, search_each
@@ -171,6 +172,31 @@ class FallTemplateBot2026(ForecastBot):
                 return await super()._run_individual_question(question)
             with self.cost_guard.track_question(question.page_url):
                 return await super()._run_individual_question(question)
+
+    ##################################### AGGREGATION ##################################
+
+    async def _aggregate_predictions(
+        self,
+        predictions: list[PredictionTypes],
+        question: MetaculusQuestion,
+    ) -> PredictionTypes:
+        # 눈치봇(F096): 숫자형·단계형은 템플릿처럼 '정리된 분포의 중앙값을 또 정리'하지 않아요. 정리를 두 번 거쳐
+        # 봇이 말한 값보다 분포가 밀렸어요(46224: 10% 지점 7,600,000 → 실제로 올라간 값 6,916,551). 예측마다
+        # 봇이 뜻한 누적 분포(정리 전)의 중앙값을 목표로, 정리를 한 번 거친 뒤 목표와 같아지게 맞춰서 내요.
+        # 맞추다 실패하면 템플릿 방식으로 합쳐요. 날짜형·예/아니오·객관식은 템플릿 그대로예요.
+        if numeric_tails.is_tail_question(question) and predictions and all(
+            isinstance(p, NumericDistribution) for p in predictions
+        ):
+            try:
+                final, target = numeric_tails.faithful_aggregate(predictions, question)
+                numeric_tails.log_summary(question, len(predictions), final, target)
+                return final
+            except Exception as error:
+                logger.warning(
+                    f"📐 숫자 분포 맞춤 실패, 템플릿 방식으로 합쳐요: {question.page_url} · "
+                    f"{type(error).__name__}: {' '.join(str(error).split())[:200]}"
+                )
+        return await super()._aggregate_predictions(predictions, question)
 
     ##################################### COMMENT ######################################
 
@@ -472,6 +498,7 @@ class FallTemplateBot2026(ForecastBot):
             - Please notice the units requested and give your answer in these units (e.g. whether you represent a number as 1,000,000 or 1 million).
             - Never use scientific notation.
             - Always start with a smaller number (more negative if negative) and then increase from there. The value for percentile 10 should always be less than the value for percentile 20, and so on.
+            {numeric_tails.tail_instructions(question)}
 
             Before answering you write:
             (a) The time left until the outcome to the question is known.
@@ -486,12 +513,7 @@ class FallTemplateBot2026(ForecastBot):
 
             The last thing you write is your final answer as:
             "
-            Percentile 10: XX (lowest number value)
-            Percentile 20: XX
-            Percentile 40: XX
-            Percentile 60: XX
-            Percentile 80: XX
-            Percentile 90: XX (highest number value)
+            {numeric_tails.final_answer_block(question)}
             "
             """
         )
@@ -517,6 +539,7 @@ class FallTemplateBot2026(ForecastBot):
             - If the answer doesn't give the answer in the correct units, you should parse it in the right units. For instance if the answer gives numbers as $500,000,000 and units are "B $" then you should parse the answer as 0.5 (since $500,000,000 is $0.5 billion).
             - If percentiles are not explicitly given (e.g. only a single value is given) please don't return a parsed output, but rather indicate that the answer is not explicitly given in the text.
             - Turn any values that are in scientific notation into regular numbers.
+            {numeric_tails.parser_note()}
             """
         )
         percentile_list: list[Percentile] = await structure_output(
@@ -526,7 +549,9 @@ class FallTemplateBot2026(ForecastBot):
             additional_instructions=parsing_instructions,
             num_validation_samples=self._structure_output_validation_samples,
         )
-        prediction = NumericDistribution.from_question(percentile_list, question)
+        # 눈치봇(F096): 봇이 말한 백분위에 열린 경계의 '경계 밖 확률' 점을 더해요(백분위와 어긋나면 백분위가 먼저).
+        # 템플릿은 경계 밖에 '가장 낮은(높은) 지점의 반'(보통 5%)을 박았어요. 경계 밖 줄이 없으면 템플릿과 같아요.
+        prediction = numeric_tails.forecast_distribution(percentile_list, question, reasoning)
         logger.info(
             f"Forecasted URL {question.page_url} with prediction: {prediction.declared_percentiles}."
         )
