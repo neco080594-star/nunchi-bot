@@ -1,0 +1,168 @@
+{
+ "about": "F091 시험용. 12-08 시험 실행(커밋 f9a27ca, Actions 실행 48035396537, 작업 147370734138) 기록에서 꺼낸 43324번 날짜형 문제의 실제 AI 예측 답 다섯 개(로그의 'Reasoning for URL' 글 그대로)와, 같은 답을 답 해석 AI(Haiku)가 읽은 값(로그의 'Forecasted URL ... with prediction' 줄, 초 단위 시각). 짝은 날짜로 맞춤(해석 AI가 2027-05-29를 위 경계 2027-05-28로 적음). 문제 범위는 Metaculus 공개 API(열린 문제)에서 2026-12-13에 확인.",
+ "run": {
+  "commit": "f9a27ca",
+  "actions_run": 48035396537,
+  "answered_at_utc": "2026-12-08T10:04:23Z",
+  "prompt_today": "2026-12-08"
+ },
+ "question": {
+  "id": 43324,
+  "title": "When will martial law be lifted in at least 3/4 of Ukraine?",
+  "type": "date",
+  "range_min": 1653782400,
+  "range_max": 1811462400,
+  "lower_bound": "2022-05-29T00:00:00Z",
+  "upper_bound": "2027-05-28T00:00:00Z",
+  "open_lower_bound": false,
+  "open_upper_bound": true,
+  "inbound_outcome_count": 200
+ },
+ "answers": [
+  {
+   "reasoning": "(a) Time left: the question window closes on 2027-05-29, about 5.7 months from today (2026-12-08). The outcome becomes known earlier if martial law is lifted in most oblasts before then.\n\n(b) If nothing changed, martial law stays nationwide and keeps being renewed every 90 days. The question would then resolve as \">May 28, 2027\".\n\n(c) If the current trend continued, the war and peace talks would grind on without a ceasefire. Renewals would pass in the Rada, probably around February 2027 and May 2027. That also resolves as \">May 28, 2027\".\n\n(d) Experts and markets: peace-deal markets have been skeptical of a ceasefire in 2026. Even with a ceasefire, Ukraine would probably keep martial law for months. Officials say elections need about 6 months of preparation, and martial law would have to end or be modified first. No regional differentiation has been proposed. The chance of lifting in 3/4 of the oblasts before 2027-05-29 is probably around 5%.\n\n(e) Low-outcome scenario: a ceasefire and a peace deal are signed in early 2027. Zelensky then calls elections and the Rada stops extending martial law, so it lapses in spring 2027, perhaps at the May 2027 expiry. That would resolve in about April–May 2027.\n\n(f) High-outcome scenario: the war continues, or a ceasefire is only partial or fragile, and martial law is renewed past May 2027. The question resolves as \">May 28, 2027\". This is by far the most likely path.\n\nThe 90th percentile has to be a date, so I use the cap, 2027-05-29. With about 93-95% of the probability mass on the cap, nearly all percentiles sit at or near it. I spread the lower ones slightly to stay humble.\n\nPercentile 10: 2027-05-10\nPercentile 20: 2027-05-27\nPercentile 40: 2027-05-29\nPercentile 60: 2027-05-29\nPercentile 80: 2027-05-29\nPercentile 90: 2027-05-29",
+   "parsed": [
+    [
+     0.1,
+     1809907200.0
+    ],
+    [
+     0.2,
+     1811376000.0
+    ],
+    [
+     0.4,
+     1811462400.0
+    ],
+    [
+     0.6,
+     1811462400.0
+    ],
+    [
+     0.8,
+     1811462400.0
+    ],
+    [
+     0.9,
+     1811462400.0
+    ]
+   ]
+  },
+  {
+   "reasoning": "(a) Time left: the question window closes 2027-05-28, about 5.5 months from today (2026-12-08). Resolution could come sooner if martial law is lifted.\n\n(b) If nothing changed: martial law stays nationwide and keeps being renewed every 90 days, so the question resolves \">May 28, 2027\".\n\n(c) If the current trend continued: the war and peace talks drag on, with no ceasefire. Martial law is renewed in Feb 2027 and again in May 2027, so again the outcome is \">May 28, 2027\".\n\n(d) Experts and markets: a ceasefire in 2026 has looked uncertain, and Russia keeps its maximalist demands. Prediction markets have given a low probability to a ceasefire by mid-2027. Even if a ceasefire came, lifting martial law would lag it. Elections need martial law to end first, but officials said they would take about 6 months to prepare. I put the chance that at least 3/4 of the non-occupied oblasts are free of martial law by May 2027 at about 5-8%.\n\n(e) Low-outcome scenario: a ceasefire is agreed in early 2027, and Ukraine ends or relaxes martial law ahead of elections or a referendum. That could mean lifting it in rear oblasts or nationwide around spring 2027. The earliest realistic date is roughly Feb-May 2027.\n\n(f) High-outcome scenario: the war continues or a fragile ceasefire holds. Martial law stays in force through May 2027 and beyond, and the question resolves \">May 28, 2027\".\n\nBecause the question can only resolve on a date at or before 2027-05-28 or as \">May 28, 2027\", at least the 10th through 90th percentiles are likely to sit at or beyond the cutoff. I'll set the 10th and 20th percentiles slightly earlier to reflect the small tail where it happens, and the rest at the cutoff.\n\nPercentile 10: 2027-05-20\nPercentile 20: 2027-05-28\nPercentile 40: 2027-05-29\nPercentile 60: 2027-05-29\nPercentile 80: 2027-05-29\nPercentile 90: 2027-05-29",
+   "parsed": [
+    [
+     0.1,
+     1810771200.0
+    ],
+    [
+     0.2,
+     1811462400.0
+    ],
+    [
+     0.4,
+     1811462400.0
+    ],
+    [
+     0.6,
+     1811462400.0
+    ],
+    [
+     0.8,
+     1811462400.0
+    ],
+    [
+     0.9,
+     1811462400.0
+    ]
+   ]
+  },
+  {
+   "reasoning": "(a) Time left: the window closes 2027-05-29, which is about 5.7 months from today (2026-12-08). The question could also resolve sooner if martial law is lifted.\n\n(b) If nothing changed: martial law continues nationwide and keeps being renewed every 90 days. The outcome would then be \">May 28, 2027\".\n\n(c) If the current trend continued: peace talks drag on without a ceasefire, and the Rada keeps extending martial law. Again the result is \">May 28, 2027\".\n\n(d) Experts and markets: I don't have specific data. Markets on a ceasefire in 2026 have been moderate to low. Even after a ceasefire, Ukraine would probably keep martial law for months, and elections need about 6 months of preparation. The regional lifting that this question requires has no precedent.\n\n(e) Low-outcome scenario: a ceasefire is signed in early 2027 and Zelensky agrees to hold elections. The Rada then ends martial law, or lifts it in most oblasts, around April or May 2027. This is unlikely.\n\n(f) High-outcome scenario: the war continues, or a ceasefire is fragile. Martial law keeps being extended past May 2027, and the question resolves \">May 28, 2027\".\n\nThe probability that the question resolves before 2027-05-29 is about 6–8%. Most percentiles therefore sit at the cap, with the lowest percentiles placed slightly earlier to respect the ordering requirement.\n\nCurrent martial law, if extended in 90-day increments, would run to about early May 2026, then August 2026, November 2026, February 2027, and May 2027. The renewal dates are therefore a natural point where lifting could occur. Since the resolution date must be at or after 2022-05-29, and \">May 28, 2027\" maps to roughly 2027-05-29, I put the upper percentiles there.\n\nPercentile 10 is set at the cap, since the probability of earlier resolution is under 10%. I keep the early percentiles slightly below the cap only to preserve chronological order.\n\n\"\nPercentile 10: 2027-05-01\nPercentile 20: 2027-05-29\nPercentile 40: 2027-05-29\nPercentile 60: 2027-05-29\nPercentile 80: 2027-05-29\nPercentile 90: 2027-05-29\n\"",
+   "parsed": [
+    [
+     0.1,
+     1809129600.0
+    ],
+    [
+     0.2,
+     1811462400.0
+    ],
+    [
+     0.4,
+     1811462400.0
+    ],
+    [
+     0.6,
+     1811462400.0
+    ],
+    [
+     0.8,
+     1811462400.0
+    ],
+    [
+     0.9,
+     1811462400.0
+    ]
+   ]
+  },
+  {
+   "reasoning": "(a) Time left: the question window closes on 2027-05-29, about 5.7 months from today (2026-12-08). It could resolve earlier if martial law were lifted in most oblasts.\n\n(b) If nothing changed: martial law stays in force nationwide and keeps being renewed every 90 days. The question would resolve as \">May 28, 2027\".\n\n(c) If the current trend continued: the war goes on with intermittent peace talks and no ceasefire. Renewals pass in the Rada by large majorities, so the outcome is again \">2027-05-28\".\n\n(d) Experts and markets: I don't have market data. Prediction markets in early 2026 gave a low probability of a ceasefire in 2026. Officials say elections need about 6 months of preparation after martial law ends or is modified. Even with a ceasefire, Ukraine would probably keep martial law for months. The latest renewal I know of was to about May 2026, and later ones are probably through Feb 2027, then to May 2027. Lifting before 2027-05-28 would need a ceasefire in about Dec 2026 to Mar 2027, followed by a quick decision to end martial law. I put the chance of this at roughly 5-8%.\n\n(e) Low-outcome scenario: a ceasefire and peace deal are signed in early 2027 with strong security guarantees. Zelensky ends martial law to hold elections and a referendum, as the US pushes. The Rada declines to renew in the spring, and the date would then fall around Feb to May 2027.\n\n(f) High-outcome scenario: the war continues or a ceasefire is fragile. Martial law is renewed repeatedly beyond May 2027, and the question resolves as \">May 28, 2027\".\n\nThe percentile dates are capped at the window's end. Because the probability of resolving before the cutoff is below 10%, the 10th through 90th percentiles all fall at or near the \">May 28, 2027\" value. I'll spread the early percentiles slightly so they stay in chronological order.\n\nPercentile 10: 2027-05-28\nPercentile 20: 2027-05-28\nPercentile 40: 2027-05-29\nPercentile 60: 2027-05-29\nPercentile 80: 2027-05-29\nPercentile 90: 2027-05-29",
+   "parsed": [
+    [
+     0.1,
+     1811462400.0
+    ],
+    [
+     0.2,
+     1811462400.0
+    ],
+    [
+     0.4,
+     1811462400.0
+    ],
+    [
+     0.6,
+     1811462400.0
+    ],
+    [
+     0.8,
+     1811462400.0
+    ],
+    [
+     0.9,
+     1811462400.0
+    ]
+   ]
+  },
+  {
+   "reasoning": "(a) The window closes 2027-05-29, about 5.7 months from today (2026-12-08). The outcome is known only if martial law is lifted in most oblasts before then, or when that date passes.\n\n(b) If nothing changed, martial law would keep being renewed every 90 days and the question would resolve \">May 28, 2027\".\n\n(c) If the current trend continued, there would be no ceasefire, continued renewals, and no regional lifting. That also gives \">May 28, 2027\". Martial law has been extended roughly every 90 days since 2022, and no oblast has ever been exempted.\n\n(d) Experts and markets expect that elections or a lifting of martial law would come only after a ceasefire, with a lag. Peace talks have been going on but with no breakthrough. Prediction markets probably put the chance of a ceasefire in 2026 low to moderate, and the chance of martial law ending by mid-2027 lower still, perhaps 8-12%. Even after a ceasefire, Kyiv would likely keep martial law for months, and elections need about 6 months of preparation.\n\n(e) A low-outcome scenario is a ceasefire in early 2027 followed quickly by a decision not to renew martial law at the May 2027 expiry, or a US-brokered deal that forces elections. That would put the date around May 2027, since renewals fall at about 90-day intervals. Renewal dates are roughly early Feb, early May and early Aug 2027, and the Rada could decline the early-May renewal. An earlier lifting would need a ceasefire very soon.\n\n(f) A high-outcome scenario is that the war continues through 2027 or longer, or a ceasefire holds but martial law stays in force because of the threat of renewed attack. Either leads to \">May 28, 2027\" or a date well beyond it.\n\nBecause the question resolves at the cap if nothing happens, the upper percentiles should sit at the cap. The probability of a Yes before the cap is about 10%, so the 10th percentile could fall somewhere in spring 2027. I'll place the lower percentiles near the cap with slight variation.\n\nPercentile 10: 2027-05-05\nPercentile 20: 2027-05-28\nPercentile 40: 2027-05-29\nPercentile 60: 2027-05-29\nPercentile 80: 2027-05-29\nPercentile 90: 2027-05-29",
+   "parsed": [
+    [
+     0.1,
+     1809475200.0
+    ],
+    [
+     0.2,
+     1811462400.0
+    ],
+    [
+     0.4,
+     1811462400.0
+    ],
+    [
+     0.6,
+     1811462400.0
+    ],
+    [
+     0.8,
+     1811462400.0
+    ],
+    [
+     0.9,
+     1811462400.0
+    ]
+   ]
+  }
+ ]
+}

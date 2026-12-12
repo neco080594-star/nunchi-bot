@@ -13,14 +13,16 @@
 - 숫자·단계형 예측 → 범위(아래 끝~위 끝)의 1·5·10·20·40·60·80·90·95·99% 지점을 백분위 값으로,
   열린 경계마다 '경계 밖 확률' 줄(Probability below/above)이 부탁 글에 있으면 FAKE_OUTSIDE_PERCENT로 (F096)
 - 객관식 예측 → 선택지 N개에 N : N-1 : ... : 1 비율
-- 답 해석(parser) 부탁 → 위 예측 글에서 숫자를 읽어 정해진 형식(JSON)으로
-날짜형 문제는 아직 대회 가짜 문제에 없어서 다루지 않아요(실패해요).
+- 날짜형 예측 → 오늘(또는 아래 경계가 더 뒤면 아래 경계)~위 경계의 1~99% 지점을 날짜로, 경계 밖 줄
+  (Probability before/after)이 부탁 글에 있으면 FAKE_OUTSIDE_PERCENT로 (F091)
+- 답 해석(parser) 부탁 → 위 예측 글에서 숫자·날짜를 읽어 정해진 형식(JSON)으로
 """
 from __future__ import annotations
 
 import ast
 import json
 import re
+from datetime import datetime, timezone
 
 from forecasting_tools import GeneralLlm
 from forecasting_tools.ai_models.ai_utils.response_types import TextTokenCostResponse
@@ -42,8 +44,12 @@ _MULTIPLE_CHOICE_MARK = "final probabilities for the N options"
 _NUMERIC_MARK = "Percentile 1: XX (lowest number value)"
 # 부탁 글 끝 답 형식의 경계 밖 확률 줄 (F096, bot/numeric_tails.final_answer_block)
 _OUTSIDE_FORMAT = re.compile(r"^(Probability (below|above) [^\n]*?): XX%$", re.M)
+# 날짜형 끝 답 형식 (F091, bot/numeric_tails._date_final_answer_block)
+_DATE_MARK = "Percentile 1: YYYY-MM-DD (oldest date)"
+_DATE_OUTSIDE_FORMAT = re.compile(r"^(Probability (before|after) [^\n]*?): XX%$", re.M)
 
 _NUMBER = r"(-?\d+(?:\.\d+)?)"
+_DATE = r"(\d{4}-\d\d-\d\d)"
 
 
 class FakeLlmError(ValueError):
@@ -99,6 +105,8 @@ def fake_answer(prompt: str) -> str:
         return _reasoning(_multiple_choice_answer(prompt))
     if _NUMERIC_MARK in prompt:
         return _reasoning(_numeric_answer(prompt))
+    if _DATE_MARK in prompt:
+        return _reasoning(_date_answer(prompt))
     raise FakeLlmError(f"가짜 AI가 모르는 부탁이에요: {prompt[:200]!r}")
 
 
@@ -171,6 +179,35 @@ def _plain_number(value: float) -> str:
     return f"{value:.6f}".rstrip("0").rstrip(".")
 
 
+def _day(text: str) -> datetime:
+    return datetime.strptime(text, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+
+
+def _date_answer(prompt: str) -> str:
+    """날짜형 (F091): 시작(오늘과 아래 경계 중 뒤) ~ 위 경계를 백분위 비율로 나눈 날짜."""
+    found = {}
+    for side in ("lower", "higher"):
+        match = re.search(rf"not (?:be )?{side} than {_DATE}", prompt)
+        if not match:
+            raise FakeLlmError(f"날짜형 부탁에서 범위({side})를 못 찾았어요")
+        found[side] = _day(match.group(1))
+    today = re.search(rf"^Today is {_DATE}", prompt, re.M)
+    if not today:
+        raise FakeLlmError("날짜형 부탁에서 'Today is'를 못 찾았어요")
+    start = max(found["lower"], _day(today.group(1)))
+    end = found["higher"]
+    outside = {side: label for label, side in _DATE_OUTSIDE_FORMAT.findall(prompt)}
+    lines = []
+    if "before" in outside:
+        lines.append(f"{outside['before']}: {FAKE_OUTSIDE_PERCENT}%")
+    for percentile in FAKE_PERCENTILES:
+        moment = start + (end - start) * (percentile / 100)
+        lines.append(f"Percentile {percentile}: {moment.strftime('%Y-%m-%d')}")
+    if "after" in outside:
+        lines.append(f"{outside['after']}: {FAKE_OUTSIDE_PERCENT}%")
+    return "\n".join(lines)
+
+
 # ---- 답 해석 (parser) ---------------------------------------------------------
 
 
@@ -202,7 +239,12 @@ def _parse(prompt: str) -> str:
         )
 
     if "DatePercentile" in wanted:
-        raise FakeLlmError("가짜 AI는 날짜형 답을 해석하지 않아요")
+        found = re.findall(rf"^\W*Percentile\s+(\d+):\s*{_DATE}", text, re.M)
+        if not found:
+            raise FakeLlmError("예측 글에 백분위 날짜가 없어요")
+        return json.dumps(
+            [{"percentile": int(p) / 100, "value": f"{d}T00:00:00Z"} for p, d in found]
+        )
 
     if "Percentile" in wanted:
         found = re.findall(rf"Percentile\s+(\d+):\s*{_NUMBER}", text)

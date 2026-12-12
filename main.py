@@ -183,7 +183,7 @@ class FallTemplateBot2026(ForecastBot):
         # 눈치봇(F096): 숫자형·단계형은 템플릿처럼 '정리된 분포의 중앙값을 또 정리'하지 않아요. 정리를 두 번 거쳐
         # 봇이 말한 값보다 분포가 밀렸어요(46224: 10% 지점 7,600,000 → 실제로 올라간 값 6,916,551). 예측마다
         # 봇이 뜻한 누적 분포(정리 전)의 중앙값을 목표로, 정리를 한 번 거친 뒤 목표와 같아지게 맞춰서 내요.
-        # 맞추다 실패하면 템플릿 방식으로 합쳐요. 날짜형·예/아니오·객관식은 템플릿 그대로예요.
+        # 맞추다 실패하면 템플릿 방식으로 합쳐요. 날짜형도 같은 방식이에요(F091). 예/아니오·객관식은 템플릿 그대로예요.
         if numeric_tails.is_tail_question(question) and predictions and all(
             isinstance(p, NumericDistribution) for p in predictions
         ):
@@ -588,7 +588,8 @@ class FallTemplateBot2026(ForecastBot):
             - This is a date question, and as such, the answer must be expressed in terms of dates.
             - The dates must be written in the format of YYYY-MM-DD. If hours matter, please append the date with the hour in UTC and military time: YYYY-MM-DDTHH:MM:SSZ. No other formatting is allowed.
             - Always start with a lower date chronologically and then increase from there.
-            - Do NOT forget this. The dates must be written in chronological order starting at the earliest time at percentile 10 and increasing from there.
+            - Do NOT forget this. The dates must be written in chronological order starting at the earliest time at percentile {bot_config.NUMERIC_PERCENTILES[0]} and increasing from there.
+            {numeric_tails.tail_instructions(question)}
 
             Before answering you write:
             (a) The time left until the outcome to the question is known.
@@ -603,12 +604,7 @@ class FallTemplateBot2026(ForecastBot):
 
             The last thing you write is your final answer as:
             "
-            Percentile 10: YYYY-MM-DD (oldest date)
-            Percentile 20: YYYY-MM-DD
-            Percentile 40: YYYY-MM-DD
-            Percentile 60: YYYY-MM-DD
-            Percentile 80: YYYY-MM-DD
-            Percentile 90: YYYY-MM-DD (newest date)
+            {numeric_tails.final_answer_block(question)}
             "
             """
         )
@@ -631,6 +627,7 @@ class FallTemplateBot2026(ForecastBot):
             - As an example, someone else guessed that the answer will be between {question.lower_bound} and {question.upper_bound}, so the numbers parsed from an answer like this would be verbatim "{question.lower_bound}" and "{question.upper_bound}".
             - The output is given as dates/times please format it into a valid datetime parsable string. Assume midnight UTC if no hour is given.
             - If percentiles are not explicitly given (e.g. only a single value is given) please don't return a parsed output, but rather indicate that the answer is not explicitly given in the text.
+            {numeric_tails.parser_note()}
             """
         )
         date_percentile_list: list[DatePercentile] = await structure_output(
@@ -648,7 +645,10 @@ class FallTemplateBot2026(ForecastBot):
             )
             for percentile in date_percentile_list
         ]
-        prediction = NumericDistribution.from_question(percentile_list, question)
+        # 눈치봇(F091): 숫자형(F096)처럼 열린 경계의 '경계 밖 확률' 점을 더하고, 오늘이 든 제출 칸 끝에 '오늘 점'을 넣어요.
+        # 템플릿은 백분위가 경계 날짜에 겹치면 경계 뒤 확률이 줄고(43324: 봇 글 90~95% → 제출 79%), 아래 경계와
+        # 첫 지점을 직선으로 이어 이미 지난 날짜에 확률이 갔어요(43324: 약 10%). 봇이 말한 지점은 그대로예요.
+        prediction = numeric_tails.forecast_distribution(percentile_list, question, reasoning)
         logger.info(
             f"Forecasted URL {question.page_url} with prediction: {prediction.declared_percentiles}."
         )

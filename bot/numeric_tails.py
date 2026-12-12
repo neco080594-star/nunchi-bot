@@ -19,19 +19,32 @@
    Metaculus 최소 규칙 때문에 맞출 수 없는 곳(봇이 0%라고 한 곳 등)은 규칙이 허락하는 가장 작은 값이 돼요.
 
 봇의 예측 값을 바꾸는 게 아니라, 봇이 말한 분포를 제출 형식으로 옮길 때 생기던 밀림을 없애는 일이에요(10조).
-날짜형은 이번에 안 바꿔요(F091에서 함께). 템플릿 함수 이름(_get_cdf_at 등)은 forecasting-tools 0.3.5 기준이에요.
+
+날짜형 (F091): 같은 방식을 날짜형에도 써요.
+- 12-08 시험 실행(f9a27ca)의 43324(우크라이나 계엄 해제 날짜, 위 경계 2027-05-28 열림)는 봇 글이 '경계 뒤 약 90~95%'
+  인데, 백분위를 경계 날짜에 겹쳐 적어서 제출 분포의 경계 뒤는 79%였고, 10% 지점(2027년 5월)과 아래 경계(2022년)를
+  직선으로 이어 이미 지난 날짜(2022-05 ~ 2026-12-08)에 약 10%가 갔어요.
+- 부탁 글: 1~99% 지점(날짜)과 열린 경계마다 'Probability before/after <날짜>' 줄. 아래 경계가 이미 지난 날짜면 그 줄은
+  안 받아요(열린 문제라 보통 일어날 수 없어요).
+- 예측 하나: 경계 점에 더해 '오늘 점'을 넣어요. 자리는 오늘 0시(UTC)가 든 제출 칸의 끝(Metaculus는 칸 안을 고르게 읽어서),
+  높이는 봇이 그 앞에 둔 백분위만큼(없으면 거의 0)이라, 봇이 말한 지점은 그대로 두고 점 사이 직선이 지난 날짜에 흘리던
+  확률만 없어져요. '오늘'은 부탁 글의 'Today is'와 같은 leak_guard.prompt_now(채점이면 기준 날짜 바로 앞, 9조)예요.
+- 합치기: 숫자형과 같은 faithful_aggregate.
+템플릿 함수 이름(_get_cdf_at 등)은 forecasting-tools 0.3.5 기준이에요.
 """
 from __future__ import annotations
 
 import logging
 import re
+from datetime import datetime, timezone
 from typing import Optional
 
 import numpy as np
-from forecasting_tools import NumericDistribution, NumericQuestion, Percentile
+from forecasting_tools import DateQuestion, NumericDistribution, NumericQuestion, Percentile
 from forecasting_tools.data_models.numeric_report import NumericDefaults
 
 from bot import config
+from bot.leak_guard import prompt_now
 
 logger = logging.getLogger(__name__)
 
@@ -40,8 +53,40 @@ OPEN_BOUND_MIN = 0.001
 
 
 def is_tail_question(question) -> bool:
-    """숫자형과 단계형(DiscreteQuestion은 NumericQuestion의 한 종류)만. 날짜형은 아니에요."""
-    return isinstance(question, NumericQuestion)
+    """숫자형·단계형(DiscreteQuestion은 NumericQuestion의 한 종류, F096)과 날짜형(F091)."""
+    return isinstance(question, (NumericQuestion, DateQuestion))
+
+
+def is_date_question(question) -> bool:
+    return isinstance(question, DateQuestion)
+
+
+def _bound_values(question) -> tuple[float, float]:
+    """분포 계산에 쓰는 경계 값. 날짜형은 초 단위 시각(템플릿 from_question과 같음)."""
+    if is_date_question(question):
+        return question.lower_bound.timestamp(), question.upper_bound.timestamp()
+    return float(question.lower_bound), float(question.upper_bound)
+
+
+def _date_text(moment) -> str:
+    if not isinstance(moment, datetime):
+        moment = datetime.fromtimestamp(float(moment), tz=timezone.utc)
+    return moment.astimezone(timezone.utc).strftime("%Y-%m-%d")
+
+
+def today_value(question, now: Optional[datetime] = None) -> float:
+    """'오늘 점' 자리: 부탁 글의 'Today is' 날짜(prompt_now, UTC)의 0시, 초 단위 시각."""
+    moment = (now if now is not None else prompt_now(question)).astimezone(timezone.utc)
+    return datetime(moment.year, moment.month, moment.day, tzinfo=timezone.utc).timestamp()
+
+
+def _asked_sides(question, now: Optional[datetime] = None) -> tuple[bool, bool]:
+    """부탁 글에서 '경계 밖 확률' 줄을 받는 쪽 (아래, 위). 열린 경계만. 날짜형 아래쪽은 경계가 오늘보다 뒤일 때만이에요
+    (이미 지난 날짜 앞 확률은 묻지 않아요. 오늘 점이 그 자리를 맡아요)."""
+    ask_lower = bool(question.open_lower_bound)
+    if ask_lower and is_date_question(question):
+        ask_lower = question.lower_bound.timestamp() > today_value(question, now)
+    return ask_lower, bool(question.open_upper_bound)
 
 
 # ---- 부탁 글 ---------------------------------------------------------------------------------
@@ -59,8 +104,10 @@ def _outside_label(side: str, number, unit: Optional[str]) -> str:
     return f"Probability {side} {number}{unit_text}"
 
 
-def final_answer_block(question) -> str:
+def final_answer_block(question, now: Optional[datetime] = None) -> str:
     """끝 답 형식: (열린 아래 경계) 경계 밖 확률 → 백분위 1~99 → (열린 위 경계) 경계 밖 확률."""
+    if is_date_question(question):
+        return _date_final_answer_block(question, now)
     lower, upper = bound_numbers(question)
     unit = question.unit_of_measure
     percentiles = config.NUMERIC_PERCENTILES
@@ -79,8 +126,29 @@ def final_answer_block(question) -> str:
     return "\n".join(lines)
 
 
-def tail_instructions(question) -> str:
+def _date_final_answer_block(question, now: Optional[datetime]) -> str:
+    """날짜형 끝 답 형식(F091): (오늘보다 뒤인 열린 아래 경계) 앞 확률 → 백분위 1~99 날짜 → (열린 위 경계) 뒤 확률."""
+    ask_lower, ask_upper = _asked_sides(question, now)
+    percentiles = config.NUMERIC_PERCENTILES
+    lines = []
+    if ask_lower:
+        lines.append(f"Probability before {_date_text(question.lower_bound)}: XX%")
+    for p in percentiles:
+        note = ""
+        if p == percentiles[0]:
+            note = " (oldest date)"
+        elif p == percentiles[-1]:
+            note = " (newest date)"
+        lines.append(f"Percentile {p}: YYYY-MM-DD{note}")
+    if ask_upper:
+        lines.append(f"Probability after {_date_text(question.upper_bound)}: XX%")
+    return "\n".join(lines)
+
+
+def tail_instructions(question, now: Optional[datetime] = None) -> str:
     """형식 안내에 더하는 줄: 꼬리 지점과 경계 밖 확률을 어떻게 적는지."""
+    if is_date_question(question):
+        return _date_tail_instructions(question, now)
     lower, upper = bound_numbers(question)
     first, last = config.NUMERIC_PERCENTILES[0], config.NUMERIC_PERCENTILES[-1]
     lines = [
@@ -101,33 +169,64 @@ def tail_instructions(question) -> str:
     return "\n".join(lines)
 
 
+def _date_tail_instructions(question, now: Optional[datetime]) -> str:
+    """날짜형 형식 안내에 더하는 줄(F091): 꼬리 지점, 오늘 앞 날짜, 경계 밖 확률."""
+    ask_lower, ask_upper = _asked_sides(question, now)
+    first, last = config.NUMERIC_PERCENTILES[0], config.NUMERIC_PERCENTILES[-1]
+    today = _date_text(today_value(question, now))
+    lines = [
+        f"- Percentile {first} and Percentile {last} describe your tails: only {first} in 100 outcomes should fall "
+        f"before your Percentile {first} date, and only {100 - last} in 100 after your Percentile {last} date.",
+        f"- Today is {today} and the question has not resolved, so the outcome is normally not a date before today. "
+        f"Unless the question can resolve to a date that has already passed, every date you give should be {today} "
+        "or later.",
+    ]
+    sides = []
+    if ask_lower:
+        lower = _date_text(question.lower_bound)
+        sides.append(("before", lower, f"if your Percentile {first} date is after {lower}, it is at most {first}%"))
+    if ask_upper:
+        upper = _date_text(question.upper_bound)
+        sides.append(("after", upper, f"if your Percentile {last} date is before {upper}, it is at most {100 - last}%"))
+    for side, date, example in sides:
+        lines.append(
+            f"- The question range is open {side} {date}, so the outcome can land {side} it. On the "
+            f"'Probability {side}' line, write your probability (0-100%) that the outcome lands {side} {date}. "
+            f"It must agree with your percentiles ({example})."
+        )
+    return "\n".join(lines)
+
+
 def parser_note() -> str:
     """답 해석(parser) 부탁에 더하는 줄: 경계 밖 확률 줄은 백분위가 아니에요."""
     return (
-        "- Lines that start with 'Probability below' or 'Probability above' are not percentiles (they give the chance "
-        "that the outcome falls outside the question range). Do not turn them into percentiles; return only the "
-        "'Percentile N' values."
+        "- Lines that start with 'Probability below', 'Probability above', 'Probability before' or 'Probability "
+        "after' are not percentiles (they give the chance that the outcome falls outside the question range). Do not "
+        "turn them into percentiles; return only the 'Percentile N' values."
     )
 
 
 # ---- 답 읽기 -------------------------------------------------------------------------------------
 
+# 경계 이름 칸은 줄의 마지막 ': N%' 앞까지 무엇이든(날짜·시각의 ':'도 돼요).
 _OUTSIDE_LINE = re.compile(
-    r"^[ \t]*(?:[-*•][ \t]*)?\**[ \t]*Probability[ \t]+(below|above)\b[^\n:]*:[ \t]*\**[ \t]*"
+    r"^[ \t]*(?:[-*•][ \t]*)?\**[ \t]*Probability[ \t]+(below|above|before|after)\b[^\n]*?:[ \t]*\**[ \t]*"
     r"[<≤~≈]?[ \t]*(\d+(?:\.\d+)?)[ \t]*%",
     re.IGNORECASE | re.MULTILINE,
 )
+# 날짜형 낱말(before/after)은 숫자형 낱말(below/above)과 같은 쪽이에요.
+_SIDE = {"below": "below", "before": "below", "above": "above", "after": "above"}
 
 
 def read_outside_lines(text: str) -> tuple[Optional[float], Optional[float]]:
-    """예측 글에서 'Probability below/above ...: N%' 줄을 읽어 (아래 밖, 위 밖) 확률(0~1)로. 없으면 None.
+    """예측 글에서 'Probability below/above/before/after ...: N%' 줄을 읽어 (아래 밖, 위 밖) 확률(0~1)로. 없으면 None.
 
     같은 줄이 여러 번 있으면(초안·최종) 마지막 것을 써요. 100%를 넘으면 None이에요.
     """
     found: dict[str, Optional[float]] = {"below": None, "above": None}
     for side, number in _OUTSIDE_LINE.findall(text or ""):
         value = float(number)
-        found[side.lower()] = value / 100 if 0 <= value <= 100 else None
+        found[_SIDE[side.lower()]] = value / 100 if 0 <= value <= 100 else None
     return found["below"], found["above"]
 
 
@@ -150,30 +249,91 @@ def _with_bound_point(points: list[Percentile], bound: float, height: float) -> 
     return sorted(kept, key=lambda p: p.percentile)
 
 
+def _grid_edge_at_or_after(question, value: float) -> float:
+    """제출 칸(201칸 등)의 경계 중 value와 같거나 뒤인 첫 자리. 템플릿과 같은 위치 계산(로그 눈금 포함)을 써요."""
+    lower, upper = _bound_values(question)
+    size = question.cdf_size or NumericDefaults.DEFAULT_CDF_SIZE
+    probe = NumericDistribution.model_construct(
+        declared_percentiles=[],
+        open_upper_bound=question.open_upper_bound,
+        open_lower_bound=question.open_lower_bound,
+        upper_bound=upper,
+        lower_bound=lower,
+        zero_point=question.zero_point,
+        cdf_size=size,
+        is_date=is_date_question(question),
+    )
+    index = int(np.ceil(probe._nominal_location_to_cdf_location(value) * (size - 1) - 1e-9))
+    return float(probe._cdf_location_to_nominal_location(index / (size - 1)))
+
+
+def today_anchor(points: list[Percentile], question, today: float) -> float:
+    """오늘 점을 둘 자리. Metaculus는 칸 안을 고르게 읽어서, 오늘 0시가 든 칸에 확률을 주면 그 일부가 지난 날짜가 돼요.
+    그래서 보통은 그 칸의 끝(오늘과 같거나 뒤인 첫 칸 경계)에 둬요. 봇의 점이 오늘~그 칸 끝 사이에 있거나
+    오늘이 마지막 칸이면 오늘 0시에 둬요(봇이 곧 일어난다고 본 것을 칸 끝으로 밀지 않아요)."""
+    _, upper = _bound_values(question)
+    edge = _grid_edge_at_or_after(question, today)
+    if edge >= upper or any(today <= p.value <= edge for p in points):
+        return today
+    return edge
+
+
+def _with_today_point(points: list[Percentile], question, today: float) -> list[Percentile]:
+    """날짜형(F091): 오늘 자리(today_anchor)에 점을 넣어요. 높이는 봇이 그 앞에 둔 가장 높은 백분위 + 여유(없으면 여유만).
+
+    봇이 말한 지점은 하나도 안 바꿔요. 오늘 앞 마지막 지점(또는 아래 경계)과 오늘 뒤 첫 지점을 잇는 직선이
+    이미 지난 날짜에 흘리던 확률만 오늘 뒤로 옮겨요. 아래처럼 맞지 않으면 점을 안 넣어요(템플릿 방식):
+    - 오늘이 범위 밖(아래 경계 < 오늘 < 위 경계가 아님), 또는 봇의 점이 그 자리에 딱 있음(봇이 이미 그 자리를 정함)
+    - 그 자리 뒤에 점이 하나도 없음, 또는 앞뒤 점이 너무 붙어 넣을 자리가 없음
+    """
+    lower, upper = _bound_values(question)
+    if not (lower < today < upper):
+        return points
+    anchor = today_anchor(points, question, today)
+    if any(p.value == anchor for p in points):
+        return points
+    margin = config.NUMERIC_OUTSIDE_MARGIN
+    under = [p.percentile for p in points if p.value < anchor]
+    over = [p.percentile for p in points if p.value > anchor]
+    if not over:
+        return points
+    height = (max(under) if under else 0.0) + margin
+    if height > min(over) - margin:
+        return points
+    return sorted(points + [Percentile(percentile=height, value=anchor)], key=lambda p: p.percentile)
+
+
 def tail_knots(
     percentiles: list[Percentile],
     question,
     below: Optional[float],
     above: Optional[float],
+    now: Optional[datetime] = None,
 ) -> list[Percentile]:
     """봇이 말한 백분위(차례대로)에, 열린 경계마다 봇이 말한 경계 밖 확률 점을 더해요.
 
     - 닫힌 경계, 또는 경계 밖 줄이 없으면 점을 안 넣어요(템플릿이 하던 대로).
     - 경계와 똑같은 값의 백분위는 경계 점이 대신해요.
+    - 날짜형은 오늘 점도 넣어요(F091, now가 없으면 prompt_now).
     """
     points = sorted(percentiles, key=lambda p: p.percentile)
+    lower, upper = _bound_values(question)
     if question.open_lower_bound and below is not None:
-        points = _with_bound_point(points, float(question.lower_bound), below)
+        points = _with_bound_point(points, lower, below)
     if question.open_upper_bound and above is not None:
-        points = _with_bound_point(points, float(question.upper_bound), 1 - above)
+        points = _with_bound_point(points, upper, 1 - above)
+    if is_date_question(question):
+        points = _with_today_point(points, question, today_value(question, now))
     return points
 
 
-def forecast_distribution(percentiles: list[Percentile], question, reasoning: str) -> NumericDistribution:
-    """예측 하나: 백분위 + 경계 밖 확률 점. 템플릿 검사에 걸리면 템플릿 방식(백분위만)으로 만들어요."""
+def forecast_distribution(
+    percentiles: list[Percentile], question, reasoning: str, now: Optional[datetime] = None
+) -> NumericDistribution:
+    """예측 하나: 백분위 + 경계 밖 확률 점(+ 날짜형은 오늘 점). 템플릿 검사에 걸리면 템플릿 방식(백분위만)으로 만들어요."""
     below, above = read_outside_lines(reasoning)
     try:
-        return NumericDistribution.from_question(tail_knots(percentiles, question, below, above), question)
+        return NumericDistribution.from_question(tail_knots(percentiles, question, below, above, now), question)
     except ValueError as error:
         logger.warning(
             f"📐 경계 밖 확률 점을 넣으면 분포 검사에 걸려서 백분위만 써요(템플릿 방식): {question.page_url} · "
@@ -206,8 +366,29 @@ def _declared_mask(values: list[float], question) -> list[bool]:
     return keep
 
 
+def _keep_corner(chosen: list[int], i: int, heights, keep, gap: float) -> None:
+    """i를 넣기 전에: 바로 앞 칸(i-1)이 건너뛰어져서 '평평하다가 갑자기 오르는' 모퉁이가 직선으로 뭉개지면 그 칸을 살려요(F091).
+
+    날짜형 오늘 점 앞은 수백 칸이 거의 평평해서(높이 차 1e-4) gap 규칙으로 모퉁이 칸이 빠지면, 멀리 앞 점과 모퉁이 뒤 점을
+    잇는 직선이 지난 날짜에 확률을 흘려요. 이웃 점 높이 차 gap 규칙(템플릿 검사 5e-05)은 그대로 지켜요:
+    모퉁이 칸과 앞 점이 너무 가까우면 앞 점(첫 칸이 아니면)을 모퉁이 칸으로 바꿔요(평평한 구간이라 직선이 같아요).
+    """
+    j = i - 1
+    a = chosen[-1]
+    if gap <= 0 or j <= a or not keep[j]:
+        return
+    straight = heights[a] + (heights[i] - heights[a]) * (j - a) / (i - a)
+    if abs(straight - heights[j]) <= gap or heights[i] - heights[j] < gap:
+        return
+    if heights[j] - heights[a] >= gap:
+        chosen.append(j)
+    elif a != 0 and len(chosen) >= 2 and heights[j] - heights[chosen[-2]] >= gap:
+        chosen[-1] = j
+
+
 def _points(heights, values, keep, gap: float = 0.0) -> list[Percentile]:
-    """넘길 칸만 점으로. gap이 있으면 이웃 점과 높이 차가 gap보다 작은 칸은 건너뛰어요(첫·끝 칸은 늘 넘김)."""
+    """넘길 칸만 점으로. gap이 있으면 이웃 점과 높이 차가 gap보다 작은 칸은 건너뛰어요(첫·끝 칸은 늘 넘김).
+    건너뛰면 직선이 크게 어긋나는 모퉁이 칸은 살려요(_keep_corner)."""
     chosen: list[int] = []
     last = len(heights) - 1
     for i, (height, kept) in enumerate(zip(heights, keep)):
@@ -216,6 +397,7 @@ def _points(heights, values, keep, gap: float = 0.0) -> list[Percentile]:
                 chosen.pop()
             chosen.append(i)
         elif kept and height - heights[chosen[-1]] >= gap:
+            _keep_corner(chosen, i, heights, keep, gap)
             chosen.append(i)
     return [Percentile(percentile=float(heights[i]), value=float(values[i])) for i in chosen]
 
@@ -319,18 +501,41 @@ def log_summary(question, prediction_count: int, final: NumericDistribution, tar
     logger.info(summary_line(question, prediction_count, final, target))
 
 
+def _point_text(height: float, heights: np.ndarray, values: list[float], show) -> str:
+    """h% 지점. 경계 밖에 있으면(분포가 그 높이에 안 닿으면) '<아래 경계'·'>위 경계'로 적어요."""
+    if height < heights[0]:
+        return f"<{show(values[0])}"
+    if height > heights[-1]:
+        return f">{show(values[-1])}"
+    return show(float(np.interp(height, heights, values)))
+
+
 def summary_line(question, prediction_count: int, final: NumericDistribution, target: np.ndarray) -> str:
-    """로그 한 줄: 실제로 올라가는 분포의 경계 밖 확률과 10·50·90% 지점, 봇 목표와 가장 큰 차이."""
+    """로그 한 줄: 실제로 올라가는 분포의 경계 밖 확률과 10·50·90% 지점, 봇 목표와 가장 큰 차이.
+    날짜형(F091)은 날짜로 적고 '오늘 앞' 확률도 적어요."""
     cdf = final.get_cdf()
     heights = np.array([p.percentile for p in cdf])
     values = [p.value for p in cdf]
     below = f"{heights[0] * 100:.2f}%" if question.open_lower_bound else "닫힘"
     above = f"{(1 - heights[-1]) * 100:.2f}%" if question.open_upper_bound else "닫힘"
+    show = _date_text if is_date_question(question) else _fmt
     points = " · ".join(
-        f"{int(h * 100)}%={_fmt(float(np.interp(h, heights, values)))}" for h in (0.1, 0.5, 0.9)
+        f"{int(h * 100)}%={_point_text(h, heights, values, show)}" for h in (0.1, 0.5, 0.9)
     )
     gap = float(np.max(np.abs(heights - target))) * 100
+    rule = f"봇 목표와 가장 큰 차이 {gap:.2f}%p (Metaculus 최소 확률 규칙 때문)"
+    if is_date_question(question):
+        today = today_value(question)
+        lower, upper = _bound_values(question)
+        if today <= lower:
+            past = f"{heights[0] * 100:.2f}%" if question.open_lower_bound else "0.00%"
+        else:
+            past = f"{float(np.interp(min(today, upper), values, heights)) * 100:.2f}%"
+        return (
+            f"📐 날짜 분포(F091): {question.page_url} · 예측 {prediction_count}개 · 오늘({_date_text(today)}) 앞 {past} · "
+            f"경계 밖 앞 {below} · 뒤 {above} · {points} · {rule}"
+        )
     return (
         f"📐 숫자 분포(F096): {question.page_url} · 예측 {prediction_count}개 · 경계 밖 아래 {below} · 위 {above} · "
-        f"{points} · 봇 목표와 가장 큰 차이 {gap:.2f}%p (Metaculus 최소 확률 규칙 때문)"
+        f"{points} · {rule}"
     )

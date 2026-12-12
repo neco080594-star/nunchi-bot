@@ -576,8 +576,9 @@ def test_discrete_is_accepted_and_follows_fake_answer():
     assert 1 - posted[-1].percentile == pytest.approx(FAKE_OUTSIDE_PERCENT / 100, abs=1e-6)
 
 
-def test_date_questions_are_aggregated_like_the_template():
-    # 날짜형은 이번에 안 바꿔요(F091에서). 합치기도 템플릿과 같아야 해요.
+def test_date_questions_use_the_same_faithful_aggregate():
+    # F096 때는 날짜형을 템플릿 그대로 뒀어요. F091부터 날짜형도 숫자형과 같은 맞춤 합치기예요(정리 한 번, 보이는 값 = 제출 값).
+    # 자세한 날짜형 시험은 tests/test_date_tails.py에 있어요.
     import main as bot_main
 
     question = _date_question()
@@ -592,9 +593,23 @@ def test_date_questions_are_aggregated_like_the_template():
     ]
     bot = bot_main.build_bot("test_questions", fake_llms())
     ours = asyncio.run(bot._aggregate_predictions(dists, question))
+    final, _ = nt.faithful_aggregate(dists, question)
     template = asyncio.run(DateReport.aggregate_predictions(dists, question))
-    assert [p.percentile for p in ours.get_cdf()] == [p.percentile for p in template.get_cdf()]
+    assert [p.percentile for p in ours.get_cdf()] == [p.percentile for p in final.get_cdf()]
+    assert [p.percentile for p in ours.get_cdf()] != [p.percentile for p in template.get_cdf()]
+    # 템플릿은 정리를 두 번 해서 가운데 지점이 밀려요. 맞춤 합치기는 다섯 예측 50% 지점(중앙값 k=2)에 한 칸 안으로 맞아요.
+    cell = (question.upper_bound.timestamp() - question.lower_bound.timestamp()) / 200
+    median_50 = base + (2 + 3 * 60) * day - 0.5 * 60 * day  # 40%와 60% 지점 사이 가운데
+    assert abs(_quantile(ours.get_cdf(), 0.5) - median_50) <= cell
+    _assert_shown_is_posted_values(ours)
     _assert_metaculus_ok(ours.get_cdf(), question)
+
+
+def _assert_shown_is_posted_values(prediction) -> None:
+    shown = prediction.declared_percentiles
+    posted = prediction.get_cdf()
+    along = np.interp([p.value for p in posted], [p.value for p in shown], [p.percentile for p in shown])
+    assert float(np.max(np.abs(along - np.array([p.percentile for p in posted])))) < 1e-9
 
 
 # ---- 맞춤이 실패하면 템플릿 방식으로 --------------------------------------------------------

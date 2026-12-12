@@ -186,7 +186,7 @@ def test_fake_llm_refuses_unknown_requests():
 
 
 def _date_question() -> DateQuestion:
-    # 가짜 AI는 날짜형 답을 만들지 않아요. 그래서 이 문제는 실패해야 해요.
+    # 실패 보고 시험용 날짜형 문제. F091부터 가짜 AI가 날짜형에도 답해서, 시험에서 날짜형 부탁을 모르게 바꿔요.
     return DateQuestion(
         question_text="When will the fictional Nunchiville tram open?",
         page_url="https://example.org/questions/900099",
@@ -200,11 +200,14 @@ def _date_question() -> DateQuestion:
 
 
 def test_failed_question_makes_dryrun_fail_and_is_reported(monkeypatch, capsys):
+    import bot.fake_llm
     import bot.fixtures
 
     monkeypatch.setattr(
         bot.fixtures, "load_all_fixture_questions", lambda: [_date_question()]
     )
+    # 가짜 AI가 날짜형 부탁을 못 알아보게 해서(모르는 부탁 → FakeLlmError) 이 문제가 실패하게 해요.
+    monkeypatch.setattr(bot.fake_llm, "_DATE_MARK", "(이 시험에서는 날짜형 부탁을 모름)")
     assert main() == 1
     out = capsys.readouterr().out
     question_lines = [line for line in out.splitlines() if "900099" in line]
