@@ -15,6 +15,8 @@
   한꺼번에 보내지 않고 차례로 보내요(키 없는 검색이라 너무 몰아서 묻지 않게요).
   끝에 로그 한 줄 '🔎 검색 결과 수: <문제 주소> · 검색어 n개 · 결과 m개 (검색어별)'을 남겨요(F025).
   시험 실행 기록(latest.md)의 '검색' 칸(bot/run_report.py)이 이 줄을 모아요.
+  이은 글은 상한(RESEARCH_MAX_CHARS) 이하로 맞춰요(F094, bot/research_budget.py). 예측 5번이 이 글을 읽어서
+  검색 원문을 다 넣으면 문제당 비용이 5배가 됐어요.
 
 봇(main.py)은 조사 도구가 keenable일 때만 이걸 써요. Claude 설정의 조사 도구가 keenable이에요(F025).
 
@@ -30,6 +32,7 @@ import re
 
 from bot import config
 from bot.question_context import NOT_RESOLVED_CORE, question_context, time_left_context
+from bot.research_budget import fit_research
 
 logger = logging.getLogger(__name__)
 
@@ -146,14 +149,27 @@ def search_count_line(label: str | None, counts: list[int | None]) -> str:
     return f"{SEARCH_COUNT_MARK} {label or '-'} · 검색어 {len(counts)}개 · 결과 {total} ({per})"
 
 
-async def search_each(searcher, queries: list[str], label: str | None = None) -> str:
-    """검색어마다 차례로 검색하고, 검색어 머리를 붙여 한 글로 이어요. 끝에 결과 수 로그 한 줄."""
-    parts: list[str] = []
+async def search_each(
+    searcher, queries: list[str], label: str | None = None, max_chars: int | None = None
+) -> str:
+    """검색어마다 차례로 검색하고, 검색어 머리를 붙여 한 글로 이어요. 끝에 결과 수 로그 한 줄.
+
+    글 전체는 max_chars(기본 bot/config.py RESEARCH_MAX_CHARS) 이하로 맞춰요(F094, bot/research_budget.py).
+    결과 목록을 주는 검색기(Keenable의 invoke_results)면 결과마다 설명을 잘라 맞추고, 글만 주는 검색기면
+    끝을 잘라 맞춰요. 상한 안이면 글은 전과 똑같아요. 맞춘 결과를 로그 한 줄 '📏 조사 글 길이: …'로 남겨요.
+    """
+    groups: list = []
     counts: list[int | None] = []
-    for number, query in enumerate(queries, start=1):
-        results = await searcher.invoke(query)
+    for query in queries:
+        if hasattr(searcher, "invoke_results"):
+            results = await searcher.invoke_results(query)
+        else:
+            results = await searcher.invoke(query)
         # Keenable 검색기는 마지막 검색의 결과 수를 기억해요(F025). 세지 않는 검색기면 모름(None).
         counts.append(getattr(searcher, "last_result_count", None))
-        parts.append(f"Search query {number} of {len(queries)}: {query}\n{results}")
+        groups.append((query, results))
     logger.info(search_count_line(label, counts))
-    return "\n\n".join(parts)
+    limit = config.RESEARCH_MAX_CHARS if max_chars is None else max_chars
+    fitted = fit_research(groups, limit)
+    logger.info(fitted.log_line(label))
+    return fitted.text

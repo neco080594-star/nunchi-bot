@@ -7,6 +7,29 @@ from urllib.request import Request, urlopen
 PUBLIC_SEARCH_URL = "https://api.keenable.ai/v1/search/public"
 KEYED_SEARCH_URL = "https://api.keenable.ai/v1/search"
 APP_TITLE = "metac-bot-template"
+NO_RESULTS_TEXT = "No Keenable search results found."
+
+
+def result_snippet(item: dict[str, Any]) -> str:
+    """결과 하나에 붙은 설명 글(눈치봇 F094: 조사 글 길이 맞추기가 이 글을 잘라요)."""
+    return item.get("description") or item.get("snippet") or ""
+
+
+def format_result(rank: int, item: dict[str, Any], snippet: str | None = None) -> str:
+    """결과 하나를 글로. snippet을 주면 원래 설명 대신 그 글을 써요(F094, 잘린 설명)."""
+    title = item.get("title") or item.get("url") or "Untitled"
+    url = item.get("url") or ""
+    if snippet is None:
+        snippet = result_snippet(item)
+    return f"{rank}. {title}\n   {url}\n   {snippet}".rstrip()
+
+
+def format_results(results: list[dict[str, Any]]) -> str:
+    if not results:
+        return NO_RESULTS_TEXT
+    return "\n\n".join(
+        format_result(rank, item) for rank, item in enumerate(results, start=1)
+    )
 
 
 class KeenableSearcher:
@@ -27,19 +50,18 @@ class KeenableSearcher:
     async def invoke(self, query: str) -> str:
         return await asyncio.to_thread(self.get_formatted_results, query)
 
-    def get_formatted_results(self, query: str) -> str:
+    async def invoke_results(self, query: str) -> list[dict[str, Any]]:
+        """눈치봇(F094): 글 대신 결과 목록을 돌려줘요. 조사 글 길이를 맞출 때 결과마다 설명을 자르려고요."""
+        return await asyncio.to_thread(self.search_results, query)
+
+    def search_results(self, query: str) -> list[dict[str, Any]]:
         self.last_result_count = None
         results = self._search(query)
         self.last_result_count = len(results)
-        if not results:
-            return "No Keenable search results found."
-        lines = []
-        for rank, item in enumerate(results, start=1):
-            title = item.get("title") or item.get("url") or "Untitled"
-            url = item.get("url") or ""
-            snippet = item.get("description") or item.get("snippet") or ""
-            lines.append(f"{rank}. {title}\n   {url}\n   {snippet}".rstrip())
-        return "\n\n".join(lines)
+        return results
+
+    def get_formatted_results(self, query: str) -> str:
+        return format_results(self.search_results(query))
 
     def _search(self, query: str) -> list[dict[str, Any]]:
         url = KEYED_SEARCH_URL if self.api_key else PUBLIC_SEARCH_URL
