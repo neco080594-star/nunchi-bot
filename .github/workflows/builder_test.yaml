@@ -60,10 +60,22 @@ jobs:
             missing="${missing} AI키(OPENROUTER_API_KEY 등)"
           fi
           echo "missing=${missing}" >> "$GITHUB_OUTPUT"
+      # 지난 시험 실행 기록(test-results 가지의 runs/*.md)을 받아 와요. 봇이 '오래 안 해 본 유형부터,
+      # 유형마다 한 문제씩' 차례를 정하는 데 써요(F098, bot/question_order.py). 받지 못해도 봇은 그대로
+      # 돌아요(기록 없이 유형 차례만 씀).
+      - name: Fetch past test runs
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_TEMP/past_runs"
+          git fetch -q --depth=1 origin test-results
+          git archive FETCH_HEAD runs | tar -x -C "$RUNNER_TEMP/past_runs"
+          ls "$RUNNER_TEMP/past_runs/runs" | wc -l
       - name: Run bot on test questions
         id: run
         if: steps.keys.outputs.missing == ''
         continue-on-error: true
+        env:
+          PAST_TEST_RUNS_DIR: ${{ runner.temp }}/past_runs/runs
         run: |
           set -o pipefail
           start=$(date +%s)

@@ -44,6 +44,16 @@ SKIP_PREVIOUSLY_FORECASTED_BY_MODE: dict[str, bool] = {
     "metaculus_cup": False,
     "test_questions": False,
 }
+# 받은 문제를 '오래 안 해 본 유형부터, 유형마다 한 문제씩' 다시 줄 세울지 (F098, bot/question_order.py).
+# 시험 실행은 비용 상한 때문에 한 번에 약 3문제만 해서, 차례가 늘 같으면 같은 3문제만 돌아요.
+# 실전(대회·컵)은 차례를 안 바꿔요(템플릿 그대로).
+COVERAGE_ORDER_BY_MODE: dict[str, bool] = {
+    "tournament": False,
+    "metaculus_cup": False,
+    "test_questions": True,
+}
+# 기록이 같을 때(예: 모두 처음) 유형 차례. 예/아니오가 대회에서 가장 많아서 맨 앞이에요.
+COVERAGE_TYPE_ORDER: tuple[str, ...] = ("binary", "numeric", "multiple_choice", "discrete", "date")
 # 시험 구역(모든 문제 유형이 있는 연습용 대회) 이름.
 TEST_TOURNAMENT_ID = "bot-testing-area"
 # 실행 요약 끝에 보여 줄 대회 주소. 시즌이 바뀌면 같이 바꿔요.

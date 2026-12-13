@@ -61,6 +61,7 @@ from bot.llm_setup import ai_model_names, choose_llms, describe_llms
 from bot import numeric_tails
 from bot.question_context import not_resolved_notice, question_context, time_left_context
 from bot.question_lines import save_from_env as save_question_lines
+from bot import question_order
 from bot import search_fallback
 
 dotenv.load_dotenv()
@@ -152,6 +153,13 @@ class FallTemplateBot2026(ForecastBot):
     # (대회 모드는 asyncio.run을 두 번 해요).
     _question_gate: asyncio.Semaphore | None = None
     _question_gate_loop: asyncio.AbstractEventLoop | None = None
+    # 눈치봇(F098): 시험 실행이면 받은 문제를 '오래 안 해 본 유형부터' 다시 줄 세워요(bot/question_order.py).
+    # build_bot이 모드 설정(COVERAGE_ORDER_BY_MODE)으로 정해요(None이면 차례 그대로).
+    # 기록은 넣어 주지 않으면 폴더(환경 변수 PAST_TEST_RUNS_DIR)에서 읽어요.
+    coverage_order: bool | None = None
+    coverage_history: question_order.RunHistory | None = None
+    # forecast_on_tournament가 켜고, 다음 forecast_questions 한 번이 쓰고 꺼요.
+    _order_next_batch: bool | None = None
 
     @classmethod
     def _llm_config_defaults(cls) -> dict[str, str | GeneralLlm | None]:
@@ -164,6 +172,34 @@ class FallTemplateBot2026(ForecastBot):
         defaults["base_rate"] = super()._llm_config_defaults()["default"]
         defaults["fallback_researcher"] = super()._llm_config_defaults()["default"]
         return defaults
+
+    ##################################### QUESTION ORDER ###############################
+
+    async def forecast_on_tournament(  # type: ignore[override]
+        self,
+        tournament_id: int | str,
+        return_exceptions: bool = False,
+    ) -> list[ForecastReport] | list[ForecastReport | BaseException]:
+        # 눈치봇(F098): 템플릿 길 그대로(대회 문제 받기 → forecast_questions)인데, 시험 실행이면 이 길로 받은
+        # 문제 묶음의 차례만 forecast_questions 첫머리에서 바꿔요. 비용 상한(1달러)에 약 3문제만 해서
+        # 늘 같은 3문제만 돌던 것을 고쳐요. 문제를 직접 넘기는 길(건식 실행 등)은 차례를 안 바꿔요.
+        self._order_next_batch = bool(self.coverage_order)
+        try:
+            return await super().forecast_on_tournament(tournament_id, return_exceptions)
+        finally:
+            self._order_next_batch = None
+
+    async def forecast_questions(  # type: ignore[override]
+        self,
+        questions,
+        return_exceptions: bool = False,
+    ) -> list[ForecastReport] | list[ForecastReport | BaseException]:
+        if self._order_next_batch:
+            self._order_next_batch = None
+            history = self.coverage_history or question_order.load_history_from_env()
+            questions = question_order.order_for_coverage(questions, history.last_tried)
+            logger.info(question_order.describe_order(questions, history))
+        return await super().forecast_questions(questions, return_exceptions)
 
     ##################################### QUESTION GATE ################################
 
@@ -884,10 +920,11 @@ def build_bot(
 ) -> FallTemplateBot2026:
     """눈치봇: bot/config.py의 설정값으로 봇을 만들어요.
 
-    모드마다 다른 값(이미 예측한 문제를 건너뛸지)도 config에서 가져와요.
+    모드마다 다른 값(이미 예측한 문제를 건너뛸지, 문제 차례를 바꿀지)도 config에서 가져와요.
     모르는 모드면 KeyError가 나요.
     """
-    return FallTemplateBot2026(
+    coverage_order = bot_config.COVERAGE_ORDER_BY_MODE[run_mode]
+    bot = FallTemplateBot2026(
         research_reports_per_question=bot_config.RESEARCH_REPORTS_PER_QUESTION,
         predictions_per_research_report=bot_config.PREDICTIONS_PER_RESEARCH_REPORT,
         use_research_summary_to_forecast=bot_config.USE_RESEARCH_SUMMARY_TO_FORECAST,
@@ -899,6 +936,8 @@ def build_bot(
         extra_metadata_in_explanation=bot_config.EXTRA_METADATA_IN_EXPLANATION,
         llms=llms,  # None이면 forecasting-tools가 키에 맞춰 기본 모델을 골라요.
     )
+    bot.coverage_order = coverage_order
+    return bot
 
 
 if __name__ == "__main__":

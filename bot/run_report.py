@@ -89,6 +89,9 @@ _COMMENT_LINE = re.compile(
 )
 # 템플릿(forecast_bot.py log_report_summary)이 댓글 차례가 어긋났을 때 찍는 글
 _FIRST_RATIONALE_FAILED = "Failed to get first rationale"
+# 시험 문제 차례 (F098). 봇 쪽은 bot/question_order.py describe_order가 같은 모양으로 써요.
+#   '🧭 시험 문제 차례 (F098): 지난 시험 실행 기록 13개 · 43324 날짜(12-08 19:04) → 43325 예/아니오(12-11 22:09) → …'
+_ORDER_LINE = re.compile(r"🧭 시험 문제 차례 \(F098\): (?P<rest>.*)$", re.MULTILINE)
 
 
 @dataclass
@@ -194,6 +197,15 @@ def fallback_section(log: str) -> list[str]:
     if not found:
         return lines
     return lines + [""] + [("- 실패: " if m.group("failed") else "- ") + m.group("rest") for m in found]
+
+
+def order_section(log: str) -> list[str]:
+    """latest.md의 '문제 차례' 칸 (F098). 이번 실행이 어떤 차례로 문제를 했는지(마지막 줄)."""
+    found = list(_ORDER_LINE.finditer(log))
+    lines = ["## 문제 차례 (F098)", ""]
+    if not found:
+        return lines + ["- 차례 기록 없음 (F098 전 코드이거나, 봇이 문제를 받기 전에 멈췄어요)"]
+    return lines + ["- " + found[-1].group("rest").strip()]
 
 
 def comment_section(log: str) -> list[str]:
@@ -368,6 +380,8 @@ def build_report(
         *fallback_section(log),
         "",
         *comment_section(log),
+        "",
+        *order_section(log),
         "",
         *(_mask(line, env) for line in question_section(questions_text, summary, _questions_file(env))),
         "",
