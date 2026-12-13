@@ -16,7 +16,10 @@
 3. 합치기(faithful_aggregate): 다섯 예측의 '봇이 뜻한 누적 분포'(정리 전, 템플릿 _get_cdf_at)를 칸별로 합친 것을
    목표로 잡고, 제출 정리를 한 번 거친 뒤에도 목표와 같게 나오도록 미리 맞춘 값을 넘겨요. 결과는 정리가 끝난 분포라 다시
    정리하지 않아요(standardize_cdf=False). 그래서 댓글·기록에 보이는 최종 예측 = 실제로 올라가는 값이에요.
-   Metaculus 최소 규칙 때문에 맞출 수 없는 곳(봇이 0%라고 한 곳 등)은 규칙이 허락하는 가장 작은 값이 돼요.
+   Metaculus 최소 규칙 때문에 맞출 수 없는 곳(봇이 0%라고 한 곳 등)은 맞추기 전에 목표를 '규칙이 허락하는 분포'로
+   옮겨요(rule_feasible, F097). 열린 경계 밖 확률은 봇 말 그대로(바닥 0.1% 이상) 두고, 칸마다 최소 확률은 그 경계에
+   가까운 안쪽 칸이 내줘요. 위·아래가 같은 방식이에요. F097 전에는 99% 지점과 위 경계 사이가 평평하면 위 경계 밖이
+   바닥 0.10%로 떨어졌어요(봇 '1%'). 맞춤이 칸 높이를 템플릿 정리 함수에 바로 넘겨서(_standardized) 모퉁이 칸도 안 빠져요.
    숫자형·단계형의 칸별 합치기는 F030부터 평균(분포 평균, config.NUMERIC_AGGREGATION = "mean")이에요. F096 때는 중앙값이었고
    설정을 "median"으로 두면 그대로 돌아가요. 날짜형은 중앙값 그대로예요(config.DATE_AGGREGATION, F091 시험 조건).
    맞춤이 실패하면 템플릿 길(simple_aggregate)로 같은 방식을 써요.
@@ -252,20 +255,26 @@ def _with_bound_point(points: list[Percentile], bound: float, height: float) -> 
     return sorted(kept, key=lambda p: p.percentile)
 
 
-def _grid_edge_at_or_after(question, value: float) -> float:
-    """제출 칸(201칸 등)의 경계 중 value와 같거나 뒤인 첫 자리. 템플릿과 같은 위치 계산(로그 눈금 포함)을 써요."""
+def _probe(question) -> NumericDistribution:
+    """점 없는 빈 분포(검사 없이 만듦). 템플릿의 위치 계산·정리 함수를 이 문제 모양으로 쓰려고요."""
     lower, upper = _bound_values(question)
-    size = question.cdf_size or NumericDefaults.DEFAULT_CDF_SIZE
-    probe = NumericDistribution.model_construct(
+    return NumericDistribution.model_construct(
         declared_percentiles=[],
         open_upper_bound=question.open_upper_bound,
         open_lower_bound=question.open_lower_bound,
         upper_bound=upper,
         lower_bound=lower,
         zero_point=question.zero_point,
-        cdf_size=size,
+        cdf_size=question.cdf_size or NumericDefaults.DEFAULT_CDF_SIZE,
         is_date=is_date_question(question),
+        standardize_cdf=True,
     )
+
+
+def _grid_edge_at_or_after(question, value: float) -> float:
+    """제출 칸(201칸 등)의 경계 중 value와 같거나 뒤인 첫 자리. 템플릿과 같은 위치 계산(로그 눈금 포함)을 써요."""
+    size = question.cdf_size or NumericDefaults.DEFAULT_CDF_SIZE
+    probe = _probe(question)
     index = int(np.ceil(probe._nominal_location_to_cdf_location(value) * (size - 1) - 1e-9))
     return float(probe._cdf_location_to_nominal_location(index / (size - 1)))
 
@@ -369,40 +378,15 @@ def _declared_mask(values: list[float], question) -> list[bool]:
     return keep
 
 
-def _keep_corner(chosen: list[int], i: int, heights, keep, gap: float) -> None:
-    """i를 넣기 전에: 바로 앞 칸(i-1)이 건너뛰어져서 '평평하다가 갑자기 오르는' 모퉁이가 직선으로 뭉개지면 그 칸을 살려요(F091).
-
-    날짜형 오늘 점 앞은 수백 칸이 거의 평평해서(높이 차 1e-4) gap 규칙으로 모퉁이 칸이 빠지면, 멀리 앞 점과 모퉁이 뒤 점을
-    잇는 직선이 지난 날짜에 확률을 흘려요. 이웃 점 높이 차 gap 규칙(템플릿 검사 5e-05)은 그대로 지켜요:
-    모퉁이 칸과 앞 점이 너무 가까우면 앞 점(첫 칸이 아니면)을 모퉁이 칸으로 바꿔요(평평한 구간이라 직선이 같아요).
-    """
-    j = i - 1
-    a = chosen[-1]
-    if gap <= 0 or j <= a or not keep[j]:
-        return
-    straight = heights[a] + (heights[i] - heights[a]) * (j - a) / (i - a)
-    if abs(straight - heights[j]) <= gap or heights[i] - heights[j] < gap:
-        return
-    if heights[j] - heights[a] >= gap:
-        chosen.append(j)
-    elif a != 0 and len(chosen) >= 2 and heights[j] - heights[chosen[-2]] >= gap:
-        chosen[-1] = j
-
-
-def _points(heights, values, keep, gap: float = 0.0) -> list[Percentile]:
-    """넘길 칸만 점으로. gap이 있으면 이웃 점과 높이 차가 gap보다 작은 칸은 건너뛰어요(첫·끝 칸은 늘 넘김).
-    건너뛰면 직선이 크게 어긋나는 모퉁이 칸은 살려요(_keep_corner)."""
-    chosen: list[int] = []
+def _points(heights, values, keep) -> list[Percentile]:
+    """넘길 칸만 점으로: 첫·끝 칸과 넘기는 칸(_declared_mask). 제출 분포(정리 끝)는 칸마다 0.005% 넘게 오르니
+    템플릿 점 간격 검사(5e-05)를 늘 지나요."""
     last = len(heights) - 1
-    for i, (height, kept) in enumerate(zip(heights, keep)):
-        if i in (0, last):
-            if i == last and chosen and len(chosen) > 1 and height - heights[chosen[-1]] < gap:
-                chosen.pop()
-            chosen.append(i)
-        elif kept and height - heights[chosen[-1]] >= gap:
-            _keep_corner(chosen, i, heights, keep, gap)
-            chosen.append(i)
-    return [Percentile(percentile=float(heights[i]), value=float(values[i])) for i in chosen]
+    return [
+        Percentile(percentile=float(heights[i]), value=float(values[i]))
+        for i in range(len(heights))
+        if i in (0, last) or keep[i]
+    ]
 
 
 def _feasible(heights: np.ndarray, question) -> np.ndarray:
@@ -424,11 +408,61 @@ def _feasible(heights: np.ndarray, question) -> np.ndarray:
     return d
 
 
+def _rule_step(size: int) -> float:
+    """제출 분포에서 이웃 칸 사이 가장 작은 증가. Metaculus 최소(0.01/(칸 수-1))에, 맞춤이 정리 전 칸마다 까는
+    NUMERIC_MIN_STEP을 더해요(정리는 그것을 0.988~0.99배로 줄이니 이 값이면 늘 만들 수 있어요)."""
+    return 0.01 / (size - 1) + config.NUMERIC_MIN_STEP
+
+
+def rule_feasible(target, question) -> np.ndarray:
+    """F097: 맞추기 전에 목표(봇이 뜻한 누적 분포)를 Metaculus 규칙이 허락하는 분포로 옮겨요.
+
+    왜: 봇이 99% 지점을 위 경계보다 아래에 두고 '위 경계 밖 1%'라고 하면 그 사이는 봇 말로는 확률 0인데, 규칙은
+    칸마다 조금씩(_rule_step) 두라고 해요. 이런 '맞출 수 없는 목표'를 그대로 맞추면 되풀이가 끝 칸을 끝까지 밀어 올려
+    위 경계 밖이 바닥 0.10%가 됐어요(아래 경계 쪽 거울 모양은 0.99%로 잘 나가서 위·아래가 달랐어요).
+
+    어떻게 (위·아래 같은 방식):
+    - 열린 경계 밖 확률은 봇이 말한 값 그대로 둬요(바닥 0.1%보다 작으면 바닥). 닫힌 경계는 0과 1.
+    - 아래 끝을 두고, 모자란 칸을 칸마다 최소만큼 위로 옮겨요(아래 경계에 붙은 구간, 날짜형 오늘 앞 등).
+    - 그러다 위 끝을 넘으면(위 경계에 붙은 구간) 위 끝을 봇 값으로 되돌리고, 위에서부터 모자란 칸을 아래로 옮겨요.
+      그래서 어느 쪽이든 규칙이 요구하는 확률은 경계 가까운 안쪽 칸이 내줘요(봇이 99% 지점까지라고 한 확률에서
+      칸 수 × 약 0.005%만큼).
+    - 규칙을 이미 지키는 목표는 하나도 안 바뀌어요(F096·F091·F030 그대로).
+    - 봇이 거의 다 경계 밖이라고 하면(예: 위 경계 밖 99.5%) 안쪽 칸에 깔 자리((칸 수-1) × 최소)만큼 경계 밖을 줄여요.
+    """
+    h = np.array(target, dtype=float)
+    n = len(h)
+    step = _rule_step(n)
+    edge = OPEN_BOUND_MIN + config.NUMERIC_EDGE_MARGIN
+    room = (n - 1) * step  # 안쪽 칸 전체에 깔아야 하는 가장 작은 확률
+    lowest = edge if question.open_lower_bound else 0.0
+    highest = 1 - edge if question.open_upper_bound else 1.0
+    h[0] = min(max(h[0], edge), highest - room) if question.open_lower_bound else 0.0
+    top = min(max(h[-1], lowest + room), 1 - edge) if question.open_upper_bound else 1.0
+    h[-1] = top
+    for i in range(1, n):
+        h[i] = max(h[i], h[i - 1] + step)
+    h[-1] = top  # 위로 옮기다 넘었으면 되돌려요(안 넘었으면 이미 top이라 아래 줄은 아무것도 안 바꿔요).
+    for i in range(n - 2, -1, -1):
+        h[i] = min(h[i], h[i + 1] - step)
+    return h
+
+
 def _standardized(heights, values, keep, question) -> np.ndarray:
-    """템플릿이 제출 전에 하는 정리(최소 확률 깔기)를 한 번 거친 칸 높이."""
-    points = _points(heights, values, keep, gap=config.NUMERIC_DECLARED_GAP)
-    cdf = NumericDistribution.from_question(points, question).get_cdf()
-    return np.array([p.percentile for p in cdf])
+    """템플릿이 제출 전에 하는 정리(최소 확률 깔기, _standardize_cdf)를 칸 높이에 한 번 거친 값.
+
+    템플릿 get_cdf도 칸마다 _get_cdf_at 값을 이 정리 함수에 넘기는 것이라 같은 계산이에요. 넘기지 않는 칸(닫힌 경계
+    여유 안, _declared_mask)은 제출 때처럼 직선으로 이어요.
+    F097 전에는 칸을 점으로 넘겨(이웃 점 높이 차 6e-5 이상만, 템플릿 점 간격 검사 때문) get_cdf로 정리했어요. 그런데
+    정리 전 값은 거의 평평한 꼬리에서 칸마다 2e-6씩만 올라서, '오르다 평평해지는' 모퉁이 칸(예: 99% 지점)을 점으로 못
+    넘겼어요. 직선이 처지자 맞춤이 끝 칸을 끝까지 밀어 올려 위 경계 밖이 바닥 0.10%가 됐어요. 정리 함수에 칸 높이를
+    바로 넘기면 점 간격 검사가 필요 없어요(제출 분포는 정리 뒤라 칸마다 0.005% 넘게 올라 검사를 지나요)."""
+    heights = np.asarray(heights, dtype=float)
+    index = np.arange(len(heights))
+    kept = np.asarray(keep, dtype=bool)
+    kept[[0, -1]] = True
+    linear = np.interp(index, index[kept], heights[kept])
+    return np.array(_probe(question)._standardize_cdf(list(linear)))
 
 
 # 칸별로 합치는 방식(F030). 평균 = 분포 평균(섞은 분포), 중앙값 = F096·F091까지.
@@ -461,7 +495,8 @@ def faithful_aggregate(predictions: list[NumericDistribution], question) -> tupl
 
     목표 = 예측마다 '봇이 뜻한 누적 분포'(정리 전)를 칸별로 합친 것. 숫자형·단계형은 평균(F030), 날짜형은 중앙값(F091),
     설정(NUMERIC_AGGREGATION, DATE_AGGREGATION)으로 바꿀 수 있어요.
-    정리를 한 번 거친 결과가 목표와 같아지게 정리 전 값을 되풀이해서 맞추고, 정리된 결과를 그대로 제출해요.
+    목표를 먼저 규칙이 허락하는 분포로 옮기고(rule_feasible, F097), 정리를 한 번 거친 결과가 그것과 같아지게 정리 전 값을
+    되풀이해서 맞추고, 정리된 결과를 그대로 제출해요. 돌려주는 목표는 옮기기 전(봇이 뜻한 그대로)이에요(기록에서 차이를 봐요).
     """
     if not predictions:
         raise ValueError("합칠 예측이 없어요")
@@ -470,11 +505,12 @@ def faithful_aggregate(predictions: list[NumericDistribution], question) -> tupl
     values = [first._cdf_location_to_nominal_location(loc) for loc in locations]
     target = combine_heights([[p._get_cdf_at(loc) for loc in locations] for p in predictions], question)
     keep = _declared_mask(values, question)
+    goal = rule_feasible(target, question)
 
-    before = _feasible(target, question)
+    before = _feasible(goal, question)
     for _ in range(config.NUMERIC_FIT_ROUNDS):
         after = _standardized(before, values, keep, question)
-        adjusted = _feasible(before + (target - after), question)
+        adjusted = _feasible(before + (goal - after), question)
         moved = float(np.max(np.abs(adjusted - before)))
         before = adjusted
         if moved < 1e-12:
@@ -553,6 +589,25 @@ def _point_text(height: float, heights: np.ndarray, values: list[float], show) -
     return show(float(np.interp(height, heights, values)))
 
 
+def gap_text(question, heights: np.ndarray, target: np.ndarray) -> str:
+    """'봇 목표와 가장 큰 차이' 칸. 까닭은 정말 그것일 때만 적어요(F097):
+    - 제출 = 규칙이 허락하는 목표(rule_feasible)이면 차이는 모두 규칙 때문 → '(Metaculus 최소 확률 규칙 때문)'.
+      차이가 0.00%p로 보이면 까닭을 안 적어요.
+    - 제출이 그 목표와도 다르면(맞춤이 못 따라감) 두 차이를 나눠 적어요."""
+    heights = np.asarray(heights, dtype=float)
+    target = np.asarray(target, dtype=float)
+    goal = rule_feasible(target, question)
+    gap = float(np.max(np.abs(heights - target)))
+    fit_gap = float(np.max(np.abs(heights - goal)))
+    text = f"봇 목표와 가장 큰 차이 {gap * 100:.2f}%p"
+    if fit_gap > config.NUMERIC_FIT_TOLERANCE:
+        rule_gap = float(np.max(np.abs(goal - target)))
+        return f"{text} (규칙 때문 {rule_gap * 100:.2f}%p, 맞춤이 못 따라간 차이 {fit_gap * 100:.2f}%p)"
+    if round(gap * 100, 2) > 0:
+        return f"{text} (Metaculus 최소 확률 규칙 때문)"
+    return text
+
+
 def summary_line(question, prediction_count: int, final: NumericDistribution, target: np.ndarray) -> str:
     """로그 한 줄: 실제로 올라가는 분포의 경계 밖 확률과 10·50·90% 지점, 봇 목표와 가장 큰 차이.
     날짜형(F091)은 날짜로 적고 '오늘 앞' 확률도 적어요."""
@@ -565,8 +620,7 @@ def summary_line(question, prediction_count: int, final: NumericDistribution, ta
     points = " · ".join(
         f"{int(h * 100)}%={_point_text(h, heights, values, show)}" for h in (0.1, 0.5, 0.9)
     )
-    gap = float(np.max(np.abs(heights - target))) * 100
-    rule = f"봇 목표와 가장 큰 차이 {gap:.2f}%p (Metaculus 최소 확률 규칙 때문)"
+    rule = gap_text(question, heights, target)
     combined = f"예측 {prediction_count}개 칸별 {method_word(question)}으로 합침"
     if is_date_question(question):
         today = today_value(question)

@@ -365,17 +365,59 @@ def test_guard_snapshot_was_made_before_this_change():
     assert set(BEFORE["cases"]) == set(GUARD_CASES)
 
 
+def _run_bot_with_target(question, answers, monkeypatch):
+    """봇을 돌리면서 맞춤 합치기가 받은 목표(봇이 뜻한 누적 분포, 규칙으로 옮기기 전)도 꺼내요."""
+    seen = {}
+    original = nt.faithful_aggregate
+
+    def spy(predictions, q):
+        final, target = original(predictions, q)
+        seen["target"] = target
+        return final, target
+
+    monkeypatch.setattr(nt, "faithful_aggregate", spy)
+    report, _ = _run_bot(question, answers)
+    return report, seen["target"]
+
+
+# F097 전 0fda65b 값과 '규칙이 안 걸리는 칸'에서 허락하는 차이. 템플릿 정리(_standardize_cdf)가 10자리에서 반올림해서
+# 두 계산 길(점으로 넘기기·칸 높이 바로 넘기기)이 1e-10 안에서 달라질 수 있어요. 둘 다 봇 목표와 1e-10 안이에요.
+ROUNDING = 1e-9
+# F097이 바꾸는 칸(규칙이 걸리는 경계 근처)에서 0fda65b 값과의 최대 차이. 46224 실제 답 0.022%p(계산), 넉넉히.
+F097_MAX_CHANGE = 0.0005
+
+
+def _assert_same_as_before_f097_aside(name, report, target, question):
+    """지킴 시험의 뜻은 그대로(보통 숫자형 제출 = 0fda65b), F097 몫만 따로 봐요.
+    - 칸 자리는 똑같아요.
+    - Metaculus 규칙이 안 걸리는 칸(rule_feasible이 목표를 안 바꾸는 칸)은 0fda65b와 같아요(반올림 차이 ROUNDING 안).
+    - 규칙이 걸리는 칸(봇이 경계 밖 0% 등이라 최소 확률을 깔아야 하는 칸)만 F097의 '규칙이 허락하는 목표'로 바뀌고,
+      바뀐 크기는 F097_MAX_CHANGE 안이에요. 규칙이 안 걸리는 문제는 예전처럼 1e-12까지 똑같아요."""
+    posted = _posted(report)
+    saved = BEFORE["cases"][name]
+    assert [p.value for p in posted] == saved["values"]
+    heights = np.array([p.percentile for p in posted])
+    before = np.array(saved["heights"])
+    goal = nt.rule_feasible(target, question)
+    binds = np.abs(goal - np.asarray(target)) > 1e-12
+    if not binds.any():
+        assert np.max(np.abs(heights - before)) < 1e-12
+        return
+    assert np.max(np.abs(heights[~binds] - before[~binds])) < ROUNDING
+    assert np.max(np.abs(heights[binds] - goal[binds])) < ROUNDING
+    assert np.max(np.abs(heights[binds] - before[binds])) < F097_MAX_CHANGE
+
+
 @pytest.mark.parametrize("name", sorted(GUARD_CASES))
 def test_ordinary_numeric_submission_is_unchanged(name, monkeypatch):
     # F030부터 숫자형 기본 합치기는 칸별 평균이에요. 이 지킴 시험은 F091이 보통 숫자형을 안 바꿨는지 보는 것이라
     # 그때 방식(칸별 중앙값, 설정 "median")으로 돌려 0fda65b와 똑같은지 봐요. 평균과의 차이는 tests/test_aggregation.py가 봐요.
+    # F097부터는 Metaculus 규칙이 걸리는 경계 근처 칸만 '규칙이 허락하는 목표'로 바뀌어요(_assert_same_as_before_f097_aside).
     monkeypatch.setattr(config, "NUMERIC_AGGREGATION", "median")
     make, answers = GUARD_CASES[name]
-    report, _ = _run_bot(make(), answers)
-    posted = _posted(report)
-    saved = BEFORE["cases"][name]
-    assert [p.value for p in posted] == saved["values"]
-    assert np.max(np.abs(np.array([p.percentile for p in posted]) - np.array(saved["heights"]))) < 1e-12
+    question = make()
+    report, target = _run_bot_with_target(question, answers, monkeypatch)
+    _assert_same_as_before_f097_aside(name, report, target, question)
 
 
 # 다섯 예측이 모두 같은 답인 경우(가짜 AI 규칙 답이거나 답 하나를 되풀이): 평균 = 중앙값이라 기본 설정(평균)에서도 그대로예요.
@@ -383,15 +425,13 @@ SAME_ANSWER_CASES = ("fixture_numeric", "fixture_discrete", "q46224_both_closed"
 
 
 @pytest.mark.parametrize("name", SAME_ANSWER_CASES)
-def test_ordinary_numeric_with_agreeing_forecasts_is_unchanged_by_the_mean(name):
+def test_ordinary_numeric_with_agreeing_forecasts_is_unchanged_by_the_mean(name, monkeypatch):
     assert config.NUMERIC_AGGREGATION == "mean"
     make, answers = GUARD_CASES[name]
     assert answers is None or len(set(answers)) == 1
-    report, _ = _run_bot(make(), answers)
-    posted = _posted(report)
-    saved = BEFORE["cases"][name]
-    assert [p.value for p in posted] == saved["values"]
-    assert np.max(np.abs(np.array([p.percentile for p in posted]) - np.array(saved["heights"]))) < 1e-12
+    question = make()
+    report, target = _run_bot_with_target(question, answers, monkeypatch)
+    _assert_same_as_before_f097_aside(name, report, target, question)
 
 
 @pytest.mark.parametrize("name", ("q46224_new_format", "q46224_shifted"))
