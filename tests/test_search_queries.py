@@ -462,12 +462,14 @@ def test_keenable_research_for_the_binary_fake_question_by_hand(keenable_request
     )
 
 
-def test_keenable_research_stops_when_the_ai_gives_too_few_queries(keenable_requests):
+def test_keenable_research_falls_back_when_the_ai_gives_too_few_queries(keenable_requests):
+    # F024 때는 여기서 멈췄어요(SearchQueryError). F029부터는 검색 없는 AI가 대신 조사해요(bot/search_fallback.py).
     writer = ScriptedLlm(lines("one"), lines("one", "two"))
-    bot, _ = _bot(query_writer=writer)
-    with pytest.raises(sq.SearchQueryError):
-        asyncio.run(bot.run_research(load_fixture_question("binary")))
+    bot, llms = _bot(query_writer=writer)
+    research = asyncio.run(bot.run_research(load_fixture_question("binary")))
     assert keenable_requests == []  # 검색은 하지 않아요
+    assert research.startswith("[Search fallback] Web search did not work for this question (the search query writer failed).")
+    assert llms["fallback_researcher"].calls == 1
 
 
 @pytest.mark.parametrize(
@@ -518,7 +520,9 @@ def test_template_defaults_add_a_query_writer_like_the_summarizer(monkeypatch):
     for key in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "METACULUS_TOKEN"):
         monkeypatch.delenv(key, raising=False)
     defaults = bot_main.FallTemplateBot2026._llm_config_defaults()
-    assert set(defaults) == {"default", "summarizer", "researcher", "parser", "query_writer", "base_rate"}
+    assert set(defaults) == {
+        "default", "summarizer", "researcher", "parser", "query_writer", "base_rate", "fallback_researcher"
+    }
     assert defaults["query_writer"].model == defaults["summarizer"].model == "openrouter/openai/gpt-4o-mini"
     assert defaults["query_writer"] is not defaults["summarizer"]
 
@@ -532,4 +536,6 @@ def test_bot_with_missing_query_writer_falls_back_to_the_default():
 
 def test_call_meter_names_the_query_writer():
     assert PURPOSE_LABELS["query_writer"] == "검색어"
-    assert list(PURPOSE_LABELS) == ["query_writer", "researcher", "base_rate", "summarizer", "default", "parser"]
+    assert list(PURPOSE_LABELS) == [
+        "query_writer", "researcher", "fallback_researcher", "base_rate", "summarizer", "default", "parser"
+    ]

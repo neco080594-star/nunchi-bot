@@ -74,7 +74,9 @@ def test_claude_setup_researches_with_keenable():
     assert llms["summarizer"].model == "anthropic/claude-haiku-5-5"
     assert llms["parser"].model == "anthropic/claude-haiku-5-5"
     assert llms["query_writer"].model == "anthropic/claude-haiku-5-5"
-    assert set(llms) == {"default", "researcher", "summarizer", "parser", "query_writer", "base_rate"}
+    assert set(llms) == {
+        "default", "researcher", "summarizer", "parser", "query_writer", "base_rate", "fallback_researcher"
+    }
 
 
 def test_template_defaults_are_unchanged_without_claude_key():
@@ -268,6 +270,7 @@ def test_ai_model_names_skip_the_search_tool():
         "anthropic/claude-haiku-5-5",  # parser
         "anthropic/claude-haiku-5-5",  # query_writer
         "anthropic/claude-sonnet-5-5",  # base_rate (F027)
+        "anthropic/claude-sonnet-5-5",  # fallback_researcher (F029)
     ]
 
 

@@ -72,9 +72,14 @@ _SKIPPED_SOME = re.compile(r"비용 상한으로 건너뛴 문제 (\d+)개")
 _SKIPPED_NONE = re.compile(r"비용 상한으로 건너뛴 문제: 없음")
 # 검색 결과 수 (F025). 봇 쪽은 bot/search_queries.py search_count_line이 같은 모양으로 써요.
 #   '🔎 검색 결과 수: <문제 주소> · 검색어 4개 · 결과 37개 (10·9·10·8)'  (모르는 검색어는 '?')
+#   오류로 실패한 검색어는 '×'예요(F029).
 _SEARCH_LINE = re.compile(
-    r"🔎 검색 결과 수: (?P<label>\S+) · 검색어 (?P<n>\d+)개 · 결과 (?:\d+개|알 수 없음) \((?P<per>[0-9?·]*)\)"
+    r"🔎 검색 결과 수: (?P<label>\S+) · 검색어 (?P<n>\d+)개 · 결과 (?:\d+개|알 수 없음) \((?P<per>[0-9?×·]*)\)"
 )
+# 검색이 실패해 AI 단독 조사로 넘어간 문제 (F029). 봇 쪽은 bot/search_fallback.py가 같은 모양으로 써요.
+#   '🛟 AI 단독 조사: <문제 주소> · 까닭: 검색어 4개 모두 오류 (URLError 4번) · 조사 글 2,345글자'
+#   '🛟 AI 단독 조사 실패: <문제 주소> · 까닭: … · 오류 종류: 내용'
+_FALLBACK_LINE = re.compile(r"🛟 AI 단독 조사(?P<failed> 실패)?: (?P<rest>\S+ · 까닭: .*)$", re.MULTILINE)
 
 # 해설 댓글 (F095). 봇 쪽은 bot/comment.py Comment.log_line이 같은 모양으로 써요.
 #   '💬 해설 댓글: <문제 주소> · 21,345글자 (상한 50,000) · 차례 맞음 · 예측 추론 5개 · 조사 칸: …'
@@ -163,15 +168,32 @@ def search_section(log: str) -> list[str]:
     if not found:
         return lines + ["- 검색 기록 없음 (조사 도구가 검색을 쓰지 않았거나, 봇이 조사 전에 멈췄어요)"]
     counts = [c for m in found for c in m.group("per").split("·")]
-    known = [int(c) for c in counts if c != "?"]
-    unknown = len(counts) - len(known)
+    known = [int(c) for c in counts if c not in ("?", "×")]
+    unknown = counts.count("?")
+    failed = counts.count("×")
     total = f"{sum(known)}개" + (" 이상" if unknown else "")
     detail = f"검색한 문제 {len(found)}개, 검색어 {len(counts)}개, 결과 0개인 검색어 {known.count(0)}개"
     if unknown:
         detail += f", 결과 수를 모르는 검색어 {unknown}개"
+    if failed:
+        detail += f", 오류로 실패한 검색어 {failed}개"
     lines += [f"- 한 줄 판정: 검색 결과 {total} ({detail})", ""]
     lines += ["- " + m.group(0).split("검색 결과 수: ", 1)[1] for m in found]
     return lines
+
+
+def fallback_section(log: str) -> list[str]:
+    """latest.md의 '검색 실패' 칸 (F029). 검색이 실패해 AI 단독 조사로 넘어간 문제마다 한 줄, 맨 위에 합계 한 줄."""
+    found = list(_FALLBACK_LINE.finditer(log))
+    moved = [m for m in found if not m.group("failed")]
+    failed = [m for m in found if m.group("failed")]
+    verdict = f"AI 단독 조사로 넘어간 문제 {len(moved)}개"
+    if failed:
+        verdict += f" · AI 단독 조사도 실패한 문제 {len(failed)}개"
+    lines = ["## 검색 실패 (F029)", "", f"- 한 줄 판정: {verdict}"]
+    if not found:
+        return lines
+    return lines + [""] + [("- 실패: " if m.group("failed") else "- ") + m.group("rest") for m in found]
 
 
 def comment_section(log: str) -> list[str]:
@@ -342,6 +364,8 @@ def build_report(
         f"- 비용 상한으로 건너뛴 문제: {_count(summary.cost_skipped, '개')}",
         "",
         *search_section(log),
+        "",
+        *fallback_section(log),
         "",
         *comment_section(log),
         "",

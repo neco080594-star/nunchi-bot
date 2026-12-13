@@ -22,6 +22,7 @@ from typing import Any, Mapping
 PURPOSE_LABELS = {
     "query_writer": "검색어",
     "researcher": "조사",
+    "fallback_researcher": "AI 단독 조사",  # F029, 검색이 실패했을 때만
     "base_rate": "기준 확률",  # F027
     "summarizer": "요약",
     "default": "예측",

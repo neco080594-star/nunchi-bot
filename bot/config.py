@@ -143,6 +143,10 @@ CLAUDE_RESEARCHER = "keenable"
 # 조사 글(상한 15,000글자)을 같이 읽어요. 시험 실행(08a6177, 같은 3문제)에서 문제당 0.2570 → 0.3204달러(약 25% 늘어남).
 # Haiku로 바꾸면 기준 확률 부탁 한 번 몫(약 0.03달러, 추정)이 거의 없어져요. 예측 5번이 칸을 더 읽는 몫(약 0.01달러)은 남아요.
 CLAUDE_BASE_RATE_MODEL = "anthropic/claude-sonnet-5-5"
+# 검색이 실패하면(검색어 AI 실패, 쓸 만한 검색 결과 0개) 대신 조사하는 검색 없는 AI(F029, bot/search_fallback.py).
+# F025 전 조사 도구(검색 없이 기억만 쓰는 Sonnet)와 같아요. 검색이 잘 되면 안 불려요.
+# 넘어가면 문제당 한 번, 약 0.01~0.03달러(추정: 부탁 글 약 1,500~2,500토큰 × 2달러, 답 약 1,000~2,000토큰 × 10달러, 100만 토큰당).
+CLAUDE_FALLBACK_RESEARCH_MODEL = "anthropic/claude-sonnet-5-5"
 
 FORECAST_TEMPERATURE = 0.3
 HELPER_TEMPERATURE = 0.3

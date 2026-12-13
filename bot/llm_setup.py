@@ -55,6 +55,8 @@ def choose_llms(env: Mapping[str, str] | None = None) -> dict[str, GeneralLlm | 
         "query_writer": helper_llm(),
         # 기준 확률(F027). 조사 뒤, 예측 전에 한 번 불려요. 예측과 같은 모델이지만 다른 객체라 계량기가 따로 세요.
         "base_rate": forecast_llm(config.CLAUDE_BASE_RATE_MODEL),
+        # 검색이 실패하면 대신 조사하는 검색 없는 AI(F029). 검색이 잘 되면 안 불려요. 다른 객체라 계량기가 따로 세요.
+        "fallback_researcher": forecast_llm(config.CLAUDE_FALLBACK_RESEARCH_MODEL),
     }
 
 

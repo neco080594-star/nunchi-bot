@@ -290,7 +290,7 @@
       "needs": "workspace",
       "description": "검색이 실패하면 AI 단독 조사로 넘어가고 기록을 남긴다",
       "test": "검색 오류를 흉내 낸 시험에서 예측이 끝까지 나옴",
-      "passes": false
+      "passes": true
     },
     {
       "id": "F030",

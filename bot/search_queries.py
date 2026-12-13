@@ -10,8 +10,13 @@
 - parse_search_queries: 답에서 'Query:' 줄만 검색어로 받아요(번호·글머리표·굵은 글씨·대소문자 허용).
   앞뒤 따옴표 한 쌍과 겹친 빈칸을 정리하고, 빈 것·너무 긴 것(설명 글)은 버리고, 같은 검색어는 처음 것만.
 - make_search_queries: 3개 이상이면 앞에서 5개까지. 모자라면 한 번 더 묻고(설정), 그래도 모자라면 멈춰요.
-  검색 실패를 AI 단독 조사로 넘기는 건 F029예요.
-- search_each: 검색어마다 차례로 검색하고 'Search query n of N: ...' 머리를 붙여 이어요.
+  검색어 AI가 실패하거나 검색 결과가 하나도 없으면 AI 단독 조사로 넘어가요(F029, bot/search_fallback.py).
+- search_all (F029): 검색어마다 차례로 검색하고, 오류가 난 검색어는 '×'로 적고 남은 검색어를 계속해요.
+  성공한 검색어만으로 조사 글을 만들고, 쓸 만한 결과가 있는지(usable)를 함께 돌려줘요.
+  검색어마다 '⚠️ 검색 오류: <문제 주소> · 검색어 2/4 '검색어' · 오류 종류: 내용' 로그를 남겨요.
+  미래 엿보기 막기(LeakGuardError)는 넘기지 않고 그대로 멈춰요.
+- search_each: search_all의 조사 글만 돌려줘요. 모든 검색어가 오류면 SearchFailed.
+  검색어마다 차례로 검색하고 'Search query n of N: ...' 머리를 붙여 이어요.
   한꺼번에 보내지 않고 차례로 보내요(키 없는 검색이라 너무 몰아서 묻지 않게요).
   끝에 로그 한 줄 '🔎 검색 결과 수: <문제 주소> · 검색어 n개 · 결과 m개 (검색어별)'을 남겨요(F025).
   시험 실행 기록(latest.md)의 '검색' 칸(bot/run_report.py)이 이 줄을 모아요.
@@ -29,8 +34,10 @@ from __future__ import annotations
 
 import logging
 import re
+from dataclasses import dataclass, field
 
 from bot import config
+from bot.leak_guard import LeakGuardError
 from bot.question_context import NOT_RESOLVED_CORE, question_context, time_left_context
 from bot.research_budget import fit_research
 
@@ -63,6 +70,10 @@ _QUOTE_PAIRS = (('"', '"'), ("'", "'"), ("“", "”"), ("‘", "’"), ("`", "`
 
 class SearchQueryError(RuntimeError):
     """AI가 쓸 만한 검색어를 정해진 개수만큼 주지 않았어요."""
+
+
+class SearchFailed(RuntimeError):
+    """모든 검색어가 오류로 끝났어요(F029). 첫 오류가 __cause__예요."""
 
 
 def search_query_prompt(question) -> str:
@@ -139,14 +150,96 @@ async def make_search_queries(question, llm) -> list[str]:
 
 
 SEARCH_COUNT_MARK = "🔎 검색 결과 수:"
+SEARCH_ERROR_MARK = "⚠️ 검색 오류:"
+# 로그의 검색 결과 수 줄에서 오류로 실패한 검색어 자리(F029). bot/run_report.py가 같은 글자를 읽어요.
+FAILED_MARK = "×"
 
 
-def search_count_line(label: str | None, counts: list[int | None]) -> str:
+def search_count_line(label: str | None, counts: list[int | None], failed=frozenset()) -> str:
     """문제 하나의 검색 결과 수 로그 줄(F025). 결과 수를 모르는 검색어는 '?'이고, 그러면 합계도 모름이에요.
+    오류로 실패한 검색어(failed, 차례 번호 0부터)는 '×'예요(F029). 결과가 없다는 걸 알아서 합계는 그대로 세요.
     bot/run_report.py가 같은 모양을 읽어요(표준 라이브러리만 써서 이 모듈을 못 불러와요)."""
-    per = "·".join("?" if c is None else str(c) for c in counts)
-    total = "알 수 없음" if any(c is None for c in counts) else f"{sum(counts)}개"
-    return f"{SEARCH_COUNT_MARK} {label or '-'} · 검색어 {len(counts)}개 · 결과 {total} ({per})"
+    marks = [FAILED_MARK if i in failed else ("?" if c is None else str(c)) for i, c in enumerate(counts)]
+    known = [c for i, c in enumerate(counts) if i not in failed]
+    total = "알 수 없음" if any(c is None for c in known) else f"{sum(known)}개"
+    return f"{SEARCH_COUNT_MARK} {label or '-'} · 검색어 {len(counts)}개 · 결과 {total} ({'·'.join(marks)})"
+
+
+def error_text(error: BaseException, limit: int = 200) -> str:
+    """오류를 로그 한 줄로: '오류 종류: 내용'(내용은 한 줄로 모아 limit글자까지)."""
+    detail = " ".join(str(error).split())[:limit]
+    return f"{type(error).__name__}: {detail}" if detail else type(error).__name__
+
+
+@dataclass
+class SearchRun:
+    """검색어 모두를 검색한 결과(F029).
+
+    counts: 검색어마다 결과 수(모르면 None, 오류여도 None). errors: 오류난 검색어 차례(0부터) → 오류.
+    text: 성공한 검색어만으로 만든 조사 글(성공한 검색어가 없으면 빈 글).
+    """
+
+    queries: list[str]
+    counts: list[int | None]
+    errors: dict[int, BaseException] = field(default_factory=dict)
+    text: str = ""
+
+    @property
+    def failed(self) -> int:
+        return len(self.errors)
+
+    @property
+    def usable(self) -> bool:
+        """성공한 검색어 중 결과가 1개 이상이거나 결과 수를 모르는 것(글을 줬으니)이 있으면 쓸 만해요."""
+        return any(c is None or c > 0 for i, c in enumerate(self.counts) if i not in self.errors)
+
+
+async def search_all(
+    searcher,
+    queries: list[str],
+    label: str | None = None,
+    max_chars: int | None = None,
+    today=None,
+    dates: bool = True,
+) -> SearchRun:
+    """검색어마다 차례로 검색하고, 검색어 머리를 붙여 한 글로 이어요. 끝에 결과 수 로그 한 줄.
+
+    검색어 하나가 오류여도 남은 검색어는 계속 검색해요(F029). 오류난 검색어는 글에서 빼고(번호는 성공한
+    검색어끼리 1부터), 로그 줄에는 '×'로 남겨요. 미래 엿보기 막기(LeakGuardError)는 그대로 멈춰요.
+
+    글 전체는 max_chars(기본 bot/config.py RESEARCH_MAX_CHARS) 이하로 맞춰요(F094, bot/research_budget.py).
+    결과 목록을 주는 검색기(Keenable의 invoke_results)면 결과마다 설명을 잘라 맞추고, 글만 주는 검색기면
+    끝을 잘라 맞춰요. 상한 안이면 글은 전과 똑같아요. 맞춘 결과를 로그 한 줄 '📏 조사 글 길이: …'로 남겨요.
+    결과 목록이면 결과마다 주소 줄 아래에 날짜 줄을 넣어요(F026, dates=False면 안 넣음). today는 부탁 글의
+    'Today is'와 같은 순간(bot/leak_guard.py prompt_now)이고, 주면 날짜 줄에 '며칠 전'도 적어요.
+    """
+    groups: list = []
+    run = SearchRun(queries=list(queries), counts=[])
+    for number, query in enumerate(queries):
+        try:
+            if hasattr(searcher, "invoke_results"):
+                results = await searcher.invoke_results(query)
+            else:
+                results = await searcher.invoke(query)
+        except LeakGuardError:
+            raise
+        except Exception as error:
+            run.errors[number] = error
+            run.counts.append(None)
+            logger.warning(
+                f"{SEARCH_ERROR_MARK} {label or '-'} · 검색어 {number + 1}/{len(queries)} '{query}' · {error_text(error)}"
+            )
+            continue
+        # Keenable 검색기는 마지막 검색의 결과 수를 기억해요(F025). 세지 않는 검색기면 모름(None).
+        run.counts.append(getattr(searcher, "last_result_count", None))
+        groups.append((query, results))
+    logger.info(search_count_line(label, run.counts, failed=set(run.errors)))
+    if groups:
+        limit = config.RESEARCH_MAX_CHARS if max_chars is None else max_chars
+        fitted = fit_research(groups, limit, dates=dates, today=today)
+        logger.info(fitted.log_line(label))
+        run.text = fitted.text
+    return run
 
 
 async def search_each(
@@ -157,26 +250,9 @@ async def search_each(
     today=None,
     dates: bool = True,
 ) -> str:
-    """검색어마다 차례로 검색하고, 검색어 머리를 붙여 한 글로 이어요. 끝에 결과 수 로그 한 줄.
-
-    글 전체는 max_chars(기본 bot/config.py RESEARCH_MAX_CHARS) 이하로 맞춰요(F094, bot/research_budget.py).
-    결과 목록을 주는 검색기(Keenable의 invoke_results)면 결과마다 설명을 잘라 맞추고, 글만 주는 검색기면
-    끝을 잘라 맞춰요. 상한 안이면 글은 전과 똑같아요. 맞춘 결과를 로그 한 줄 '📏 조사 글 길이: …'로 남겨요.
-    결과 목록이면 결과마다 주소 줄 아래에 날짜 줄을 넣어요(F026, dates=False면 안 넣음). today는 부탁 글의
-    'Today is'와 같은 순간(bot/leak_guard.py prompt_now)이고, 주면 날짜 줄에 '며칠 전'도 적어요.
-    """
-    groups: list = []
-    counts: list[int | None] = []
-    for query in queries:
-        if hasattr(searcher, "invoke_results"):
-            results = await searcher.invoke_results(query)
-        else:
-            results = await searcher.invoke(query)
-        # Keenable 검색기는 마지막 검색의 결과 수를 기억해요(F025). 세지 않는 검색기면 모름(None).
-        counts.append(getattr(searcher, "last_result_count", None))
-        groups.append((query, results))
-    logger.info(search_count_line(label, counts))
-    limit = config.RESEARCH_MAX_CHARS if max_chars is None else max_chars
-    fitted = fit_research(groups, limit, dates=dates, today=today)
-    logger.info(fitted.log_line(label))
-    return fitted.text
+    """search_all의 조사 글만 돌려줘요. 모든 검색어가 오류로 끝나면 SearchFailed(첫 오류가 원인)."""
+    run = await search_all(searcher, queries, label=label, max_chars=max_chars, today=today, dates=dates)
+    if queries and run.failed == len(queries):
+        first = run.errors[min(run.errors)]
+        raise SearchFailed(f"검색어 {len(queries)}개 모두 오류예요: {label or '-'} · {error_text(first)}") from first
+    return run.text

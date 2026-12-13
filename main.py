@@ -61,7 +61,7 @@ from bot.llm_setup import ai_model_names, choose_llms, describe_llms
 from bot import numeric_tails
 from bot.question_context import not_resolved_notice, question_context, time_left_context
 from bot.question_lines import save_from_env as save_question_lines
-from bot.search_queries import make_search_queries, search_each
+from bot import search_fallback
 
 dotenv.load_dotenv()
 logger = logging.getLogger(__name__)
@@ -158,9 +158,11 @@ class FallTemplateBot2026(ForecastBot):
         # 눈치봇: 검색어 AI(query_writer, F024)의 기본값은 템플릿의 요약 AI와 같은 설정이에요.
         # 다른 자리는 템플릿 그대로예요. 계량기가 목적을 따로 세게 새 객체로 받아요.
         # 기준 확률 AI(base_rate, F027)의 기본값은 템플릿의 예측 AI(default)와 같은 설정이에요.
+        # 검색이 실패하면 대신 조사하는 AI(fallback_researcher, F029)의 기본값도 템플릿의 예측 AI와 같은 설정이에요.
         defaults = super()._llm_config_defaults()
         defaults["query_writer"] = super()._llm_config_defaults()["summarizer"]
         defaults["base_rate"] = super()._llm_config_defaults()["default"]
+        defaults["fallback_researcher"] = super()._llm_config_defaults()["default"]
         return defaults
 
     ##################################### QUESTION GATE ################################
@@ -297,15 +299,24 @@ class FallTemplateBot2026(ForecastBot):
                 searcher = KeenableSearcher() if cutoff is None else CutoffKeenableSearcher(cutoff)
                 # 눈치봇: 제목 한 줄 대신, 검색어 AI가 만든 검색어 3~5개로 하나씩 검색해요
                 # (F024, bot/search_queries.py). 채점이면 검색어 AI도 날짜로 거를 수 없는 검색 AI인지 봐요.
+                # 검색이 실패하면(검색어 AI 실패, 쓸 만한 결과 0개) 검색 없는 AI(fallback_researcher)가 이
+                # 부탁 글로 조사해요(F029, bot/search_fallback.py). 채점이면 그 AI도 검색 전에 봐요.
                 query_writer = self.get_llm("query_writer", "llm")
+                fallback_llm = self.get_llm("fallback_researcher", "llm")
                 if cutoff is not None:
                     check_researcher_allowed(query_writer)
-                queries = await make_search_queries(question, query_writer)
+                    check_researcher_allowed(fallback_llm)
                 # 문제마다 '검색 결과 수' 로그 한 줄을 남겨요(F025, 시험 실행 기록의 '검색' 칸).
                 # 결과마다 날짜 줄을 넣어요(F026, bot/result_dates.py). '며칠 전'은 부탁 글의 '오늘'과
                 # 같은 순간(채점이면 기준 날짜 바로 앞)에서 세요.
-                research = await search_each(
-                    searcher, queries, label=question.page_url, today=prompt_now(question)
+                research = await search_fallback.research_with_fallback(
+                    question,
+                    searcher=searcher,
+                    query_writer=query_writer,
+                    fallback_llm=fallback_llm,
+                    prompt=prompt,
+                    label=question.page_url,
+                    today=prompt_now(question),
                 )
             elif not researcher or researcher == "None" or researcher == "no_research":
                 research = ""

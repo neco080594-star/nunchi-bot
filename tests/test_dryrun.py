@@ -115,6 +115,8 @@ def test_dryrun_uses_configured_number_of_ai_calls(result):
         "query_writer": 0,
         # 기준 확률 AI(F027)는 조사마다 한 번(조사 도구와 상관없이). 가짜 AI가 첫 번째에 규칙을 지켜요.
         "base_rate": questions * research,
+        # 검색이 실패하면 대신 조사하는 AI(F029)는 조사 도구가 keenable이고 검색이 실패할 때만 불려요. 0번.
+        "fallback_researcher": 0,
     }
 
 

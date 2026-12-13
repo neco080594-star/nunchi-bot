@@ -93,9 +93,18 @@ class FakeLlm(GeneralLlm):
         )
 
 
-# 봇이 쓰는 AI 자리 모두. 검색어 AI(query_writer, F024)와 기준 확률 AI(base_rate, F027)도 있어요.
+# 봇이 쓰는 AI 자리 모두. 검색어 AI(query_writer, F024)와 기준 확률 AI(base_rate, F027),
+# 검색이 실패하면 대신 조사하는 AI(fallback_researcher, F029, 조사 부탁 글이라 가짜 조사 글로 답해요)도 있어요.
 # 빠지면 봇이 템플릿 기본 AI(진짜 모델)를 끼워 넣어요.
-FAKE_PURPOSES: tuple[str, ...] = ("default", "researcher", "summarizer", "parser", "query_writer", "base_rate")
+FAKE_PURPOSES: tuple[str, ...] = (
+    "default",
+    "researcher",
+    "summarizer",
+    "parser",
+    "query_writer",
+    "base_rate",
+    "fallback_researcher",
+)
 
 
 def fake_llms() -> dict[str, FakeLlm]:
