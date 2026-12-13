@@ -122,6 +122,8 @@ def _build(question_costs, events: list):
         "summarizer": CostlyFakeLlm("summarizer", zero, events),
         "default": CostlyFakeLlm("default", forecast_cost, events, delay=FORECAST_DELAY_SECONDS),
         "parser": CostlyFakeLlm("parser", zero, events),
+        # 기준 확률 AI(F027). 비용 0이라 손 계산 그대로예요. 빠지면 템플릿 기본 AI(진짜 모델)가 끼어요.
+        "base_rate": CostlyFakeLlm("base_rate", zero, events),
     }
     llms["researcher"] = choose_llms(CLAUDE_ENV)["researcher"]
     assert llms["researcher"] == "keenable"  # 지금 Claude 설정의 조사 도구
@@ -197,11 +199,11 @@ def test_questions_run_one_at_a_time_from_research_to_submission(keenable):
     assert _one_question_at_a_time(events)
     order = [n for _, n in events]
     assert [n for i, n in enumerate(order) if i == 0 or order[i - 1] != n] == [1, 2, 3, 4, 5]
-    # 문제마다 검색어 1 + 요약 1 + 예측 5번이 모두 그 문제 칸 안에 있어요.
+    # 문제마다 검색어 1 + 기준 확률 1(F027) + 요약 1 + 예측 5번이 모두 그 문제 칸 안에 있어요.
     # (숫자·단계형은 답 해석 부탁에도 문제 글이 들어 있어 그 칸에 같이 보여요.)
     for number in range(1, 6):
         purposes = [p for p, n in events if n == number and p != "parser"]
-        assert purposes == ["query_writer", "summarizer"] + ["default"] * 5
+        assert purposes == ["query_writer", "base_rate", "summarizer"] + ["default"] * 5
 
 
 @pytest.mark.parametrize("question_cost", [0.05, 0.16, 0.33, 0.50, 0.80, 0.99, 1.20, 2.50])

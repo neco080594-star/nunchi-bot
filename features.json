@@ -270,7 +270,7 @@
       "needs": "workspace",
       "description": "기준 확률 찾기: 비슷한 과거 사례가 얼마나 자주 일어났는지 묻는 단계를 넣는다",
       "test": "조사 결과에 '기준 확률' 칸이 채워짐 (가짜 AI)",
-      "passes": false
+      "passes": true
     },
     {
       "id": "F028",

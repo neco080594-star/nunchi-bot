@@ -45,6 +45,7 @@ from integrations.keenable_searcher import KeenableSearcher
 
 # 눈치봇 부품 (bot/ 폴더)
 from bot import config as bot_config
+from bot import base_rate
 from bot.comment import ForecastPiece, ReportPiece, build_comment, log_comment, template_metadata
 from bot.cost_guard import RunCostGuard, ensure_prices_known
 from bot import dated_summary
@@ -155,8 +156,10 @@ class FallTemplateBot2026(ForecastBot):
     def _llm_config_defaults(cls) -> dict[str, str | GeneralLlm | None]:
         # 눈치봇: 검색어 AI(query_writer, F024)의 기본값은 템플릿의 요약 AI와 같은 설정이에요.
         # 다른 자리는 템플릿 그대로예요. 계량기가 목적을 따로 세게 새 객체로 받아요.
+        # 기준 확률 AI(base_rate, F027)의 기본값은 템플릿의 예측 AI(default)와 같은 설정이에요.
         defaults = super()._llm_config_defaults()
         defaults["query_writer"] = super()._llm_config_defaults()["summarizer"]
+        defaults["base_rate"] = super()._llm_config_defaults()["default"]
         return defaults
 
     ##################################### QUESTION GATE ################################
@@ -262,6 +265,9 @@ class FallTemplateBot2026(ForecastBot):
             cutoff = research_cutoff_for(question)
             if cutoff is not None:
                 check_researcher_allowed(researcher)
+                # 기준 확률 AI(F027)도 날짜로 거를 수 없는 검색 AI면 검색 전에 멈춰요.
+                if bot_config.BASE_RATE_STEP:
+                    check_researcher_allowed(self.get_llm("base_rate", "llm"))
 
             prompt = self._get_research_prompt(question, researcher)
 
@@ -304,6 +310,12 @@ class FallTemplateBot2026(ForecastBot):
                 research = ""
             else:
                 research = await self.get_llm("researcher", "llm").invoke(prompt)
+            # 눈치봇(F027): 조사 글 끝에 기준 확률 칸(비슷한 과거 사례가 얼마나 자주 일어났나)을 붙여요.
+            # 예측 5번이 그 칸을 같이 읽어요(bot/base_rate.py). 기준 확률 AI가 실패해도 예측은 해요.
+            if bot_config.BASE_RATE_STEP:
+                found = await base_rate.find_base_rate(question, research, self.get_llm("base_rate", "llm"))
+                base_rate.log_result(found, question.page_url)
+                research = base_rate.attach(research, found)
             logger.info(f"Found Research for URL {question.page_url}:\n{research}")
             return research
 
@@ -312,6 +324,15 @@ class FallTemplateBot2026(ForecastBot):
         # (bot/dated_summary.py). 항목마다 날짜·주소가 조사 글 속 결과와 맞는지 검사하고, 어기면 한 번 더 묻고,
         # 끝내 어기면 코드가 만든 날짜 목록을 써요. 템플릿 요약은 1~2문단이라 어느 소식이 언제 것인지 없었어요.
         # 검색 모양이 아닌 조사 글(AI가 쓴 조사)이나 요약을 끈 경우는 템플릿 그대로예요.
+        # 눈치봇(F027): 조사 글 끝의 기준 확률 칸은 떼고 요약해요(칸은 따로 남아 예측과 댓글이 읽어요).
+        # 요약으로 예측하는 설정이면 요약 끝에 그 칸을 다시 붙여서 예측이 기준 확률을 잃지 않게 해요.
+        search_part, base_rate_section = base_rate.split(research)
+        summary = await self._summarize_search_part(question, search_part)
+        if base_rate_section is not None and self.use_research_summary_to_forecast:
+            summary = base_rate.join_section(summary, f"{base_rate.SECTION_HEAD}\n{base_rate_section}")
+        return summary
+
+    async def _summarize_search_part(self, question: MetaculusQuestion, research: str) -> str:
         results = dated_summary.dated_results(research) if self.enable_summarize_research else None
         if not results:
             return await super().summarize_research(question, research)

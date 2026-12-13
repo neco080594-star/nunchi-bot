@@ -25,7 +25,7 @@ import logging
 import pytest
 
 import main as bot_main
-from bot import config
+from bot import base_rate, config
 from bot import research_budget as rb
 from bot import search_queries as sq
 from bot.dryrun import block_network
@@ -428,7 +428,9 @@ def test_dry_run_with_long_search_results_keeps_every_forecast_prompt_under_the_
     assert len(prompts) == expected
     assert len(long_keenable) == 5 * len(questions)  # 문제마다 검색어 5개
     for prompt in prompts:
-        research = _research_in(prompt)
+        # 조사 글 끝의 기준 확률 칸(F027)은 상한 밖이에요(그 칸 길이는 BASE_RATE_MAX_CHARS가 막아요).
+        research, section = base_rate.split(_research_in(prompt))
+        assert section is not None and len(section) <= config.BASE_RATE_MAX_CHARS + len(base_rate.SECTION_INTRO) + 100
         assert len(research) <= config.RESEARCH_MAX_CHARS
         assert "Search query 5 of 5: five query 5" in research
         assert "Lead " in research
@@ -454,6 +456,9 @@ def test_dry_run_with_short_search_results_puts_the_same_research_as_before(shor
         f"2. Title 2\nhttps://example.org/2\n{dated}\nsnippet 2"
     )
     expected = "\n\n".join(f"Search query {n} of {len(queries)}: {q}\n{block}" for n, q in enumerate(queries, start=1))
-    # 부탁 글 안에서는 템플릿 들여쓰기 정리(clean_indents)로 줄 앞 빈칸이 빠져요(전과 같음)
+    # 부탁 글 안에서는 템플릿 들여쓰기 정리(clean_indents)로 줄 앞 빈칸이 빠져요(전과 같음).
+    # 검색 결과 부분은 전과 같고, 그 뒤에 기준 확률 칸(F027)이 붙어요.
     for prompt in prompts:
-        assert _research_in(prompt) == expected
+        research, section = base_rate.split(_research_in(prompt))
+        assert research == expected
+        assert section is not None and "Base rate: 20%" in section

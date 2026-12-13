@@ -13,6 +13,8 @@ from forecasting_tools import (
 
 from bot.cost_guard import CostLimitReached, RunCostGuard
 
+BASE_RATE_ANSWER = "Reference class: a\nPast cases: b\nBase rate: 10%\nWhy it may not fit: c"
+
 
 class FakeLlm(GeneralLlm):
     """인터넷 없이 정해진 글을 돌려주고, 정해진 비용을 바로 더하는 가짜 AI."""
@@ -48,6 +50,8 @@ def _make_bot(monkeypatch, researcher: FakeLlm):
             "researcher": researcher,
             "summarizer": FakeLlm("summary", 0.0),
             "parser": FakeLlm("{}", 0.0),
+            # 기준 확률 AI(F027). 빠지면 템플릿 기본 AI(진짜 모델)가 끼어 인터넷을 쓰려 해요. 비용 0이라 손 계산 그대로예요.
+            "base_rate": FakeLlm(BASE_RATE_ANSWER, 0.0),
         },
     )
 

@@ -74,7 +74,7 @@ def test_claude_setup_researches_with_keenable():
     assert llms["summarizer"].model == "anthropic/claude-haiku-5-5"
     assert llms["parser"].model == "anthropic/claude-haiku-5-5"
     assert llms["query_writer"].model == "anthropic/claude-haiku-5-5"
-    assert set(llms) == {"default", "researcher", "summarizer", "parser", "query_writer"}
+    assert set(llms) == {"default", "researcher", "summarizer", "parser", "query_writer", "base_rate"}
 
 
 def test_template_defaults_are_unchanged_without_claude_key():
@@ -86,6 +86,7 @@ def test_describe_llms_shows_the_search_tool():
     assert "researcher=keenable" in text
     assert "default=anthropic/claude-sonnet-5-5" in text
     assert "query_writer=anthropic/claude-haiku-5-5" in text
+    assert "base_rate=anthropic/claude-sonnet-5-5" in text
 
 
 def test_claude_research_setup_is_allowed_in_backtests():
@@ -93,6 +94,7 @@ def test_claude_research_setup_is_allowed_in_backtests():
     llms = choose_llms(CLAUDE_ENV)
     leak_guard.check_researcher_allowed(llms["researcher"])
     leak_guard.check_researcher_allowed(llms["query_writer"])
+    leak_guard.check_researcher_allowed(llms["base_rate"])  # 기준 확률 AI(F027)도 검색 없는 AI
 
 
 # ---- 검색기가 결과 수를 기억 ---------------------------------------------------------------
@@ -265,6 +267,7 @@ def test_ai_model_names_skip_the_search_tool():
         "anthropic/claude-haiku-5-5",  # summarizer
         "anthropic/claude-haiku-5-5",  # parser
         "anthropic/claude-haiku-5-5",  # query_writer
+        "anthropic/claude-sonnet-5-5",  # base_rate (F027)
     ]
 
 

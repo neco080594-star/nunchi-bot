@@ -11,7 +11,9 @@ def test_claude_key_picks_claude_models():
     assert llms["summarizer"].model == "anthropic/claude-haiku-5-5"
     assert llms["researcher"] == config.CLAUDE_RESEARCHER == "keenable"  # Keenable 검색 (F025)
     assert llms["query_writer"].model == "anthropic/claude-haiku-5-5"  # 검색어 AI (F024)
-    assert set(llms) == {"default", "researcher", "summarizer", "parser", "query_writer"}
+    assert llms["base_rate"].model == "anthropic/claude-sonnet-5-5"  # 기준 확률 AI (F027)
+    assert llms["base_rate"] is not llms["default"]  # 계량기가 목적을 따로 세게 다른 객체
+    assert set(llms) == {"default", "researcher", "summarizer", "parser", "query_writer", "base_rate"}
 
 
 def test_claude_wins_when_both_keys_exist():

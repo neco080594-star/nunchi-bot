@@ -275,6 +275,8 @@ def test_smart_searcher_settings_come_from_config(main_module, monkeypatch):
 
     monkeypatch.setattr(main_module, "SmartSearcher", FakeSearcher)
     monkeypatch.setattr(config, "SMART_SEARCHER_NUM_SEARCHES", 7)
+    # 이 시험은 조사 도구 설정만 봐요. 기준 확률 칸(F027)은 tests/test_base_rate.py가 봐요.
+    monkeypatch.setattr(config, "BASE_RATE_STEP", False)
     bot = main_module.build_bot(
         "test_questions", llms=_fake_llms(researcher="smart-searcher/openai/gpt-4o-mini")
     )

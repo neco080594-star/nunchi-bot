@@ -8,8 +8,8 @@
   이 가짜 AI는 진짜 AI(GeneralLlm)처럼 템플릿 비용 계산기에도 비용을 적어서, 템플릿이 문제마다 따로 재는 값
   (report.price_estimate)과 계량기 값을 맞춰 볼 수 있어요. 비용은 부탁 글 길이에 비례해서 문제마다 달라요.
 
-기대 호출 수는 봇 설정에서 손으로 셈해요 (지금 설정이면 문제마다 17번):
-  조사 1 + 요약 1 + 예측 5 + 답 해석 5 × 2 (예측 글 하나를 두 번 읽어 맞춰 봄)
+기대 호출 수는 봇 설정에서 손으로 셈해요 (지금 설정이면 문제마다 18번):
+  조사 1 + 기준 확률 1(F027) + 요약 1 + 예측 5 + 답 해석 5 × 2 (예측 글 하나를 두 번 읽어 맞춰 봄)
 """
 from __future__ import annotations
 
@@ -24,15 +24,16 @@ from backtest import run as bt
 from bot import call_meter as cm
 from bot import config
 from bot import dryrun
-from bot.fake_llm import FakeLlm, FakeLlmError
+from bot.fake_llm import FAKE_PURPOSES, FakeLlm, FakeLlmError
 
 FIXTURE_POSTS = [900001, 900002, 900003, 900004]
 
-# 문제 하나에 드는 호출 (설정에서 셈): 조사 1, 요약 1, 예측 5, 답 해석 5 × 2
+# 문제 하나에 드는 호출 (설정에서 셈): 조사 1, 기준 확률 1(F027, 조사마다 한 번), 요약 1, 예측 5, 답 해석 5 × 2
 _RESEARCH = config.RESEARCH_REPORTS_PER_QUESTION
 _PREDICTIONS = _RESEARCH * config.PREDICTIONS_PER_RESEARCH_REPORT
 CALLS_PER_QUESTION = {
     "researcher": _RESEARCH,
+    "base_rate": _RESEARCH if config.BASE_RATE_STEP else 0,
     "summarizer": _RESEARCH,
     "default": _PREDICTIONS,
     "parser": _PREDICTIONS * config.STRUCTURE_OUTPUT_VALIDATION_SAMPLES,
@@ -62,9 +63,9 @@ class PricedFakeLlm(FakeLlm):
 
 
 def priced_fake_llms() -> dict[str, FakeLlm]:
-    # 검색어 AI(query_writer, F024)도 가짜로 채워요. 빠지면 봇이 템플릿 기본 AI(진짜 모델)를 끼워 넣어요.
-    purposes = ("default", "researcher", "summarizer", "parser", "query_writer")
-    return {purpose: PricedFakeLlm(purpose) for purpose in purposes}
+    # 검색어 AI(query_writer, F024)·기준 확률 AI(base_rate, F027)도 가짜로 채워요. 빠지면 봇이 템플릿 기본 AI
+    # (진짜 모델)를 끼워 넣어요.
+    return {purpose: PricedFakeLlm(purpose) for purpose in FAKE_PURPOSES}
 
 
 # ---- 계량기 ---------------------------------------------------------------------------
@@ -268,7 +269,7 @@ def test_dry_run_score_table_has_ai_call_and_cost_columns(dry_backtest):
     rows = _table(md, "## 문제별 점수")
     assert [row["글 번호"] for row in rows] == [str(p) for p in FIXTURE_POSTS]
     for row in rows:
-        assert row["AI 호출"] == str(TOTAL_PER_QUESTION)  # 지금 설정이면 17
+        assert row["AI 호출"] == str(TOTAL_PER_QUESTION)  # 지금 설정이면 18
         assert row["추정 비용"] == "$0.0000"
 
 

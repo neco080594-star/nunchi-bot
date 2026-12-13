@@ -10,6 +10,8 @@
 이 파일이 만드는 댓글:
 - 차례는 템플릿과 같아요: '# SUMMARY'(질문·최종 예측·예측 다섯 개·조사 요약) → '# RESEARCH' → '# FORECASTS'
   (예측 추론마다 '## R1: Forecaster k Reasoning'). 템플릿 보고서 함수(summary, first_rationale)가 그대로 읽어요.
+- 조사 글 끝의 기준 확률 칸(F027, bot/base_rate.py)은 떼어 읽고, 조사 칸 맨 끝 '### Base rate (outside view)'
+  아래에 예측 AI가 읽은 글 그대로 보여 줘요(줄이지 않아요. 칸 길이는 기준 확률 단계가 이미 상한으로 막아요).
 - 조사 칸에는 검색어와 결과의 제목·주소만 적어요. 예측 AI가 실제로 읽은 결과 목록 그대로이고, 설명 글은
   옮기지 않아요. 조사 글에 결과마다 날짜 줄이 있으면(F026) 줄 앞에 '[2026-10-28]' 같은 날짜 표시도 붙여요. 검색 모양이 아닌 조사 글(AI가 쓴 조사)은 앞부분만(COMMENT_RESEARCH_TEXT_MAX_CHARS) 넣어요.
 - 끼워 넣는 글(조사 요약, 예측 추론, 예측 값)의 제목 줄은 그 칸 아래 단계로 내려요(nest). 들여쓰기 정리는
@@ -32,7 +34,7 @@ from typing import NamedTuple, Optional, Sequence
 
 from forecasting_tools.data_models.markdown_tree import MarkdownTree
 
-from bot import config
+from bot import base_rate, config
 from bot.research_budget import trim, water_level
 from bot.result_dates import ResultDates, parse_date_line
 
@@ -59,6 +61,9 @@ REASONING_LEVEL = 3
 SUMMARY_LEVEL = 4
 VALUE_LEVEL = 3
 RESEARCH_TEXT_LEVEL = 3
+# 기준 확률 칸(F027): '### Base rate (outside view)' 아래(4).
+BASE_RATE_TITLE = "Base rate (outside view)"
+BASE_RATE_TEXT_LEVEL = 4
 
 # 출처 목록을 줄일 때, 검색 모양이 아닌 조사 글을 줄이는 차례(설정 길이에 곱함). 0이면 글을 안 보여 줘요.
 _TEXT_STEPS = (1.0, 0.75, 0.5, 0.25, 0.1, 0.0)
@@ -334,6 +339,13 @@ def render_text(research: str, chars: int, escape: bool) -> tuple[str, int]:
     return f"{head}\n\n{body}", min(chars, len(research))
 
 
+def render_base_rate(section: str, escape: bool) -> str:
+    """기준 확률 칸(F027, 머리 줄 뺀 글). 조사 칸 끝에 '### Base rate (outside view)' 아래로 넣어요.
+    예측 AI가 읽은 칸 글 그대로이고, 글 속 제목 줄만 그 아래 단계로 내려요."""
+    body = section.strip() or "The base-rate step gave no text."
+    return f"### {BASE_RATE_TITLE}\n{_insert(body, BASE_RATE_TEXT_LEVEL, escape)}"
+
+
 # ---- 댓글 만들기 ---------------------------------------------------------------------------------
 
 
@@ -434,7 +446,13 @@ def _build(
     title_max = config.COMMENT_SOURCE_TITLE_MAX_CHARS if title_max is None else title_max
     text_max = config.COMMENT_RESEARCH_TEXT_MAX_CHARS if text_max is None else text_max
 
-    parsed = [parse_search_results(r.research) for r in reports]
+    # 조사 글 끝의 기준 확률 칸(F027)은 떼어 두고 검색 결과만 읽어요. 그 칸은 조사 칸 끝에 따로 보여 줘요.
+    split_research = [base_rate.split(r.research) for r in reports]
+    searches = [search for search, _ in split_research]
+    base_rate_blocks = [
+        None if section is None else render_base_rate(section, escape) for _, section in split_research
+    ]
+    parsed = [parse_search_results(search) for search in searches]
     summaries = [_insert(r.summary, SUMMARY_LEVEL, escape) for r in reports]
     rationales = [_insert(p.reasoning, REASONING_LEVEL, escape) for r in reports for p in r.forecasts]
     cuts: list[str] = []
@@ -442,14 +460,14 @@ def _build(
     def research_bodies(step: int) -> tuple[list[str], int, int]:
         """step 0이 가장 자세하고, 클수록 짧아요. (칸 글들, 보여 준 출처 수, 보여 준 조사 글 글자 수)"""
         bodies, sources, chars = [], 0, 0
-        for report, groups in zip(reports, parsed):
+        for search, groups, block in zip(searches, parsed, base_rate_blocks):
             if groups is not None:
-                body, shown = render_search(report.research, groups, search_steps[step], title_max)
+                body, shown = render_search(search, groups, search_steps[step], title_max)
                 sources += shown
             else:
-                body, shown = render_text(report.research, int(text_max * _TEXT_STEPS[text_step(step)]), escape)
+                body, shown = render_text(search, int(text_max * _TEXT_STEPS[text_step(step)]), escape)
                 chars += shown
-            bodies.append(body)
+            bodies.append(body if block is None else f"{body}\n\n{block}")
         return bodies, sources, chars
 
     max_rank = max((len(results) for groups in parsed if groups for _, results in groups), default=0)
@@ -484,7 +502,7 @@ def _build(
             if name not in cuts:
                 cuts.append(name)
 
-    kinds = {"search" if g is not None else ("text" if r.research.strip() else "none") for r, g in zip(reports, parsed)}
+    kinds = {"search" if g is not None else ("text" if search.strip() else "none") for search, g in zip(searches, parsed)}
     if len(kinds) > 1:
         kinds.discard("none")
     kind = kinds.pop() if len(kinds) == 1 else "mixed"
@@ -499,7 +517,7 @@ def _build(
         sources_shown=sources,
         sources_total=sum(len(results) for g in parsed if g for _, results in g),
         text_shown=chars,
-        text_total=sum(len(r.research) for r, g in zip(reports, parsed) if g is None),
+        text_total=sum(len(search) for search, g in zip(searches, parsed) if g is None),
         cuts=cuts,
     )
 

@@ -32,7 +32,7 @@ from forecasting_tools.data_models.questions import QuestionState
 
 import main as bot_main
 from backtest import run as bt
-from bot import leak_guard
+from bot import base_rate, leak_guard
 from bot.fake_llm import fake_llms
 from bot.fixtures import load_fixture_question
 from bot.leak_guard import LeakGuardError
@@ -347,9 +347,9 @@ def test_bot_refuses_unfiltered_search_tool_before_searching(monkeypatch):
     with pytest.raises(LeakGuardError):
         asyncio.run(bot.run_research(question))
     assert searched == []
-    # 기준 날짜가 없는 실전이면 같은 도구를 그대로 써요.
+    # 기준 날짜가 없는 실전이면 같은 도구를 그대로 써요. 끝에는 기준 확률 칸(F027)이 붙어요.
     live_question = load_fixture_question("binary")
-    assert asyncio.run(bot.run_research(live_question)) == "news"
+    assert base_rate.split(asyncio.run(bot.run_research(live_question)))[0] == "news"
     assert len(searched) == 1
 
 

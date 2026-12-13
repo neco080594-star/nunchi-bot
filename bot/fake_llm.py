@@ -10,6 +10,8 @@
 - 조사 부탁 → 가짜 조사 글
 - 요약 부탁 → 가짜 요약
 - 날짜 붙은 요약 부탁(F026) → 부탁 글 속 날짜 있는 결과 앞 FAKE_DATED_ITEMS개(새것부터)의 날짜·주소로 항목 목록
+- 기준 확률 부탁(F027) → 네 칸(Reference class·Past cases·Base rate·Why it may not fit). 예/아니오면
+  'Base rate: FAKE_BASE_RATE_PERCENT%', 다른 유형이면 한 문장
 - 예/아니오 예측 → "Probability: 35%"
 - 숫자·단계형 예측 → 범위(아래 끝~위 끝)의 1·5·10·20·40·60·80·90·95·99% 지점을 백분위 값으로,
   열린 경계마다 '경계 밖 확률' 줄(Probability below/above)이 부탁 글에 있으면 FAKE_OUTSIDE_PERCENT로 (F096)
@@ -35,6 +37,9 @@ FAKE_OUTSIDE_PERCENT = 0.3
 FAKE_RESEARCH = "[DRY RUN] fake research: no real news was searched. Nothing has changed yet."
 FAKE_SUMMARY = "[DRY RUN] fake summary: the research says nothing has changed yet."
 FAKE_DATED_ITEMS = 3
+# 기준 확률(F027). 예측 값(FAKE_BINARY_PERCENT)과 다르게 둬서 어느 글에서 온 숫자인지 구별돼요.
+FAKE_BASE_RATE_PERCENT = 20
+FAKE_BASE_RATE_TEXT = "[DRY RUN] fake base rate: usually stays about the same as now."
 
 # 어떤 부탁인지 알아보는 글자들 (main.py와 forecasting-tools의 프롬프트에 있는 문장).
 _PARSER_MARK = "You are a data analyst helping to convert text into structured data"
@@ -44,6 +49,8 @@ _DATED_SUMMARY_MARK = "Please summarize the following web search results as a da
 _DATED_SUMMARY_RESEARCH = "The search results are:\n"
 _RESEARCH_MARK = "You are an assistant to a superforecaster"
 _QUERY_MARK = "You write web search queries for a superforecaster's research assistant."
+# 기준 확률 (F027, bot/base_rate.py PROMPT_FIRST_LINE)
+_BASE_RATE_MARK = "You find base rates for a superforecaster."
 _BINARY_MARK = 'final answer as: "Probability: ZZ%"'
 _MULTIPLE_CHOICE_MARK = "final probabilities for the N options"
 _NUMERIC_MARK = "Percentile 1: XX (lowest number value)"
@@ -86,12 +93,14 @@ class FakeLlm(GeneralLlm):
         )
 
 
+# 봇이 쓰는 AI 자리 모두. 검색어 AI(query_writer, F024)와 기준 확률 AI(base_rate, F027)도 있어요.
+# 빠지면 봇이 템플릿 기본 AI(진짜 모델)를 끼워 넣어요.
+FAKE_PURPOSES: tuple[str, ...] = ("default", "researcher", "summarizer", "parser", "query_writer", "base_rate")
+
+
 def fake_llms() -> dict[str, FakeLlm]:
-    """봇이 쓰는 AI 자리를 모두 가짜로 채워요. 검색어 AI(query_writer, F024)도 있어요."""
-    return {
-        purpose: FakeLlm(purpose)
-        for purpose in ("default", "researcher", "summarizer", "parser", "query_writer")
-    }
+    """봇이 쓰는 AI 자리(FAKE_PURPOSES)를 모두 가짜로 채워요."""
+    return {purpose: FakeLlm(purpose) for purpose in FAKE_PURPOSES}
 
 
 def fake_answer(prompt: str) -> str:
@@ -100,6 +109,8 @@ def fake_answer(prompt: str) -> str:
         return _parse(prompt)
     if _QUERY_MARK in prompt:
         return _queries_answer(prompt)
+    if prompt.startswith(_BASE_RATE_MARK):
+        return _base_rate_answer(prompt)
     if _DATED_SUMMARY_MARK in prompt:
         return _dated_summary_answer(prompt)
     if _SUMMARY_MARK in prompt:
@@ -151,6 +162,25 @@ def _dated_summary_answer(prompt: str) -> str:
     return "\n".join(
         f"- [{r.dates.tag}] [DRY RUN] fake fact from search result {r.query_number}-{r.rank} ({r.url})"
         for r in picked[:FAKE_DATED_ITEMS]
+    )
+
+
+# ---- 기준 확률 (F027) ------------------------------------------------------------------
+
+
+def _base_rate_answer(prompt: str) -> str:
+    """네 칸 답. 예/아니오면 퍼센트, 다른 유형이면 한 문장. 유형은 부탁 글의 'Question type:' 줄로 알아봐요."""
+    match = re.search(r"^Question type: (.+)$", prompt, re.M)
+    if not match:
+        raise FakeLlmError("기준 확률 부탁에서 문제 유형을 못 찾았어요")
+    rate = f"{FAKE_BASE_RATE_PERCENT}%" if match.group(1).startswith("binary") else FAKE_BASE_RATE_TEXT
+    return "\n".join(
+        [
+            "Reference class: [DRY RUN] fake reference class written by the dry-run fake AI, not a model.",
+            "Past cases: [DRY RUN] no past cases were looked at.",
+            f"Base rate: {rate}",
+            "Why it may not fit: [DRY RUN] this is not a real base rate.",
+        ]
     )
 
 

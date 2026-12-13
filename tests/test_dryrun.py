@@ -113,6 +113,8 @@ def test_dryrun_uses_configured_number_of_ai_calls(result):
         "parser": questions * predictions * config.STRUCTURE_OUTPUT_VALIDATION_SAMPLES,
         # 검색어 AI(F024)는 조사 도구가 keenable일 때만 불려요. 건식 실행 조사 도구는 가짜 AI라 0번.
         "query_writer": 0,
+        # 기준 확률 AI(F027)는 조사마다 한 번(조사 도구와 상관없이). 가짜 AI가 첫 번째에 규칙을 지켜요.
+        "base_rate": questions * research,
     }
 
 
