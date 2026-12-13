@@ -280,7 +280,7 @@
       "needs": "workspace",
       "description": "조사 요약 길이에 상한을 둔다",
       "test": "긴 가짜 검색 결과에서도 요약이 상한 이하",
-      "passes": false
+      "passes": true
     },
     {
       "id": "F029",

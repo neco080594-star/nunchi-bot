@@ -49,6 +49,7 @@ from bot import base_rate
 from bot.comment import ForecastPiece, ReportPiece, build_comment, log_comment, template_metadata
 from bot.cost_guard import RunCostGuard, ensure_prices_known
 from bot import dated_summary
+from bot import summary_cap
 from bot.leak_guard import (
     CutoffKeenableSearcher,
     check_researcher_allowed,
@@ -326,8 +327,13 @@ class FallTemplateBot2026(ForecastBot):
         # 검색 모양이 아닌 조사 글(AI가 쓴 조사)이나 요약을 끈 경우는 템플릿 그대로예요.
         # 눈치봇(F027): 조사 글 끝의 기준 확률 칸은 떼고 요약해요(칸은 따로 남아 예측과 댓글이 읽어요).
         # 요약으로 예측하는 설정이면 요약 끝에 그 칸을 다시 붙여서 예측이 기준 확률을 잃지 않게 해요.
+        # 눈치봇(F028): 어느 길로 나온 요약이든 길이 상한(RESEARCH_SUMMARY_MAX_CHARS)을 걸어요. 넘으면 위에서부터 줄을
+        # 통째로 남기고 '몇 항목을 뺐는지' 한 줄을 붙여요(bot/summary_cap.py). 기준 확률 칸은 상한 밖이에요(F027이 따로 막음).
         search_part, base_rate_section = base_rate.split(research)
         summary = await self._summarize_search_part(question, search_part)
+        capped = summary_cap.cap_summary(summary)
+        summary_cap.log_cap(capped, question.page_url)
+        summary = capped.text
         if base_rate_section is not None and self.use_research_summary_to_forecast:
             summary = base_rate.join_section(summary, f"{base_rate.SECTION_HEAD}\n{base_rate_section}")
         return summary
