@@ -561,7 +561,8 @@ def test_dry_run_comments_keep_their_sections(monkeypatch, heading_keenable, cap
         all_markers.update(found)
         for paragraph in _long_paragraphs(research):
             assert paragraph not in text
-        assert "1. Article " in text and " — https://news.example/" in text
+        # 출처 줄 앞에 결과 날짜 표시가 붙어요(F026). 가짜 결과는 모두 2026-09-01 발행.
+        assert "1. [2026-09-01] Article " in text and " — https://news.example/" in text
     # 예측 AI가 쓴 추론 글 모두(문제 4개 × 5번)가 댓글 어딘가에 하나씩
     assert len(all_markers) == len(FIXTURE_KINDS) * config.PREDICTIONS_PER_RESEARCH_REPORT
     lines = [r.getMessage() for r in caplog.records if r.getMessage().startswith("💬 해설 댓글:")]
@@ -588,7 +589,8 @@ def test_dry_run_comment_with_short_research_has_every_source(monkeypatch):
     with block_network():
         [report] = asyncio.run(bot.forecast_questions([load_fixture_question("binary")], return_exceptions=True))
     text = report.explanation
-    assert text.count("1. Title 1 — https://example.org/1\n2. Title 2 — https://example.org/2") == 4
+    # 이 가짜 결과에는 날짜 칸이 없어서 출처 줄 앞이 '[no date]'예요(F026).
+    assert text.count("1. [no date] Title 1 — https://example.org/1\n2. [no date] Title 2 — https://example.org/2") == 4
     assert "snippet 1" not in text
     assert report.first_rationale.startswith("## R1: Forecaster 1 Reasoning\n")
 

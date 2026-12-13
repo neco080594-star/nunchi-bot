@@ -11,7 +11,7 @@
 - 차례는 템플릿과 같아요: '# SUMMARY'(질문·최종 예측·예측 다섯 개·조사 요약) → '# RESEARCH' → '# FORECASTS'
   (예측 추론마다 '## R1: Forecaster k Reasoning'). 템플릿 보고서 함수(summary, first_rationale)가 그대로 읽어요.
 - 조사 칸에는 검색어와 결과의 제목·주소만 적어요. 예측 AI가 실제로 읽은 결과 목록 그대로이고, 설명 글은
-  옮기지 않아요. 검색 모양이 아닌 조사 글(AI가 쓴 조사)은 앞부분만(COMMENT_RESEARCH_TEXT_MAX_CHARS) 넣어요.
+  옮기지 않아요. 조사 글에 결과마다 날짜 줄이 있으면(F026) 줄 앞에 '[2026-10-28]' 같은 날짜 표시도 붙여요. 검색 모양이 아닌 조사 글(AI가 쓴 조사)은 앞부분만(COMMENT_RESEARCH_TEXT_MAX_CHARS) 넣어요.
 - 끼워 넣는 글(조사 요약, 예측 추론, 예측 값)의 제목 줄은 그 칸 아래 단계로 내려요(nest). 들여쓰기 정리는
   하지 않아요. 그래서 맨 위 제목은 늘 셋, FORECASTS 아래 두 번째 단계는 늘 예측 추론 수만큼이에요.
 - 전체가 COMMENT_MAX_CHARS를 넘으면 출처 목록 → 조사 요약 → 예측 추론 차례로 줄여요. 추론은 마지막까지
@@ -28,12 +28,13 @@ from __future__ import annotations
 import logging
 import re
 from dataclasses import dataclass, field
-from typing import Optional, Sequence
+from typing import NamedTuple, Optional, Sequence
 
 from forecasting_tools.data_models.markdown_tree import MarkdownTree
 
 from bot import config
 from bot.research_budget import trim, water_level
+from bot.result_dates import ResultDates, parse_date_line
 
 logger = logging.getLogger(__name__)
 
@@ -198,22 +199,43 @@ Source = tuple[str, str]  # (제목, 주소)
 SearchGroups = list[tuple[str, list[Source]]]
 
 
+class SourceItem(NamedTuple):
+    """조사 글 속 결과 하나: 제목, 주소, 날짜 줄(F026). 날짜 줄이 없는 옛 모양이면 dates는 None."""
+
+    title: str
+    url: str
+    dates: Optional[ResultDates]
+
+
+DatedGroups = list[tuple[str, list[SourceItem]]]
+
+
 def _one_line(text: str) -> str:
     return " ".join(str(text).split())
 
 
 def parse_search_research(research: str) -> Optional[SearchGroups]:
     """검색 조사 글을 (검색어, [(제목, 주소), …]) 목록으로 읽어요. 검색 모양이 아니면 None.
+    날짜까지 읽으려면 parse_search_results를 써요."""
+    groups = parse_search_results(research)
+    if groups is None:
+        return None
+    return [(query, [(item.title, item.url) for item in items]) for query, items in groups]
+
+
+def parse_search_results(research: str) -> Optional[DatedGroups]:
+    """검색 조사 글을 (검색어, [SourceItem(제목, 주소, 날짜), …]) 목록으로 읽어요. 검색 모양이 아니면 None.
 
     검색어 머리는 1번부터 차례대로이고 '몇 개 중'이 같아야 머리로 봐요. 결과는 검색어마다 1번부터 차례대로이고
     검색어 머리나 빈 줄 바로 뒤에 오는 순위 줄과, 그 뒤 몇 줄 안의 주소 줄('   주소')로 알아봐요
-    (설명 글 속 번호 목록을 결과로 잘못 읽지 않게).
+    (설명 글 속 번호 목록을 결과로 잘못 읽지 않게). 주소 줄 바로 다음 줄이 날짜 줄(bot/result_dates.py)이면
+    그 날짜를 같이 읽어요(F026).
     """
     lines = research.split("\n")
     if not lines or not _QUERY_HEAD.match(lines[0]) or _QUERY_HEAD.match(lines[0]).group(1) != "1":
         return None
     total = _QUERY_HEAD.match(lines[0]).group(2)
-    groups: SearchGroups = []
+    groups: DatedGroups = []
     i = 0
     while i < len(lines):
         head = _QUERY_HEAD.match(lines[i])
@@ -238,15 +260,18 @@ def parse_search_research(research: str) -> Optional[SearchGroups]:
                 title_parts.append(lines[j])
                 j += 1
             if url is not None:
-                groups[-1][1].append((_one_line(" ".join(title_parts)), url))
-                i = j + 1
+                dates = parse_date_line(lines[j + 1]) if j + 1 < len(lines) and lines[j + 1].startswith("   ") else None
+                groups[-1][1].append(SourceItem(_one_line(" ".join(title_parts)), url, dates))
+                i = j + (2 if dates is not None else 1)
                 continue
         i += 1
     return groups
 
 
-def _source_line(rank: int, title: str, url: str, title_max: int) -> str:
+def _source_line(rank: int, title: str, url: str, title_max: int, dates: Optional[ResultDates] = None) -> str:
     title = trim(title, title_max)
+    if dates is not None:  # 날짜 줄이 있는 조사 글(F026): 날짜 없는 결과는 '[no date]'
+        title = f"[{dates.tag or 'no date'}] {title}"
     return f"{rank}. {title} — {url}" if url else f"{rank}. {title}"
 
 
@@ -254,9 +279,9 @@ def _plural(n: int, word: str, words: str) -> str:
     return f"{n} {word if n == 1 else words}"
 
 
-def render_search(research: str, groups: SearchGroups, keep: Optional[int], title_max: int) -> tuple[str, int]:
+def render_search(research: str, groups: DatedGroups, keep: Optional[int], title_max: int) -> tuple[str, int]:
     """검색 조사 칸 글과 보여 준 출처 수. keep: None이면 모두, n이면 검색어마다 n위까지,
-    0이면 검색어만, -1이면 안내 한 줄만."""
+    0이면 검색어만, -1이면 안내 한 줄만. groups는 parse_search_results 모양(날짜가 있으면 줄 앞에 붙여요)."""
     total = sum(len(results) for _, results in groups)
     size = f"{len(research):,} characters with short descriptions"
     if keep is not None and keep < 0:
@@ -276,7 +301,10 @@ def render_search(research: str, groups: SearchGroups, keep: Optional[int], titl
         elif not results:
             blocks.append(f"{head}\nNo results.")
         else:
-            body = "\n".join(_source_line(rank, t, u, title_max) for rank, (t, u) in enumerate(kept, start=1))
+            body = "\n".join(
+                _source_line(rank, item.title, item.url, title_max, item.dates)
+                for rank, item in enumerate(kept, start=1)
+            )
             blocks.append(f"{head}\n{body}")
     if keep == 0:
         intro = (
@@ -284,7 +312,9 @@ def render_search(research: str, groups: SearchGroups, keep: Optional[int], titl
             f"Only the search queries are listed here ({total} results not listed) to keep this comment short."
         )
         return intro + "\n\n" + "\n".join(blocks), 0
-    intro = f"The forecasters read these web search results ({size}). Only titles and links are listed here"
+    dated = any(item.dates is not None for _, results in groups for item in results)
+    listed = "dates, titles and links" if dated else "titles and links"
+    intro = f"The forecasters read these web search results ({size}). Only {listed} are listed here"
     if keep is not None and shown < total:
         intro += f", top {keep} per query ({shown} of {total} results)"
     return intro + ".\n\n" + "\n\n".join(blocks), shown
@@ -404,7 +434,7 @@ def _build(
     title_max = config.COMMENT_SOURCE_TITLE_MAX_CHARS if title_max is None else title_max
     text_max = config.COMMENT_RESEARCH_TEXT_MAX_CHARS if text_max is None else text_max
 
-    parsed = [parse_search_research(r.research) for r in reports]
+    parsed = [parse_search_results(r.research) for r in reports]
     summaries = [_insert(r.summary, SUMMARY_LEVEL, escape) for r in reports]
     rationales = [_insert(p.reasoning, REASONING_LEVEL, escape) for r in reports for p in r.forecasts]
     cuts: list[str] = []

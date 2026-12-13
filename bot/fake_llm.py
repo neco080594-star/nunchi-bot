@@ -9,6 +9,7 @@
 - 검색어 부탁 → 문제 제목 앞 여섯 낱말에 각도 낱말을 붙인 검색어 4개 (F024)
 - 조사 부탁 → 가짜 조사 글
 - 요약 부탁 → 가짜 요약
+- 날짜 붙은 요약 부탁(F026) → 부탁 글 속 날짜 있는 결과 앞 FAKE_DATED_ITEMS개(새것부터)의 날짜·주소로 항목 목록
 - 예/아니오 예측 → "Probability: 35%"
 - 숫자·단계형 예측 → 범위(아래 끝~위 끝)의 1·5·10·20·40·60·80·90·95·99% 지점을 백분위 값으로,
   열린 경계마다 '경계 밖 확률' 줄(Probability below/above)이 부탁 글에 있으면 FAKE_OUTSIDE_PERCENT로 (F096)
@@ -33,10 +34,14 @@ FAKE_PERCENTILES: tuple[int, ...] = (1, 5, 10, 20, 40, 60, 80, 90, 95, 99)
 FAKE_OUTSIDE_PERCENT = 0.3
 FAKE_RESEARCH = "[DRY RUN] fake research: no real news was searched. Nothing has changed yet."
 FAKE_SUMMARY = "[DRY RUN] fake summary: the research says nothing has changed yet."
+FAKE_DATED_ITEMS = 3
 
 # 어떤 부탁인지 알아보는 글자들 (main.py와 forecasting-tools의 프롬프트에 있는 문장).
 _PARSER_MARK = "You are a data analyst helping to convert text into structured data"
 _SUMMARY_MARK = "Please summarize the following research"
+# 날짜 붙은 요약 (F026, bot/dated_summary.py summary_prompt)
+_DATED_SUMMARY_MARK = "Please summarize the following web search results as a dated list."
+_DATED_SUMMARY_RESEARCH = "The search results are:\n"
 _RESEARCH_MARK = "You are an assistant to a superforecaster"
 _QUERY_MARK = "You write web search queries for a superforecaster's research assistant."
 _BINARY_MARK = 'final answer as: "Probability: ZZ%"'
@@ -95,6 +100,8 @@ def fake_answer(prompt: str) -> str:
         return _parse(prompt)
     if _QUERY_MARK in prompt:
         return _queries_answer(prompt)
+    if _DATED_SUMMARY_MARK in prompt:
+        return _dated_summary_answer(prompt)
     if _SUMMARY_MARK in prompt:
         return FAKE_SUMMARY
     if _RESEARCH_MARK in prompt:
@@ -116,6 +123,34 @@ def _reasoning(final_answer: str) -> str:
         "(a) Time left: unknown in a dry run.\n"
         "(b) Status quo: nothing changes.\n\n"
         f"{final_answer}"
+    )
+
+
+# ---- 날짜 붙은 요약 (F026) ------------------------------------------------------------
+
+
+def _dated_summary_answer(prompt: str) -> str:
+    """부탁 글 속 조사 글에서 날짜 있는 결과를 새것부터 FAKE_DATED_ITEMS개 골라 규칙대로 항목을 써요."""
+    from bot.dated_summary import dated_results  # 가짜 AI를 쓰지 않는 곳에서 불필요하게 불러오지 않게
+
+    start = prompt.find(_DATED_SUMMARY_RESEARCH)
+    if start < 0:
+        raise FakeLlmError("날짜 요약 부탁에서 조사 글을 못 찾았어요")
+    research = prompt[start + len(_DATED_SUMMARY_RESEARCH):]
+    # 다시 묻는 부탁이면 조사 글 뒤에 '지난 답이 어긴 규칙'이 붙어요. 그 앞까지만 조사 글이에요.
+    research = research.split("\n\nYour last answer broke these rules:", 1)[0]
+    results = [r for r in (dated_results(research) or []) if r.dates.tag and r.url]
+    results.sort(key=lambda r: r.dates.newest_first_key, reverse=True)
+    picked, seen = [], set()
+    for result in results:
+        if result.url not in seen:
+            seen.add(result.url)
+            picked.append(result)
+    if not picked:
+        raise FakeLlmError("날짜 요약 부탁에 날짜 있는 결과가 없어요")
+    return "\n".join(
+        f"- [{r.dates.tag}] [DRY RUN] fake fact from search result {r.query_number}-{r.rank} ({r.url})"
+        for r in picked[:FAKE_DATED_ITEMS]
     )
 
 

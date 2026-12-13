@@ -15,12 +15,17 @@ def result_snippet(item: dict[str, Any]) -> str:
     return item.get("description") or item.get("snippet") or ""
 
 
-def format_result(rank: int, item: dict[str, Any], snippet: str | None = None) -> str:
-    """결과 하나를 글로. snippet을 주면 원래 설명 대신 그 글을 써요(F094, 잘린 설명)."""
+def format_result(
+    rank: int, item: dict[str, Any], snippet: str | None = None, date_line: str | None = None
+) -> str:
+    """결과 하나를 글로. snippet을 주면 원래 설명 대신 그 글을 써요(F094, 잘린 설명).
+    date_line을 주면 주소 줄 바로 아래에 그 줄을 넣어요(눈치봇 F026, bot/result_dates.py)."""
     title = item.get("title") or item.get("url") or "Untitled"
     url = item.get("url") or ""
     if snippet is None:
         snippet = result_snippet(item)
+    if date_line:
+        return f"{rank}. {title}\n   {url}\n   {date_line}\n   {snippet}".rstrip()
     return f"{rank}. {title}\n   {url}\n   {snippet}".rstrip()
 
 

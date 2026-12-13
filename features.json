@@ -260,7 +260,7 @@
       "needs": "workspace",
       "description": "검색 결과에 날짜를 붙여 요약한다",
       "test": "요약문의 각 항목에 날짜가 있음",
-      "passes": false
+      "passes": true
     },
     {
       "id": "F027",

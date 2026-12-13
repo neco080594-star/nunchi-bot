@@ -329,18 +329,37 @@ def test_search_each_cuts_long_results_to_the_config_limit(long_keenable, caplog
         text = asyncio.run(sq.search_each(KeenableSearcher(), [f"q{i}" for i in range(1, 6)], label="L"))
     assert len(text) <= config.RESEARCH_MAX_CHARS
     for i in range(1, 6):
-        assert f"Search query {i} of 5: q{i}\n1. Result {i}-1 about q{i}\n   https://example.org/{i}/1\n   Lead {i}-1." in text
+        assert (
+            f"Search query {i} of 5: q{i}\n1. Result {i}-1 about q{i}\n   https://example.org/{i}/1\n"
+            f"   Published: 2026-09-01\n   Lead {i}-1."
+        ) in text
     # 검색 결과 수 줄(F025)은 검색이 돌려준 수 그대로예요(줄인 뒤 수가 아니에요)
     assert "🔎 검색 결과 수: L · 검색어 5개 · 결과 50개 (10·10·10·10·10)" in caplog.text
     length_lines = [r.getMessage() for r in caplog.records if r.getMessage().startswith(rb.LENGTH_MARK)]
     # 손 계산 (상한 15,000, 최소 300). 제목 'Result 1-1 about q1' 19글자(10위 20), 주소 23글자(10위 24),
-    # 결과 하나 = 3 + 19 + 4 + 23 + 4 = 53(10위 4 + 20 + 4 + 24 + 4 = 56) + 설명.
+    # 날짜 줄(F026, today 없음) 'Published: 2026-09-01' 21글자 + 줄바꿈·빈칸 4.
+    # 결과 하나 = 3 + 19 + 4 + 23 + 4 + 21 + 4 = 78(10위 4 + 20 + 4 + 24 + 4 + 21 + 4 = 81) + 설명.
     # 설명 = 'Lead 1-1. ' 10글자 + 'long text ' 반복 4,990글자(끝 빈칸은 지워져 4,989) = 4,999(10위 5,000).
     # 머리 'Search query 1 of 5: q1\\n' 24글자.
-    # - 10위까지: 24 + 9×53 + 56 + 2×9 = 575, ×5 + 8 = 2,883 → 12,117 ÷ 50 = 242 < 300
-    # - 9위까지: 24 + 9×53 + 2×8 = 517, ×5 + 8 = 2,593 → 12,407 ÷ 45 = 275 < 300
-    # - 8위까지: 24 + 8×53 + 2×7 = 462, ×5 + 8 = 2,318 → 12,682 ÷ 40 = 317 ≥ 300 → 이것
-    # 원래 길이 = 2,883 + 45×4,999 + 5×5,000 = 252,838
+    # - 10위까지: 24 + 9×78 + 81 + 2×9 = 825, ×5 + 8 = 4,133 → 10,867 ÷ 50 = 217 < 300
+    # - 9위까지: 24 + 9×78 + 2×8 = 742, ×5 + 8 = 3,718 → 11,282 ÷ 45 = 250 < 300
+    # - 8위까지: 24 + 8×78 + 2×7 = 662, ×5 + 8 = 3,318 → 11,682 ÷ 40 = 292 < 300
+    # - 7위까지: 24 + 7×78 + 2×6 = 582, ×5 + 8 = 2,918 → 12,082 ÷ 35 = 345 ≥ 300 → 이것
+    # 원래 길이 = 4,133 + 45×4,999 + 5×5,000 = 254,088
+    # (날짜 줄 전에는 8위까지·317글자였어요. 날짜 줄만큼 설명 자리가 줄어요.)
+    assert length_lines == [
+        f"📏 조사 글 길이: L · 원래 254,088글자 → {len(text):,}글자 (상한 15,000) · 결과 35/50개 · 결과 설명 최대 345글자"
+    ]
+
+
+def test_search_each_without_dates_keeps_the_f094_shape(long_keenable, caplog):
+    """dates=False면 날짜 줄 없이 F094 때와 같은 글이에요(손 계산은 F094 그대로: 8위까지·317글자)."""
+    with caplog.at_level(logging.INFO, logger="bot.search_queries"):
+        text = asyncio.run(
+            sq.search_each(KeenableSearcher(), [f"q{i}" for i in range(1, 6)], label="L", dates=False)
+        )
+    assert "Published:" not in text
+    length_lines = [r.getMessage() for r in caplog.records if r.getMessage().startswith(rb.LENGTH_MARK)]
     assert length_lines == [
         f"📏 조사 글 길이: L · 원래 252,838글자 → {len(text):,}글자 (상한 15,000) · 결과 40/50개 · 결과 설명 최대 317글자"
     ]
@@ -349,13 +368,14 @@ def test_search_each_cuts_long_results_to_the_config_limit(long_keenable, caplog
 def test_search_each_leaves_short_results_exactly_as_before(short_keenable, caplog):
     with caplog.at_level(logging.INFO, logger="bot.search_queries"):
         text = asyncio.run(sq.search_each(KeenableSearcher(), ["a", "b"], label="L"))
+    # 상한 안이라 자르지 않아요. 결과마다 날짜 줄만 더해져요(F026, today를 안 줘서 '며칠 전'은 없음).
     assert text == (
         "Search query 1 of 2: a\n"
-        "1. Title 1\n   https://example.org/1\n   snippet 1\n\n"
-        "2. Title 2\n   https://example.org/2\n   snippet 2\n\n"
+        "1. Title 1\n   https://example.org/1\n   Published: 2026-09-01\n   snippet 1\n\n"
+        "2. Title 2\n   https://example.org/2\n   Published: 2026-09-01\n   snippet 2\n\n"
         "Search query 2 of 2: b\n"
-        "1. Title 1\n   https://example.org/1\n   snippet 1\n\n"
-        "2. Title 2\n   https://example.org/2\n   snippet 2"
+        "1. Title 1\n   https://example.org/1\n   Published: 2026-09-01\n   snippet 1\n\n"
+        "2. Title 2\n   https://example.org/2\n   Published: 2026-09-01\n   snippet 2"
     )
     assert f"📏 조사 글 길이: L · {len(text)}글자 그대로 (상한 {config.RESEARCH_MAX_CHARS:,})" in caplog.text
 
@@ -424,9 +444,14 @@ def test_dry_run_with_short_search_results_puts_the_same_research_as_before(shor
     assert len(prompts) == config.PREDICTIONS_PER_RESEARCH_REPORT
     queries = sq.parse_search_queries(fake_answer(llms["query_writer"].prompts[0]))
     assert len(queries) == 4
+    # 결과마다 날짜 줄(F026). '며칠 전'은 부탁 글의 'Today is'와 같은 날(실전이라 진짜 오늘, UTC)에서 세요.
+    from datetime import date, datetime, timezone
+
+    days = (datetime.now(timezone.utc).date() - date(2026, 9, 1)).days
+    dated = f"Published: 2026-09-01 ({days:,} days before today)"
     block = (
-        "1. Title 1\nhttps://example.org/1\nsnippet 1\n\n"
-        "2. Title 2\nhttps://example.org/2\nsnippet 2"
+        f"1. Title 1\nhttps://example.org/1\n{dated}\nsnippet 1\n\n"
+        f"2. Title 2\nhttps://example.org/2\n{dated}\nsnippet 2"
     )
     expected = "\n\n".join(f"Search query {n} of {len(queries)}: {q}\n{block}" for n, q in enumerate(queries, start=1))
     # 부탁 글 안에서는 템플릿 들여쓰기 정리(clean_indents)로 줄 앞 빈칸이 빠져요(전과 같음)

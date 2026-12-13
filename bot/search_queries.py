@@ -150,13 +150,20 @@ def search_count_line(label: str | None, counts: list[int | None]) -> str:
 
 
 async def search_each(
-    searcher, queries: list[str], label: str | None = None, max_chars: int | None = None
+    searcher,
+    queries: list[str],
+    label: str | None = None,
+    max_chars: int | None = None,
+    today=None,
+    dates: bool = True,
 ) -> str:
     """검색어마다 차례로 검색하고, 검색어 머리를 붙여 한 글로 이어요. 끝에 결과 수 로그 한 줄.
 
     글 전체는 max_chars(기본 bot/config.py RESEARCH_MAX_CHARS) 이하로 맞춰요(F094, bot/research_budget.py).
     결과 목록을 주는 검색기(Keenable의 invoke_results)면 결과마다 설명을 잘라 맞추고, 글만 주는 검색기면
     끝을 잘라 맞춰요. 상한 안이면 글은 전과 똑같아요. 맞춘 결과를 로그 한 줄 '📏 조사 글 길이: …'로 남겨요.
+    결과 목록이면 결과마다 주소 줄 아래에 날짜 줄을 넣어요(F026, dates=False면 안 넣음). today는 부탁 글의
+    'Today is'와 같은 순간(bot/leak_guard.py prompt_now)이고, 주면 날짜 줄에 '며칠 전'도 적어요.
     """
     groups: list = []
     counts: list[int | None] = []
@@ -170,6 +177,6 @@ async def search_each(
         groups.append((query, results))
     logger.info(search_count_line(label, counts))
     limit = config.RESEARCH_MAX_CHARS if max_chars is None else max_chars
-    fitted = fit_research(groups, limit)
+    fitted = fit_research(groups, limit, dates=dates, today=today)
     logger.info(fitted.log_line(label))
     return fitted.text

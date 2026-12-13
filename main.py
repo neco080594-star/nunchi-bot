@@ -47,7 +47,14 @@ from integrations.keenable_searcher import KeenableSearcher
 from bot import config as bot_config
 from bot.comment import ForecastPiece, ReportPiece, build_comment, log_comment, template_metadata
 from bot.cost_guard import RunCostGuard, ensure_prices_known
-from bot.leak_guard import CutoffKeenableSearcher, check_researcher_allowed, prompt_today, research_cutoff_for
+from bot import dated_summary
+from bot.leak_guard import (
+    CutoffKeenableSearcher,
+    check_researcher_allowed,
+    prompt_now,
+    prompt_today,
+    research_cutoff_for,
+)
 from bot.llm_setup import ai_model_names, choose_llms, describe_llms
 from bot import numeric_tails
 from bot.question_context import not_resolved_notice, question_context, time_left_context
@@ -288,13 +295,36 @@ class FallTemplateBot2026(ForecastBot):
                     check_researcher_allowed(query_writer)
                 queries = await make_search_queries(question, query_writer)
                 # 문제마다 '검색 결과 수' 로그 한 줄을 남겨요(F025, 시험 실행 기록의 '검색' 칸).
-                research = await search_each(searcher, queries, label=question.page_url)
+                # 결과마다 날짜 줄을 넣어요(F026, bot/result_dates.py). '며칠 전'은 부탁 글의 '오늘'과
+                # 같은 순간(채점이면 기준 날짜 바로 앞)에서 세요.
+                research = await search_each(
+                    searcher, queries, label=question.page_url, today=prompt_now(question)
+                )
             elif not researcher or researcher == "None" or researcher == "no_research":
                 research = ""
             else:
                 research = await self.get_llm("researcher", "llm").invoke(prompt)
             logger.info(f"Found Research for URL {question.page_url}:\n{research}")
             return research
+
+    async def summarize_research(self, question: MetaculusQuestion, research: str) -> str:
+        # 눈치봇(F026): 결과마다 날짜 줄이 붙은 검색 조사 글이면, 요약을 '[날짜] 소식 (주소)' 항목 목록으로 받아요
+        # (bot/dated_summary.py). 항목마다 날짜·주소가 조사 글 속 결과와 맞는지 검사하고, 어기면 한 번 더 묻고,
+        # 끝내 어기면 코드가 만든 날짜 목록을 써요. 템플릿 요약은 1~2문단이라 어느 소식이 언제 것인지 없었어요.
+        # 검색 모양이 아닌 조사 글(AI가 쓴 조사)이나 요약을 끈 경우는 템플릿 그대로예요.
+        results = dated_summary.dated_results(research) if self.enable_summarize_research else None
+        if not results:
+            return await super().summarize_research(question, research)
+        logger.info(f"Summarizing research for question: {question.page_url}")
+        summary = await dated_summary.summarize(
+            question.question_text,
+            research,
+            self.get_llm("summarizer", "llm"),
+            results=results,
+            raise_errors=self.use_research_summary_to_forecast,
+        )
+        dated_summary.log_summary(summary, question.page_url)
+        return summary.text
 
     @staticmethod
     def _get_research_prompt(

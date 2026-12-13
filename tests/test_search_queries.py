@@ -26,7 +26,7 @@ import asyncio
 import copy
 import io
 import json
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 import pytest
 from forecasting_tools import GeneralLlm
@@ -450,10 +450,12 @@ def test_keenable_research_for_the_binary_fake_question_by_hand(keenable_request
     bot, _ = _bot()
     research = asyncio.run(bot.run_research(load_fixture_question("binary")))
     assert [r["query"] for r in keenable_requests] == BINARY_FAKE_QUERIES
+    days = (datetime.now(UTC).date() - date(2026, 9, 1)).days
     assert research.startswith(
         "Search query 1 of 4: Will the fictional city of Nunchiville latest news\n"
         "1. Result about Will the fictional city of Nunchiville latest news\n"
         "   https://example.org/1\n"
+        f"   Published: 2026-09-01 ({days:,} days before today)\n"  # 날짜 줄 (F026)
         "   snippet\n"
         "\n"
         "Search query 2 of 4: Will the fictional city of Nunchiville official data\n"
