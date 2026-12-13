@@ -1,11 +1,11 @@
 # 시험 실행 결과
 
-- 실행 시작: 2026-12-13 10:27 KST (2026-12-13 01:27 UTC)
-- 요약 작성: 2026-12-13 10:29 KST (2026-12-13 01:29 UTC)
-- 커밋: abad447f8a9b2f7cc2b551e4c63226a2fb32af49
-- 커밋 메시지: F026 통과: 검색 결과마다 날짜 줄을 넣고 조사 요약을 '[날짜] 소식 (주소)' 항목으로 받음. Keenable은 결과마다 발행·가져온 날짜를 주는데 템플릿 글 모양이 버려서 예측 AI가 석 달 전 기사와 어제 기사를 구별 못 했고 요약도 날짜 없는 문단이었기 때문. 날짜 줄 'Published: 2026-10-28 (46 days before today)'(발행 없으면 page fetched, 없으면 no date, 며칠 전은 부탁 글 오늘·채점이면 기준 날짜, bot/result_dates.py), 요약은 항목마다 날짜·주소·날짜-주소 맞음을 코드가 검사해 어기면 한 번 더 묻고 끝내 어기면 코드가 만든 날짜 목록(bot/dated_summary.py), 댓글 출처 줄 앞 날짜, 로그 '🗓️ 조사 요약 날짜' 한 줄. 상한 15,000은 그대로라 실제 결과 50개 기준 설명 최대 373→311글자. 새 시험 86개, 고장 39가지 모두 잡음, 진짜 Keenable 결과 82개 모두 날짜 줄, 따로 만든 점검 통과(틀린 복사본 12가지 잡음), 파이썬 3.11 같음, 시험 1417개 통과. 실제 Haiku가 날짜 규칙을 따르는지 보려고 [test]
+- 실행 시작: 2026-12-13 13:20 KST (2026-12-13 04:20 UTC)
+- 요약 작성: 2026-12-13 13:23 KST (2026-12-13 04:23 UTC)
+- 커밋: 08a617724d11097e3dea1fec38be9b57e9639fa7
+- 커밋 메시지: F027 통과: 조사 뒤·예측 전에 기준 확률 단계를 넣음. 설계서 4장 조사는 기준 확률(비슷한 과거 사례 빈도)을 찾으라는데 묻는 곳이 없어 예측 AI가 이번 일 사정부터 봤기 때문. 기준 확률 AI(base_rate, Claude면 Sonnet)가 문제 덩어리·남은 기간·아직 안 끝났음·조사 글을 보고 네 칸(Reference class / Past cases / Base rate / Why it may not fit)을 씀, Base rate는 유형별(예/아니오 퍼센트, 객관식 선택지별, 숫자 보통 범위, 날짜 보통 기간, 못 찾으면 unknown), 오늘 전 사례만·기억은 from memory. 코드가 네 칸·퍼센트·2,500글자를 검사해 어기면 한 번 더 묻고 끝내 어기면 '기준 확률 없음'만 붙이고 예측은 계속(bot/base_rate.py). 조사 글 끝 'BASE RATE STEP' 칸으로 예측 5번이 읽고, 요약은 칸을 떼고, 댓글은 조사 칸 끝 '### Base rate (outside view)'에 그대로, 채점이면 검색 AI 막기, 로그 '📚 기준 확률' 한 줄. 새 시험 63개(연결 없으면 봇 시험 7개 실패), 건식 4문제 모두 칸 채움, 따로 만든 점검 예측 부탁 글 20개 모두 채움·틀린 복사본 10가지 잡음, 문제당 호출 17→18번, 비용 약 +0.017달러(추정), 시험 1480개 통과. 실제 Sonnet이 네 칸 모양을 지키는지 보려고 [test]
 - 결과: success
-- 걸린 시간(초): 112
+- 걸린 시간(초): 141
 - 없는 키: 없음
 
 ## 결과 요약
@@ -14,7 +14,7 @@
 - 성공한 예측: 3건 (시험 구역에 제출함)
 - 실패한 문제: 0건
 - 작은 오류가 붙은 예측: 0건
-- 이번 실행 AI 비용: $0.7710
+- 이번 실행 AI 비용: $0.9613
 - 비용 상한으로 건너뛴 문제: 6개
 
 ## 검색 (F025)
@@ -27,11 +27,11 @@
 
 ## 해설 댓글 (F095)
 
-- 한 줄 판정: 해설 댓글 3개 · 차례 맞음 3개 · 상한 넘음 0개 · 'Failed to get first rationale' 0번 · 가장 긴 댓글 20,830글자 (상한 50,000)
+- 한 줄 판정: 해설 댓글 3개 · 차례 맞음 3개 · 상한 넘음 0개 · 'Failed to get first rationale' 0번 · 가장 긴 댓글 21,372글자 (상한 50,000)
 
-- https://www.metaculus.com/questions/46224 · 20,830글자 (상한 50,000) · 차례 맞음 · 예측 추론 5개 · 조사 칸: 검색어 5개·출처 25/25개
-- https://www.metaculus.com/questions/46223 · 17,200글자 (상한 50,000) · 차례 맞음 · 예측 추론 5개 · 조사 칸: 검색어 5개·출처 25/25개
-- https://www.metaculus.com/questions/45517 · 18,311글자 (상한 50,000) · 차례 맞음 · 예측 추론 5개 · 조사 칸: 검색어 4개·출처 28/28개
+- https://www.metaculus.com/questions/46224 · 21,372글자 (상한 50,000) · 차례 맞음 · 예측 추론 5개 · 조사 칸: 검색어 5개·출처 25/25개
+- https://www.metaculus.com/questions/46223 · 18,956글자 (상한 50,000) · 차례 맞음 · 예측 추론 5개 · 조사 칸: 검색어 5개·출처 25/25개
+- https://www.metaculus.com/questions/45517 · 18,980글자 (상한 50,000) · 차례 맞음 · 예측 추론 5개 · 조사 칸: 검색어 4개·출처 28/28개
 
 ## 문제별 요약 (예측 3줄, 실패 0줄, 건너뜀 6줄)
 
@@ -39,9 +39,9 @@
 
 | 번호 | 유형 | 상태 | 최종 예측 | 비용 | 제목 |
 | --- | --- | --- | --- | --- | --- |
-| [46224](https://www.metaculus.com/questions/46224/) | 숫자 | 제출함 | 10%=7.69818e+06, 20%=7.87517e+06, 40%=8.02805e+06, 60%=8.15186e+06, 80%=8.32e+06, 90%=8.485e+06 | $0.271 | What will net outlays by the US government be in millions of… |
-| [46223](https://www.metaculus.com/questions/46223/) | 객관식 | 제출함 | Democratic Party 60.2%, Republican Party 38.3%, Other 1.5% | $0.218 | Which party's nominee will win the 2028 US presidential elec… |
-| [45517](https://www.metaculus.com/questions/45517/) | 단계형 | 제출함 | 10%=0.095, 20%=0.108478, 40%=0.15, 60%=0.191667, 80%=0.271923, 90%=0.362097 | $0.281 | What will the average new forecasters per day be on this que… |
+| [46224](https://www.metaculus.com/questions/46224/) | 숫자 | 제출함 | 10%=7.75e+06, 20%=7.914e+06, 40%=8.05e+06, 60%=8.14e+06, 80%=8.32e+06, 90%=8.464e+06 | $0.364 | What will net outlays by the US government be in millions of… |
+| [46223](https://www.metaculus.com/questions/46223/) | 객관식 | 제출함 | Democratic Party 65.8%, Republican Party 33.2%, Other 1.0% | $0.276 | Which party's nominee will win the 2028 US presidential elec… |
+| [45517](https://www.metaculus.com/questions/45517/) | 단계형 | 제출함 | 10%=0.178846, 20%=0.22875, 40%=0.289545, 60%=0.341154, 80%=0.421923, 90%=0.511667 | $0.322 | What will the average new forecasters per day be on this que… |
 | [43327](https://www.metaculus.com/questions/43327/) | - | 건너뜀 (비용 상한) | - | - | - |
 | [43325](https://www.metaculus.com/questions/43325/) | - | 건너뜀 (비용 상한) | - | - | - |
 | [43324](https://www.metaculus.com/questions/43324/) | - | 건너뜀 (비용 상한) | - | - | - |
@@ -52,17 +52,16 @@
 ## 로그 끝부분 (최대 150줄)
 
 ```
-(a) Time left: about 694 days until forecasting closes (2028-11-06), and about 696 days until scheduled resolution. The outcome should be known on or shortly after Election Day, November 7, 2028.
 
-(b) Status quo: the Republican Party currently holds the White House, so the literal status quo is a Republican win. But the political environment has shifted toward Democrats. Republicans lost both chambers in the 2026 midterms. Trump's approval is at record lows of roughly 32–35%. Generic 2028 polls show Democrats leading by double digits in some surveys. Most Americans expect a Democrat to win. Forecast models give Democrats about 66–70%.
+(b) Status quo: the current trajectory points to a Democratic win. Trump's approval is about 35%, and Democrats lead the generic 2028 ballot by about 12 points in Emerson polling. Prediction markets put the Democratic Party at about 67%. Voters in the Politico poll also expect a Democrat to win. The incumbent party has held the White House in only 1 of 8 open-seat elections since 1952, the reference-class figure the base rate step supplied.
 
-(c) Unexpected-outcome scenario: Democrats nominate a polarizing candidate, or the economy recovers and a Rubio-style Republican runs as a fresh face. Voters then treat the race as a referendum on the Democratic nominee, and Republicans win narrowly in the Electoral College. A different upset would be a major crisis, such as a disrupted election or an independent winning, which would resolve as Other. That is very unlikely.
+(c) Unexpected-outcome scenario: the Democrats nominate a divisive or weak candidate after a messy primary, and the economy recovers by 2028. Alternatively, an external shock helps the GOP, or Vance or Rubio runs as a fresh face distanced from Trump. Voters have swung back and forth between the parties, so a 12-point lead two years out is not decisive. "Other" could also happen if the election were not held or an independent won, but that is very unlikely.
 
-Reasoning: the incumbent party usually faces a penalty after a deeply unpopular president. Two years is a long time, though, and early polls are weak predictors. Markets would probably price Democrats around 55–60%. Historically, parties rarely hold the White House for three consecutive terms, which favors Democrats. I weigh the early polling and the three-term fatigue pattern against the large uncertainty, and settle on Democrats at about 62%.
+The market's 67% looks a bit low given the polling and the base rate. Markets usually carry some Republican structural-advantage priors and long-shot bias. Polls this far out are weakly predictive, and the 2026 midterm results are not yet known to me, though the signals look strongly anti-Trump. I settle at about 68–70% for the Democrats, which sits between the market and the base rate.
 
-Option_A: 0.62
-Option_B: 0.372
-Option_C: 0.008
+Option_A: 0.69
+Option_B: 0.30
+Option_C: 0.01
 
 -------------------------------------------------------------------------------------------
 
@@ -73,95 +72,96 @@ Errors: []
 # SUMMARY
 *Question*: What will the average new forecasters per day be on this question before this question closes?
 *Final Prediction*: Probability distribution:
-- 10.00% chance of value below 0.095
-- 20.00% chance of value below 0.108478
-- 40.00% chance of value below 0.15
-- 60.00% chance of value below 0.191667
-- 80.00% chance of value below 0.271923
-- 90.00% chance of value below 0.362097
-*Total Cost*: $0.2811 (estimated)
-*Time Spent*: 0.43 minutes
-*LLMs*: `{'default': {'original_model': 'anthropic/claude-sonnet-5-5', 'allowed_tries': 2, 'model': 'anthropic/claude-sonnet-5-5', 'temperature': 0.3, 'timeout': 120}, 'researcher': 'keenable', 'summarizer': {'original_model': 'anthropic/claude-haiku-5-5', 'allowed_tries': 2, 'model': 'anthropic/claude-haiku-5-5', 'temperature': 0.3, 'timeout': 120}, 'parser': {'original_model': 'anthropic/claude-haiku-5-5', 'allowed_tries': 2, 'model': 'anthropic/claude-haiku-5-5', 'temperature': 0.3, 'timeout': 120}, 'query_writer': {'original_model': 'anthropic/claude-haiku-5-5', 'allowed_tries': 2, 'model': 'anthropic/claude-haiku-5-5', 'temperature': 0.3, 'timeout': 120}}`
+- 10.00% chance of value below 0.178846
+- 20.00% chance of value below 0.22875
+- 40.00% chance of value below 0.289545
+- 60.00% chance of value below 0.341154
+- 80.00% chance of value below 0.421923
+- 90.00% chance of value below 0.511667
+*Total Cost*: $0.3218 (estimated)
+*Time Spent*: 0.54 minutes
+*LLMs*: `{'default': {'original_model': 'anthropic/claude-sonnet-5-5', 'allowed_tries': 2, 'model': 'anthropic/claude-sonnet-5-5', 'temperature': 0.3, 'timeout': 120}, 'researcher': 'keenable', 'summarizer': {'original_model': 'anthropic/claude-haiku-5-5', 'allowed_tries': 2, 'model': 'anthropic/claude-haiku-5-5', 'temperature': 0.3, 'timeout': 120}, 'parser': {'original_model': 'anthropic/claude-haiku-5-5', 'allowed_tries': 2, 'model': 'anthropic/claude-haiku-5-5', 'temperature': 0.3, 'timeout': 120}, 'query_writer': {'original_model': 'anthropic/claude-haiku-5-5', 'allowed_tries': 2, 'model': 'anthropic/claude-haiku-5-5', 'temperature': 0.3, 'timeout': 120}, 'base_rate': {'original_model': 'anthropic/claude-sonnet-5-5', 'allowed_tries': 2, 'model': 'anthropic/claude-sonnet-5-5', 'temperature': 0.3, 'timeout': 120}}`
 *Bot Name*: FallTemplateBot2026
 
 ## Report 1 Summary
 ### Forecasts
 *Forecaster 1*: Probability distribution:
-- 10.00% chance of value below 0.105
-- 20.00% chance of value below 0.145
-- 40.00% chance of value below 0.21
-- 60.00% chance of value below 0.27
-- 80.00% chance of value below 0.37
-- 90.00% chance of value below 0.48
+- 10.00% chance of value below 0.18
+- 20.00% chance of value below 0.23
+- 40.00% chance of value below 0.29
+- 60.00% chance of value below 0.34
+- 80.00% chance of value below 0.42
+- 90.00% chance of value below 0.51
 *Forecaster 2*: Probability distribution:
-- 10.00% chance of value below 0.07
-- 20.00% chance of value below 0.09
-- 40.00% chance of value below 0.13
-- 60.00% chance of value below 0.17
-- 80.00% chance of value below 0.25
-- 90.00% chance of value below 0.35
+- 10.00% chance of value below 0.2
+- 20.00% chance of value below 0.25
+- 40.00% chance of value below 0.31
+- 60.00% chance of value below 0.36
+- 80.00% chance of value below 0.44
+- 90.00% chance of value below 0.54
 *Forecaster 3*: Probability distribution:
-- 10.00% chance of value below 0.08
-- 20.00% chance of value below 0.11
-- 40.00% chance of value below 0.15
-- 60.00% chance of value below 0.19
-- 80.00% chance of value below 0.27
-- 90.00% chance of value below 0.36
+- 10.00% chance of value below 0.17
+- 20.00% chance of value below 0.22
+- 40.00% chance of value below 0.28
+- 60.00% chance of value below 0.33
+- 80.00% chance of value below 0.41
+- 90.00% chance of value below 0.5
 *Forecaster 4*: Probability distribution:
-- 10.00% chance of value below 0.09
-- 20.00% chance of value below 0.125
-- 40.00% chance of value below 0.185
-- 60.00% chance of value below 0.25
-- 80.00% chance of value below 0.36
-- 90.00% chance of value below 0.48
+- 10.00% chance of value below 0.17
+- 20.00% chance of value below 0.22
+- 40.00% chance of value below 0.28
+- 60.00% chance of value below 0.34
+- 80.00% chance of value below 0.43
+- 90.00% chance of value below 0.53
 *Forecaster 5*: Probability distribution:
-- 10.00% chance of value below 0.06
-- 20.00% chance of value below 0.083
-- 40.00% chance of value below 0.115
-- 60.00% chance of value below 0.155
-- 80.00% chance of value below 0.24
-- 90.00% chance of value below 0.35
+- 10.00% chance of value below 0.18
+- 20.00% chance of value below 0.23
+- 40.00% chance of value below 0.29
+- 60.00% chance of value below 0.34
+- 80.00% chance of value below 0.41
+- 90.00% chance of value below 0.49
 
 ### Research Summary
-- [2026-12-10] Metaculus reported that its best human Pro Forecasters beat the best AI bots by 0.26 points per question in the FutureEval Summer 2026 results, after the gap had shrunk from 20 points in mid-2025. (https://metaculus.substack.com/p/for-the-second-season-running-we)
-- [2026-12-03] JetBrains reported that its AI Outlook forecasting challenge on Metaculus drew forecasts from contributors who also completed a research questionnaire, and named tdeeno as first place with 529 points. (https://blog.jetbrains.com/research/2026/12/forecasting-ai-swe)
-- [2026-12-02] Metaculus introduced Autocast, its AI forecasting agent, to the public, noting that nearly 5 million predictions had been made on its platform over the last decade. (https://metaculus.substack.com/p/autocast-ai-forecaster)
-- [2026-10-13] Metaculus opened early access to Autocast, offering 5 free forecasts on signup. (https://metaculus.com/notebooks/46097/autocast-early-access)
-- [2026-09-14] Metaculus announced the Fall 2026 FutureEval Bot Tournament, which pits baseline LLMs, custom bots, and human forecasters against each other. (https://fm-prod.effectivealtruism.org/posts/hrJrsgMCwsdBuAqgQ/announcing-fall-2026-futureeval-bot-tournament)
-- [2026-07-08] Metaculus launched the 26Q3 Market Pulse Challenge, with a $7,500 prize pool and 12 question groups, with the first round ending July 13. (https://metaculus.com/notebooks/44533/the-market-pulse-challenge-26q3-is-live)
-- [2026-05-02] Metaculus announced the Summer 2026 FutureEval Bot Tournament, part of its broader benchmark of AI forecasting accuracy. (https://lesswrong.com/posts/E7wxQnBvYxgB3rTTk/announcing-metaculus-summer-2026-futureeval-bot-tournament)
-- [2026-03-24] Forbes reported that high-volume platforms like Polymarket and Kalshi have overshadowed newer forecasting platforms that reject gambling. (https://forbes.com/sites/charliefink/2026/03/24/ai-turns-polls-prediction-markets-into-a-new-battleground)
-- [2026-03-04] An oddsreference profile described Metaculus as a community of over 20,000 forecasters submitting probability estimates on structured questions. (https://oddsreference.com/predictions/platforms/metaculus)
-- [2026-02-18] Metaculus launched FutureEval, a benchmark that tracks how AI models perform at predicting real-world events against elite human forecasters. (https://globenewswire.com/news-release/2026/02/18/3239902/0/en/metaculus-launches-futureeval-to-track-ai-forecasting-accuracy.html)
-- [fetched 2026-12-04] Metaculus's Summer 2026 Cup had 885 forecasters make 88,558 forecasts on 58 questions. (https://metaculus.com/questions/45734)
+- [2026-12-04] Metaculus launched Autocast, an AI forecasting tool that uses several leading AI models to answer plain-English questions. (https://mlq.ai/news/new-metaculus-ai-forecaster-puts-odds-of-a-major-us-cyberattack-at-54)
+- [2026-12-04] Metaculus opened Autocast to the public on December 2, assigning a 54% chance of a severe US cyberattack by 2031. (https://chipdispatch.com/articles/metaculus-autocast-assigns-54-odds-of-major-us-cyberattack)
+- [2026-12-03] Metaculus released Autocast, an AI forecasting agent that generates predictions on arbitrary questions by querying frontier models. (https://ascii.co.uk/news/article/news-20261203-6341161c/metaculus-launches-autocast-ai-forecasting-agent-for-public-)
+- [2026-12-02] Metaculus announced Autocast, its AI forecasting agent, which refines plain-English questions into resolvable ones and produces forecasts with reasoning and sources. (https://x.com/metaculus/status/2128181328344396280)
+- [2026-09-18] The Summer 2026 Metaculus Cup concluded with 885 forecasters making 88,558 forecasts on 58 questions. (https://metaculus.com/notebooks/45734/announcing-the-metaculus-cup-summer-2026-winners)
+- [2026-05-01] Metaculus announced the Summer 2026 FutureEval Bot Tournament, a bot-only competition to benchmark AI forecasting. (https://metaculus.com/notebooks/43340/summer-futureeval-announcement)
+- [2026-03-24] Forbes reported that newer forecasting platforms rejecting gambling are treating prediction as a test of reasoning and calibration, though high-volume platforms like Polymarket and Kalshi attract more attention. (https://forbes.com/sites/charliefink/2026/03/24/ai-turns-polls-prediction-markets-into-a-new-battleground?ss=ai)
+- [2026-03-04] Oddsreference describes Metaculus as a reputation-based forecasting platform with over 20,000 forecasters that operates without real-money trading. (https://oddsreference.com/predictions/platforms/metaculus)
+- [2026-02-18] Metaculus launched FutureEval, a benchmark comparing how accurately AI models predict real-world events against elite human forecasters. (https://metaculus.com/notebooks/42225/futureeval-measures-the-forecasting-accuracy-of-ai)
+- [2026-01-07] The Metaculus Cup Spring 2026 launched, releasing a few questions each week on current events and forecasting challenges. (https://metaculus.com/notebooks/41477/spring-2026-cup-announcement)
+- [2025-05-11] A Reddit post said a Metaculus tournament brought in about 3-4k new users, many of them university students. (https://reddit.com/r/singularity/comments/1kkaxry/metaculus_agi_prediction_up_by_4_years_now_2034)
+- [fetched 2026-12-06] The Metaculus bot testing area page lists a current estimate of 0.352 forecasters for this question. (https://metaculus.com/tournament/bot-testing-area)
 
 
 <<<<<<<<<<<<<<<<<<<< First Rationale >>>>>>>>>>>>>>>>>>>>>
 ## R1: Forecaster 1 Reasoning
-**(a) Time left:** The question closes in 632 days (2028-09-05), and resolution follows one day later. The outcome is not known until then.
+**(a) Time left:** The question closes in 632 days, on 2028-09-05, and resolves a day later. It is open for 730 days in total.
 
-**(b) Outcome if nothing changed:** The result is the number of forecasters on the close date divided by about 730 days open. If the forecaster count stayed at its current level, which I can't see, the value would be small. A count of 100 to 200 gives about 0.14 to 0.27.
+**(b) Outcome if nothing changed:** The community estimates on the visible versions are 0.327 and 0.352. That implies about 240–257 forecasters by close. These are community predictions, not actual counts.
 
-**(c) Outcome if the current trend continued:** This looks like a "meta" question aimed at bots. Many bots forecast soon after a question opens, and later additions come slowly. The count probably ends at roughly 100 to 300. That gives about 0.14 to 0.41 per day, with a central guess near 180 forecasters, or about 0.25.
+**(c) Outcome if the current trend continued:** The Summer 2026 version ended near 156 forecasters, which is about 0.21 per day over 730 days. The Fall FutureEval bot tournament runs until January 2027 and probably brings in more bots, so I expect a final count of roughly 200–300. That gives about 0.27–0.41 per day. After the tournament ends, new forecasters should arrive only slowly.
 
-**(d) Expectations of experts and markets:** There are no markets for this. The question creator's range is 0.1 to 0.8, which implies 73 to 584 forecasters. Metaculus activity is growing: the Summer 2026 Cup drew 885 forecasters, and the FutureEval bot tournaments run each season. But a niche question like this draws only a small fraction of that.
+**(d) Expectations of experts and markets:** The community estimate is about 0.33–0.35. The question creator bounds the answer between 0.1 and 0.8. The base-rate step centers it at 0.25–0.35.
 
-**(e) Low scenario:** Bots and humans mostly ignore the question after the first weeks. Bot tournaments move on to new questions, and the count ends below 70, which gives under 0.1.
+**(e) Unexpected low outcome:** The bot tournament draws fewer bots than expected, and almost nobody finds the question afterward. The count stalls near 100, giving about 0.14 per day. Another route is a platform change that prunes or reclassifies forecaster counts.
 
-**(f) High scenario:** The question is added to a bot-tournament benchmark or a bot template. Hundreds of bots forecast it across successive seasons, and the count passes 600, which gives over 0.8.
+**(f) Unexpected high outcome:** A new bot contest, an Autocast-driven promotion, or a wave of sign-ups from a large tournament pushes the count above 500. That gives about 0.7 per day or more.
 
-Probability below 0.1 forecasters: 7%
-Percentile 1: 0.05
-Percentile 5: 0.08
-Percentile 10: 0.105
-Percentile 20: 0.145
-Percentile 40: 0.21
-Percentile 60: 0.27
-Percentile 80: 0.37
-Percentile 90: 0.48
+Probability below 0.1 forecasters: 1%
+Percentile 1: 0.09
+Percentile 5: 0.14
+Percentile 10: 0.18
+Percentile 20: 0.23
+Percentile 40: 0.29
+Percentile 60: 0.34
+Percentile 80: 0.42
+Percentile 90: 0.51
 Percentile 95: 0.6
-Percentile 99: 0.9
-Probability above 0.8 forecasters: 2%
+Percentile 99: 0.85
+Probability above 0.8 forecasters: 1.5%
 
 -------------------------------------------------------------------------------------------
 
@@ -171,9 +171,9 @@ Bot: FallTemplateBot2026
 ✅ URL: https://www.metaculus.com/questions/45517 | Minor Errors: 0
 
 Stats for passing reports:
-Total cost estimated: $0.77103
-Average cost per question: $0.25701
-Average time spent per question: 0.4172 minutes
+Total cost estimated: $0.96125
+Average cost per question: $0.32042
+Average time spent per question: 0.5747 minutes
 Note: LLM costs are calculated via litellm, and models or search tools not supported by litellm will not be tracked. See what is supported here: https://models.litellm.ai/. 
 ----------------------------------------------------------------------------------------------------
 
@@ -193,7 +193,7 @@ Note: LLM costs are calculated via litellm, and models or search tools not suppo
 ================================================================================
 
 ================================================================================
-💰 이번 실행 AI 비용: $0.7710 (한 번 상한 $1.00, 한 달 목표 $60)
+💰 이번 실행 AI 비용: $0.9613 (한 번 상한 $1.00, 한 달 목표 $60)
 ⏭️  비용 상한으로 건너뛴 문제 6개:
   - https://www.metaculus.com/questions/43327
   - https://www.metaculus.com/questions/43325
