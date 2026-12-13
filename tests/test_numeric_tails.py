@@ -440,7 +440,7 @@ def test_upper_outside_thirty_percent_is_posted():
     _assert_metaculus_ok(posted, question_46224())
 
 
-# ---- 다섯 예측이 서로 다를 때: 칸마다 중앙값 ------------------------------------------------------
+# ---- 다섯 예측이 서로 다를 때: 칸마다 합치기(F030부터 기본 평균, 설정 "median"이면 F096 때 중앙값) ----------
 
 
 def _shifted_answer(shift: float) -> str:
@@ -455,8 +455,11 @@ def _shifted_answer(shift: float) -> str:
 SHIFTS = [-600_000, -100_000, 0, 150_000, 700_000]  # 평균(+30,000)과 중앙값(0)이 달라요
 
 
-def test_aggregate_is_pointwise_median_of_what_each_forecast_meant():
-    # 예측마다 봇이 뜻한 누적 분포(점 사이 직선)를 따로 계산해, 칸마다 다섯 개의 중앙값과 제출 분포를 비교해요.
+@pytest.mark.parametrize("method, combine", [("median", np.median), ("mean", np.mean)])
+def test_aggregate_is_pointwise_combination_of_what_each_forecast_meant(monkeypatch, method, combine):
+    # 예측마다 봇이 뜻한 누적 분포(점 사이 직선)를 따로 계산해, 칸마다 다섯 개를 합친 값과 제출 분포를 비교해요.
+    # F096 때는 중앙값만 봤어요. F030부터 기본이 평균이라 두 방식 모두 '정리 한 번 뒤 목표 그대로'인지 봐요.
+    monkeypatch.setattr(config, "NUMERIC_AGGREGATION", method)
     answers = [_shifted_answer(s) for s in SHIFTS]
     report, _ = _run_bot(question_46224(), answers)
     posted = _posted(report)
@@ -467,11 +470,11 @@ def test_aggregate_is_pointwise_median_of_what_each_forecast_meant():
         px = [LOW] + [st[p] for p in sorted(st)] + [HIGH]
         py = [0.0] + [p / 100 for p in sorted(st)] + [1.0]
         meant.append(np.interp(xs, px, py))
-    median = np.median(np.array(meant), axis=0)
+    expected = combine(np.array(meant), axis=0)
     heights = np.array([p.percentile for p in posted])
-    middle = (median >= 0.05) & (median <= 0.95)  # Metaculus 최소 확률이 안 닿는 곳
-    assert middle.sum() > 40  # 약 735만~880만, 48칸
-    assert float(np.max(np.abs(heights[middle] - median[middle]))) < 1e-6
+    middle = (expected >= 0.05) & (expected <= 0.95)  # Metaculus 최소 확률이 안 닿는 곳
+    assert middle.sum() > 40  # 중앙값: 약 735만~880만 48칸, 평균은 더 넓어요
+    assert float(np.max(np.abs(heights[middle] - expected[middle]))) < 1e-6
     _assert_shown_is_posted(report)
 
 

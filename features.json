@@ -300,7 +300,7 @@
       "needs": "workspace",
       "description": "여러 번 예측해서 예/아니오는 중앙값, 숫자형은 분포 평균을 쓴다",
       "test": "가짜 예측 5개로 합친 값이 기대값과 일치",
-      "passes": false
+      "passes": true
     },
     {
       "id": "F031",

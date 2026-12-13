@@ -13,10 +13,13 @@
 2. 예측 하나(forecast_distribution): 봇이 말한 백분위 + 경계 밖 확률 점(tail_knots)으로 분포를 만들어요.
    경계 밖 확률이 백분위와 어긋나면 백분위가 먼저예요(경계 점을 이웃 백분위 사이로 맞춤). 경계 밖 줄이 없으면
    템플릿과 똑같아요.
-3. 합치기(faithful_aggregate): 다섯 예측의 '봇이 뜻한 누적 분포'(정리 전, 템플릿 _get_cdf_at) 중앙값을 목표로 잡고,
-   제출 정리를 한 번 거친 뒤에도 목표와 같게 나오도록 미리 맞춘 값을 넘겨요. 결과는 정리가 끝난 분포라 다시 정리하지
-   않아요(standardize_cdf=False). 그래서 댓글·기록에 보이는 최종 예측 = 실제로 올라가는 값이에요.
+3. 합치기(faithful_aggregate): 다섯 예측의 '봇이 뜻한 누적 분포'(정리 전, 템플릿 _get_cdf_at)를 칸별로 합친 것을
+   목표로 잡고, 제출 정리를 한 번 거친 뒤에도 목표와 같게 나오도록 미리 맞춘 값을 넘겨요. 결과는 정리가 끝난 분포라 다시
+   정리하지 않아요(standardize_cdf=False). 그래서 댓글·기록에 보이는 최종 예측 = 실제로 올라가는 값이에요.
    Metaculus 최소 규칙 때문에 맞출 수 없는 곳(봇이 0%라고 한 곳 등)은 규칙이 허락하는 가장 작은 값이 돼요.
+   숫자형·단계형의 칸별 합치기는 F030부터 평균(분포 평균, config.NUMERIC_AGGREGATION = "mean")이에요. F096 때는 중앙값이었고
+   설정을 "median"으로 두면 그대로 돌아가요. 날짜형은 중앙값 그대로예요(config.DATE_AGGREGATION, F091 시험 조건).
+   맞춤이 실패하면 템플릿 길(simple_aggregate)로 같은 방식을 써요.
 
 봇의 예측 값을 바꾸는 게 아니라, 봇이 말한 분포를 제출 형식으로 옮길 때 생기던 밀림을 없애는 일이에요(10조).
 
@@ -428,10 +431,36 @@ def _standardized(heights, values, keep, question) -> np.ndarray:
     return np.array([p.percentile for p in cdf])
 
 
+# 칸별로 합치는 방식(F030). 평균 = 분포 평균(섞은 분포), 중앙값 = F096·F091까지.
+# 숫자형·단계형은 config.NUMERIC_AGGREGATION, 날짜형은 config.DATE_AGGREGATION을 따라요.
+AGGREGATION_METHODS = {"mean": np.mean, "median": np.median}
+_METHOD_WORDS = {"mean": "평균", "median": "중앙값"}
+
+
+def aggregation_method(question) -> str:
+    """이 문제에 설정된 합치기 방식 이름. 모르는 값이면 조용히 다른 방식으로 넘어가지 않고 멈춰요."""
+    name = "DATE_AGGREGATION" if is_date_question(question) else "NUMERIC_AGGREGATION"
+    method = getattr(config, name)
+    if method not in AGGREGATION_METHODS:
+        raise ValueError(f"{name}은 {', '.join(AGGREGATION_METHODS)} 중 하나여야 해요: {method!r}")
+    return method
+
+
+def method_word(question) -> str:
+    """로그에 쓰는 한국어 이름: '평균' 또는 '중앙값'."""
+    return _METHOD_WORDS[aggregation_method(question)]
+
+
+def combine_heights(rows, question) -> np.ndarray:
+    """예측마다의 칸 높이(줄 = 예측 하나)를 칸별로 합쳐요(F030). 누적 분포는 칸마다 평균·중앙값을 내도 차례가 지켜져요."""
+    return AGGREGATION_METHODS[aggregation_method(question)](np.asarray(rows, dtype=float), axis=0)
+
+
 def faithful_aggregate(predictions: list[NumericDistribution], question) -> tuple[NumericDistribution, np.ndarray]:
     """다섯 예측을 합쳐 제출할 분포를 만들어요. (분포, 목표 칸 높이)를 돌려줘요.
 
-    목표 = 예측마다 '봇이 뜻한 누적 분포'(정리 전)의 칸별 중앙값(템플릿 합치기와 같은 '중앙값' 방식).
+    목표 = 예측마다 '봇이 뜻한 누적 분포'(정리 전)를 칸별로 합친 것. 숫자형·단계형은 평균(F030), 날짜형은 중앙값(F091),
+    설정(NUMERIC_AGGREGATION, DATE_AGGREGATION)으로 바꿀 수 있어요.
     정리를 한 번 거친 결과가 목표와 같아지게 정리 전 값을 되풀이해서 맞추고, 정리된 결과를 그대로 제출해요.
     """
     if not predictions:
@@ -439,9 +468,7 @@ def faithful_aggregate(predictions: list[NumericDistribution], question) -> tupl
     _, locations = _grid(question)
     first = predictions[0]
     values = [first._cdf_location_to_nominal_location(loc) for loc in locations]
-    target = np.median(
-        np.array([[p._get_cdf_at(loc) for loc in locations] for p in predictions]), axis=0
-    )
+    target = combine_heights([[p._get_cdf_at(loc) for loc in locations] for p in predictions], question)
     keep = _declared_mask(values, question)
 
     before = _feasible(target, question)
@@ -465,6 +492,22 @@ def faithful_aggregate(predictions: list[NumericDistribution], question) -> tupl
     # 정리가 끝난 분포라 다시 정리하지 않아요. 그래도 실제로 나갈 값이 Metaculus 규칙을 지키는지 한 번 더 봐요.
     _check_submittable(final.get_cdf(), question)
     return final, target
+
+
+def simple_aggregate(predictions: list[NumericDistribution], question) -> NumericDistribution:
+    """맞춤 합치기가 실패했을 때 쓰는 템플릿 길(NumericReport.aggregate_predictions와 같음): 예측마다 정리된 칸 높이를
+    칸별로 합치고 템플릿이 한 번 더 정리해요. 칸별 중앙값 자리만 설정한 방식(숫자형·단계형은 F030부터 평균)을 써요.
+    설정이 "median"이면(날짜형 기본) 템플릿과 똑같아요."""
+    if not predictions:
+        raise ValueError("합칠 예측이 없어요")
+    cdfs = [p.get_cdf() for p in predictions]
+    xs = [point.value for point in cdfs[0]]
+    for cdf in cdfs:
+        if [point.value for point in cdf] != xs:
+            raise ValueError("예측마다 칸 자리가 달라요")
+    heights = combine_heights([[point.percentile for point in cdf] for cdf in cdfs], question)
+    merged = [Percentile(value=x, percentile=float(h)) for x, h in zip(xs, heights)]
+    return NumericDistribution.from_question(merged, question)
 
 
 def _check_submittable(cdf: list[Percentile], question) -> None:
@@ -524,6 +567,7 @@ def summary_line(question, prediction_count: int, final: NumericDistribution, ta
     )
     gap = float(np.max(np.abs(heights - target))) * 100
     rule = f"봇 목표와 가장 큰 차이 {gap:.2f}%p (Metaculus 최소 확률 규칙 때문)"
+    combined = f"예측 {prediction_count}개 칸별 {method_word(question)}으로 합침"
     if is_date_question(question):
         today = today_value(question)
         lower, upper = _bound_values(question)
@@ -532,10 +576,10 @@ def summary_line(question, prediction_count: int, final: NumericDistribution, ta
         else:
             past = f"{float(np.interp(min(today, upper), values, heights)) * 100:.2f}%"
         return (
-            f"📐 날짜 분포(F091): {question.page_url} · 예측 {prediction_count}개 · 오늘({_date_text(today)}) 앞 {past} · "
+            f"📐 날짜 분포(F091): {question.page_url} · {combined} · 오늘({_date_text(today)}) 앞 {past} · "
             f"경계 밖 앞 {below} · 뒤 {above} · {points} · {rule}"
         )
     return (
-        f"📐 숫자 분포(F096): {question.page_url} · 예측 {prediction_count}개 · 경계 밖 아래 {below} · 위 {above} · "
+        f"📐 숫자 분포(F096): {question.page_url} · {combined} · 경계 밖 아래 {below} · 위 {above} · "
         f"{points} · {rule}"
     )

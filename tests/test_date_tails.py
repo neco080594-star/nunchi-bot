@@ -366,13 +366,47 @@ def test_guard_snapshot_was_made_before_this_change():
 
 
 @pytest.mark.parametrize("name", sorted(GUARD_CASES))
-def test_ordinary_numeric_submission_is_unchanged(name):
+def test_ordinary_numeric_submission_is_unchanged(name, monkeypatch):
+    # F030부터 숫자형 기본 합치기는 칸별 평균이에요. 이 지킴 시험은 F091이 보통 숫자형을 안 바꿨는지 보는 것이라
+    # 그때 방식(칸별 중앙값, 설정 "median")으로 돌려 0fda65b와 똑같은지 봐요. 평균과의 차이는 tests/test_aggregation.py가 봐요.
+    monkeypatch.setattr(config, "NUMERIC_AGGREGATION", "median")
     make, answers = GUARD_CASES[name]
     report, _ = _run_bot(make(), answers)
     posted = _posted(report)
     saved = BEFORE["cases"][name]
     assert [p.value for p in posted] == saved["values"]
     assert np.max(np.abs(np.array([p.percentile for p in posted]) - np.array(saved["heights"]))) < 1e-12
+
+
+# 다섯 예측이 모두 같은 답인 경우(가짜 AI 규칙 답이거나 답 하나를 되풀이): 평균 = 중앙값이라 기본 설정(평균)에서도 그대로예요.
+SAME_ANSWER_CASES = ("fixture_numeric", "fixture_discrete", "q46224_both_closed", "q46224_above_30")
+
+
+@pytest.mark.parametrize("name", SAME_ANSWER_CASES)
+def test_ordinary_numeric_with_agreeing_forecasts_is_unchanged_by_the_mean(name):
+    assert config.NUMERIC_AGGREGATION == "mean"
+    make, answers = GUARD_CASES[name]
+    assert answers is None or len(set(answers)) == 1
+    report, _ = _run_bot(make(), answers)
+    posted = _posted(report)
+    saved = BEFORE["cases"][name]
+    assert [p.value for p in posted] == saved["values"]
+    assert np.max(np.abs(np.array([p.percentile for p in posted]) - np.array(saved["heights"]))) < 1e-12
+
+
+@pytest.mark.parametrize("name", ("q46224_new_format", "q46224_shifted"))
+def test_ordinary_numeric_with_disagreeing_forecasts_now_uses_the_mean(name):
+    # 다섯 예측이 다른 두 경우만 바뀌어요(F030이 뜻한 변화). 0fda65b 값과 다르고, 바뀐 분포도 Metaculus 규칙을 지켜요.
+    # 칸별 평균이 맞는지는 tests/test_aggregation.py와 test_numeric_tails.py의 칸별 합치기 시험이 봐요.
+    make, answers = GUARD_CASES[name]
+    assert len(set(answers)) > 1
+    question = make()
+    report, _ = _run_bot(question, answers)
+    posted = _posted(report)
+    heights = np.array([p.percentile for p in posted])
+    assert float(np.max(np.abs(heights - np.array(BEFORE["cases"][name]["heights"])))) > 1e-6
+    _assert_metaculus_ok(posted, question)
+    f096._assert_shown_is_posted(report)
 
 
 # ---- 부탁 글 ------------------------------------------------------------------------

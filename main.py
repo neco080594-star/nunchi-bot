@@ -195,8 +195,10 @@ class FallTemplateBot2026(ForecastBot):
     ) -> PredictionTypes:
         # 눈치봇(F096): 숫자형·단계형은 템플릿처럼 '정리된 분포의 중앙값을 또 정리'하지 않아요. 정리를 두 번 거쳐
         # 봇이 말한 값보다 분포가 밀렸어요(46224: 10% 지점 7,600,000 → 실제로 올라간 값 6,916,551). 예측마다
-        # 봇이 뜻한 누적 분포(정리 전)의 중앙값을 목표로, 정리를 한 번 거친 뒤 목표와 같아지게 맞춰서 내요.
-        # 맞추다 실패하면 템플릿 방식으로 합쳐요. 날짜형도 같은 방식이에요(F091). 예/아니오·객관식은 템플릿 그대로예요.
+        # 봇이 뜻한 누적 분포(정리 전)를 칸별로 합친 것을 목표로, 정리를 한 번 거친 뒤 목표와 같아지게 맞춰서 내요.
+        # 눈치봇(F030): 숫자형·단계형의 칸별 합치기는 평균(분포 평균)이에요. F096 때는 중앙값이었어요(bot/config.py
+        # NUMERIC_AGGREGATION). 날짜형(F091)은 중앙값 그대로예요(DATE_AGGREGATION). 맞추다 실패하면 템플릿 길로 같은 방식을 써요.
+        # 예/아니오(다섯 확률의 중앙값)·객관식(선택지마다 평균)은 템플릿 그대로예요.
         if numeric_tails.is_tail_question(question) and predictions and all(
             isinstance(p, NumericDistribution) for p in predictions
         ):
@@ -206,9 +208,10 @@ class FallTemplateBot2026(ForecastBot):
                 return final
             except Exception as error:
                 logger.warning(
-                    f"📐 숫자 분포 맞춤 실패, 템플릿 방식으로 합쳐요: {question.page_url} · "
-                    f"{type(error).__name__}: {' '.join(str(error).split())[:200]}"
+                    f"📐 숫자 분포 맞춤 실패, 템플릿 방식(칸별 {numeric_tails.method_word(question)})으로 합쳐요: "
+                    f"{question.page_url} · {type(error).__name__}: {' '.join(str(error).split())[:200]}"
                 )
+            return numeric_tails.simple_aggregate(predictions, question)
         return await super()._aggregate_predictions(predictions, question)
 
     ##################################### COMMENT ######################################
