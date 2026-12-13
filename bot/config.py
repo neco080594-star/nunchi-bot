@@ -132,7 +132,8 @@ CLAUDE_HELPER_MODEL = "anthropic/claude-haiku-5-5"
 # 3~5개를 만들고 하나씩 검색해요(F024). 전에는 검색 없이 Sonnet이 아는 지식만으로 조사했어요.
 CLAUDE_RESEARCHER = "keenable"
 # 기준 확률 AI(F027). 이번 일의 사정이 아니라 비슷한 과거 사례를 떠올리고 세는 판단이라 예측과 같은 Sonnet이에요.
-# 조사 글(상한 15,000글자)을 같이 읽어서 문제당 약 0.017달러(약 6.5%) 더 들어요(추정, PROGRESS 12-13 12:45 세션).
+# 조사 글(상한 15,000글자)을 같이 읽어요. 시험 실행(08a6177, 같은 3문제)에서 문제당 0.2570 → 0.3204달러(약 25% 늘어남).
+# Haiku로 바꾸면 기준 확률 부탁 한 번 몫(약 0.03달러, 추정)이 거의 없어져요. 예측 5번이 칸을 더 읽는 몫(약 0.01달러)은 남아요.
 CLAUDE_BASE_RATE_MODEL = "anthropic/claude-sonnet-5-5"
 
 FORECAST_TEMPERATURE = 0.3
