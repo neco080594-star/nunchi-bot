@@ -54,6 +54,7 @@ SECRET_NAMES = (
     "ANTHROPIC_API_KEY",
     "ASKNEWS_CLIENT_ID",
     "ASKNEWS_SECRET",
+    "ASKNEWS_API_KEY",
     "KEENABLE_API_KEY",
 )
 
@@ -80,6 +81,14 @@ _SEARCH_LINE = re.compile(
 #   '🛟 AI 단독 조사: <문제 주소> · 까닭: 검색어 4개 모두 오류 (URLError 4번) · 조사 글 2,345글자'
 #   '🛟 AI 단독 조사 실패: <문제 주소> · 까닭: … · 오류 종류: 내용'
 _FALLBACK_LINE = re.compile(r"🛟 AI 단독 조사(?P<failed> 실패)?: (?P<rest>\S+ · 까닭: .*)$", re.MULTILINE)
+
+# AskNews 뉴스 (F036). 봇 쪽은 bot/asknews_news.py가 같은 모양으로 써요.
+#   '📰 AskNews (F036): <문제 주소> · 결과 7개 · 검색어 '…''
+#   '📰 AskNews (F036): <문제 주소> · 건너뜀 · 키 없음 (…)'  (까닭: 키 없음 / 채점이라 안 부름 / 설정 꺼짐)
+#   '📰 AskNews (F036): <문제 주소> · 오류 · 종류: 내용 · Keenable 결과만 씀'
+_NEWS_LINE = re.compile(
+    r"📰 AskNews \(F036\): (?P<label>\S+) · (?P<kind>결과 (?P<n>\d+)개|건너뜀|오류) · (?P<rest>.*)$", re.MULTILINE
+)
 
 # 해설 댓글 (F095). 봇 쪽은 bot/comment.py Comment.log_line이 같은 모양으로 써요.
 #   '💬 해설 댓글: <문제 주소> · 21,345글자 (상한 50,000) · 차례 맞음 · 예측 추론 5개 · 조사 칸: …'
@@ -205,6 +214,33 @@ def fallback_section(log: str) -> list[str]:
     if not found:
         return lines
     return lines + [""] + [("- 실패: " if m.group("failed") else "- ") + m.group("rest") for m in found]
+
+
+def news_section(log: str) -> list[str]:
+    """latest.md의 'AskNews' 칸 (F036). 문제마다 AskNews를 불렀는지(결과 수)·건너뛰었는지(까닭)·오류였는지 한 줄,
+    맨 위에 합계 한 줄. 건너뛴 까닭은 괄호 앞 글자(키 없음, 채점이라 안 부름, 설정 꺼짐)로 세요."""
+    found = list(_NEWS_LINE.finditer(log))
+    lines = ["## AskNews (F036)", ""]
+    if not found:
+        return lines + ["- AskNews 기록 없음 (F036 전 코드이거나, 조사 도구가 Keenable이 아니거나, 봇이 조사 전에 멈췄어요)"]
+    called = [m for m in found if m.group("n") is not None]
+    empty = sum(1 for m in called if int(m.group("n")) == 0)
+    skipped: dict[str, int] = {}
+    for m in found:
+        if m.group("kind") == "건너뜀":
+            reason = m.group("rest").split(" (", 1)[0].strip()
+            skipped[reason] = skipped.get(reason, 0) + 1
+    errors = sum(1 for m in found if m.group("kind") == "오류")
+    asked = f"부른 문제 {len(called)}개" + (f", 결과 0개인 문제 {empty}개" if empty else "")
+    verdict = f"문제 {len(found)}개 · AskNews 결과 {sum(int(m.group('n')) for m in called)}개 ({asked})"
+    skips = sum(skipped.values())
+    verdict += f" · 건너뜀 {skips}문제"
+    if skips:
+        verdict += " (" + ", ".join(f"{reason} {n}" for reason, n in skipped.items()) + ")"
+    verdict += f" · 오류 {errors}문제"
+    lines += [f"- 한 줄 판정: {verdict}", ""]
+    lines += ["- " + m.group(0).split("AskNews (F036): ", 1)[1] for m in found]
+    return lines
 
 
 def order_section(log: str) -> list[str]:
@@ -418,6 +454,8 @@ def build_report(
         *search_section(log),
         "",
         *fallback_section(log),
+        "",
+        *news_section(log),
         "",
         *comment_section(log),
         "",

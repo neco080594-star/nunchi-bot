@@ -176,13 +176,15 @@ class SearchRun:
     """검색어 모두를 검색한 결과(F029).
 
     counts: 검색어마다 결과 수(모르면 None, 오류여도 None). errors: 오류난 검색어 차례(0부터) → 오류.
-    text: 성공한 검색어만으로 만든 조사 글(성공한 검색어가 없으면 빈 글).
+    text: 성공한 검색어만으로 만든 조사 글(성공한 검색어가 없으면 빈 글). 덧붙인 묶음(AskNews, F036)이 있으면 그 뒤에.
+    extra_results: 덧붙인 묶음의 결과 수 합(F036). 1개 이상이면 Keenable이 모두 실패해도 쓸 만해요.
     """
 
     queries: list[str]
     counts: list[int | None]
     errors: dict[int, BaseException] = field(default_factory=dict)
     text: str = ""
+    extra_results: int = 0
 
     @property
     def failed(self) -> int:
@@ -190,7 +192,10 @@ class SearchRun:
 
     @property
     def usable(self) -> bool:
-        """성공한 검색어 중 결과가 1개 이상이거나 결과 수를 모르는 것(글을 줬으니)이 있으면 쓸 만해요."""
+        """성공한 검색어 중 결과가 1개 이상이거나 결과 수를 모르는 것(글을 줬으니)이 있으면 쓸 만해요.
+        덧붙인 묶음(AskNews, F036)에 결과가 있어도 쓸 만해요."""
+        if self.extra_results > 0:
+            return True
         return any(c is None or c > 0 for i, c in enumerate(self.counts) if i not in self.errors)
 
 
@@ -201,6 +206,7 @@ async def search_all(
     max_chars: int | None = None,
     today=None,
     dates: bool = True,
+    extra_groups=(),
 ) -> SearchRun:
     """검색어마다 차례로 검색하고, 검색어 머리를 붙여 한 글로 이어요. 끝에 결과 수 로그 한 줄.
 
@@ -212,6 +218,9 @@ async def search_all(
     끝을 잘라 맞춰요. 상한 안이면 글은 전과 똑같아요. 맞춘 결과를 로그 한 줄 '📏 조사 글 길이: …'로 남겨요.
     결과 목록이면 결과마다 주소 줄 아래에 날짜 줄을 넣어요(F026, dates=False면 안 넣음). today는 부탁 글의
     'Today is'와 같은 순간(bot/leak_guard.py prompt_now)이고, 주면 날짜 줄에 '며칠 전'도 적어요.
+
+    extra_groups(F036): 검색어 묶음들 뒤에 그대로 붙일 (머리 글, 결과 목록) 묶음들(AskNews 뉴스). 같은 글 모양·같은 상한으로
+    맞춰요. '🔎 검색 결과 수' 줄은 이 검색기의 검색어만 세요(덧붙인 묶음은 따로 '📰' 줄이 있어요).
     """
     groups: list = []
     run = SearchRun(queries=list(queries), counts=[])
@@ -234,6 +243,9 @@ async def search_all(
         run.counts.append(getattr(searcher, "last_result_count", None))
         groups.append((query, results))
     logger.info(search_count_line(label, run.counts, failed=set(run.errors)))
+    for head, results in extra_groups:
+        groups.append((head, results))
+        run.extra_results += len(results)
     if groups:
         limit = config.RESEARCH_MAX_CHARS if max_chars is None else max_chars
         fitted = fit_research(groups, limit, dates=dates, today=today)

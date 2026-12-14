@@ -17,6 +17,10 @@ AI 직원이 혼자 풀 수 없는 일, 감독의 확인이 필요한 질문을 
 3. **`ANTHROPIC_API_KEY` 저장 (필수)**
    - 할 일: Claude Console에서 API 키를 만들어 이 저장소 Secrets에 `ANTHROPIC_API_KEY`로 저장
    - 이게 없으면: live 기능 시험을 못 해요. workspace 기능은 계속 진행해요
+4. **AskNews 키 (선택, 2026-12-14 추가)**
+   - 무엇: 봇이 뉴스 검색을 하나 더 쓰게 하는 키예요(F036). 넣으면 문제마다 AskNews 뉴스 기사 최대 10개가 조사 글에 더해져요. AI 비용은 늘지 않아요(AskNews 크레딧만 써요).
+   - 할 일(원할 때만): AskNews 키를 받아 이 저장소 Secrets에 `ASKNEWS_CLIENT_ID`와 `ASKNEWS_SECRET`(둘 다), 또는 `ASKNEWS_API_KEY`로 저장. 받는 법 안내: https://www.metaculus.com/notebooks/38928/ai-benchmark-resources/ 의 Getting Started. 가입·결제는 AI 직원이 하지 않아요.
+   - 이게 없으면: 지금처럼 Keenable 검색만 써요. 봇은 그대로 돌아요(로그에 '건너뜀 · 키 없음'만 남아요)
 
 ## AI 직원의 질문
 

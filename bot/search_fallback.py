@@ -102,8 +102,13 @@ async def research_alone(fallback_llm, prompt: str, reason: Reason, label: str |
     return research
 
 
-async def research_with_fallback(question, *, searcher, query_writer, fallback_llm, prompt, label, today) -> str:
-    """검색으로 조사하고, 안 되면 검색 없는 AI가 조사해요(위 설명 1~4). prompt는 템플릿 조사 부탁 글이에요."""
+async def research_with_fallback(question, *, searcher, query_writer, fallback_llm, prompt, label, today, news=None) -> str:
+    """검색으로 조사하고, 안 되면 검색 없는 AI가 조사해요(위 설명 1~4). prompt는 템플릿 조사 부탁 글이에요.
+
+    news(F036, bot/asknews_news.py NewsSearch): 검색 뒤에 불러서 (머리 글, 결과 목록) 묶음 또는 None을 받아요.
+    묶음이 있으면 조사 글 끝에 붙고, 검색어가 모두 실패해도 그 결과가 있으면 AI 단독 조사로 넘어가지 않아요.
+    검색어 AI가 실패하면(1번) 부르지 않아요.
+    """
     try:
         queries = await make_search_queries(question, query_writer)
     except LeakGuardError:
@@ -111,7 +116,12 @@ async def research_with_fallback(question, *, searcher, query_writer, fallback_l
     except Exception as error:
         logger.warning(f"{QUERY_WRITER_FAILED_MARK} {label or '-'} · {error_text(error)}")
         return await research_alone(fallback_llm, prompt, reason_for_query_writer(error), label)
-    run = await search_all(searcher, queries, label=label, today=today)
+    extra = []
+    if news is not None:
+        group = await news(question, label)
+        if group is not None:
+            extra.append(group)
+    run = await search_all(searcher, queries, label=label, today=today, extra_groups=extra)
     if run.usable:
         return run.text
     return await research_alone(fallback_llm, prompt, reason_for_run(run), label)

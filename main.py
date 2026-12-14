@@ -65,7 +65,7 @@ from bot import numeric_tails
 from bot.question_context import not_resolved_notice, question_context, time_left_context
 from bot.question_lines import save_from_env as save_question_lines
 from bot import question_order
-from bot import search_fallback
+from bot import asknews_news, search_fallback
 
 dotenv.load_dotenv()
 logger = logging.getLogger(__name__)
@@ -410,6 +410,8 @@ class FallTemplateBot2026(ForecastBot):
                 # 문제마다 '검색 결과 수' 로그 한 줄을 남겨요(F025, 시험 실행 기록의 '검색' 칸).
                 # 결과마다 날짜 줄을 넣어요(F026, bot/result_dates.py). '며칠 전'은 부탁 글의 '오늘'과
                 # 같은 순간(채점이면 기준 날짜 바로 앞)에서 세요.
+                # 키가 있으면 AskNews 뉴스 검색 묶음 하나를 조사 글 끝에 더해요(F036, bot/asknews_news.py).
+                # 키가 없거나 채점이면 부르지 않고 로그에 '📰 … 건너뜀' 한 줄만 남겨요.
                 research = await search_fallback.research_with_fallback(
                     question,
                     searcher=searcher,
@@ -418,6 +420,7 @@ class FallTemplateBot2026(ForecastBot):
                     prompt=prompt,
                     label=question.page_url,
                     today=prompt_now(question),
+                    news=asknews_news.NewsSearch(cutoff),
                 )
             elif not researcher or researcher == "None" or researcher == "no_research":
                 research = ""

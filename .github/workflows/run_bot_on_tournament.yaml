@@ -59,6 +59,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ASKNEWS_CLIENT_ID: ${{ secrets.ASKNEWS_CLIENT_ID }}
           ASKNEWS_SECRET: ${{ secrets.ASKNEWS_SECRET }}
+          ASKNEWS_API_KEY: ${{ secrets.ASKNEWS_API_KEY }}
           KEENABLE_API_KEY: ${{ secrets.KEENABLE_API_KEY }}
   # F085 이어달리기: GitHub 예약 실행은 몇 시간씩 빠져서(12-05~12-08 나흘에 9번)
   # 3시간만 열리는 대회 문제를 놓쳐요. 그래서 실행이 끝날 때 실행 시작부터 30분이 되도록

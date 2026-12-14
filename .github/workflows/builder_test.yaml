@@ -31,6 +31,7 @@ jobs:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       ASKNEWS_CLIENT_ID: ${{ secrets.ASKNEWS_CLIENT_ID }}
       ASKNEWS_SECRET: ${{ secrets.ASKNEWS_SECRET }}
+      ASKNEWS_API_KEY: ${{ secrets.ASKNEWS_API_KEY }}
       KEENABLE_API_KEY: ${{ secrets.KEENABLE_API_KEY }}
       # 봇(main.py)이 문제마다 한 줄 기록을 이 파일에 쓰고, 요약 단계(bot/run_report.py)가
       # latest.md의 '문제별 요약' 표로 옮겨요 (F081). 실전 워크플로에는 없어서 실전은 그대로예요.

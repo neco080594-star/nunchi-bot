@@ -88,6 +88,18 @@ RESEARCH_MAX_CHARS = 15_000
 # 결과 설명을 이보다 짧게 자르지 않아요. 더 잘라야 상한에 맞으면, 대신 검색어마다 순위가 낮은 결과(10위, 9위, …)부터 빼요.
 RESEARCH_MIN_SNIPPET_CHARS = 300
 
+# ---- AskNews 뉴스 (F036, bot/asknews_news.py) -------------------------------------------------------
+# 키(ASKNEWS_CLIENT_ID+ASKNEWS_SECRET 또는 ASKNEWS_API_KEY)가 있을 때만 AskNews 뉴스 검색을 문제당 한 번 하고,
+# 결과를 조사 글의 Keenable 결과 뒤에 붙여요. 키가 없거나 채점(기준 날짜 있음)이면 부르지 않고 로그에 '건너뜀'을 남겨요.
+# False면 키가 있어도 안 불러요.
+ASKNEWS_ENABLED = True
+# 한 번에 받을 기사 수(템플릿 AskNews 조사의 큰 쪽 검색과 같아요).
+ASKNEWS_ARTICLES = 10
+# AskNews 검색 방식: "news knowledge"는 지난 약 160일 뉴스, "latest news"는 지난 48시간(템플릿 설명).
+ASKNEWS_STRATEGY = "news knowledge"
+# 이보다 오래 걸리면 AskNews 없이 Keenable 결과만으로 계속해요(초).
+ASKNEWS_TIMEOUT_SECONDS = 60
+
 # ---- 날짜 붙은 조사 요약 (F026, bot/result_dates.py, bot/dated_summary.py) --------------------------
 # 검색 결과마다 날짜 줄을 넣고, 조사 요약(댓글의 Research Summary)은 '[날짜] 소식 (주소)' 항목 목록으로 받아요.
 # 요약 항목 수 상한(요약 AI에게 부탁만 하고 검사하지 않아요. 자동 목록은 이만큼까지 적어요).
