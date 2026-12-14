@@ -109,6 +109,14 @@ _MODEL_LINE = re.compile(
 )
 _MODEL_GROUP = re.compile(r"\[([^\[\]]+?) (\d+)개\]")
 _MODEL_FAILED = re.compile(r" · 실패 (\d+)번: .*$")
+# 예/아니오 범위 (F037). 봇 쪽은 bot/binary_limits.py question_line이 같은 모양으로 써요.
+#   '🔒 예/아니오 범위 (F037): <문제 주소> · 예측 5개 · 잘림 4개 (아래 2·위 2) · F1 0.3%→2.0% | … ·
+#    최종 50.0% · 범위 2%~98%'  (기록을 못 찾은 예측이 있으면 끝에 ' · 답 기록 없음 n개')
+_LIMIT_LINE = re.compile(
+    r"🔒 예/아니오 범위 \(F037\): (?P<label>\S+) · 예측 (?P<n>\d+)개 · 잘림 (?P<cut>\d+)개 "
+    r"\(아래 (?P<low>\d+)·위 (?P<high>\d+)\) · (?P<rest>.*?) · 범위 (?P<range>\S+)(?: · 답 기록 없음 (?P<missing>\d+)개)?$",
+    re.MULTILINE,
+)
 
 
 @dataclass
@@ -306,6 +314,29 @@ def model_section(log: str) -> list[str]:
     return lines
 
 
+def limit_section(log: str) -> list[str]:
+    """latest.md의 '예/아니오 범위' 칸 (F037). 예/아니오 문제마다 잘린 예측 한 줄, 맨 위에 합계 한 줄."""
+    found = list(_LIMIT_LINE.finditer(log))
+    lines = ["## 예/아니오 범위 (F037)", ""]
+    if not found:
+        return lines + ["- 예/아니오 범위 기록 없음 (F037 전 코드이거나, 이번 실행에 예/아니오 문제가 없었어요)"]
+    total = sum(int(m.group("n")) for m in found)
+    cut = sum(int(m.group("cut")) for m in found)
+    low = sum(int(m.group("low")) for m in found)
+    high = sum(int(m.group("high")) for m in found)
+    missing = sum(int(m.group("missing") or 0) for m in found)
+    ranges = sorted({m.group("range") for m in found})
+    verdict = (
+        f"예/아니오 문제 {len(found)}개 · 예측 {total}개 · 범위({', '.join(ranges)})로 잘린 예측 {cut}개 "
+        f"(아래 {low}·위 {high})"
+    )
+    if missing:
+        verdict += f" · 답 기록 없음 {missing}개"
+    lines += [f"- 한 줄 판정: {verdict}", ""]
+    lines += ["- " + m.group(0).split("예/아니오 범위 (F037): ", 1)[1] for m in found]
+    return lines
+
+
 def load_question_rows(text: Optional[str]) -> tuple[Optional[list], str]:
     """봇이 쓴 문제별 기록을 읽어요. (줄 목록, 못 읽은 까닭)을 돌려줘요."""
     if text is None:
@@ -460,6 +491,8 @@ def build_report(
         *comment_section(log),
         "",
         *model_section(log),
+        "",
+        *limit_section(log),
         "",
         *order_section(log),
         "",

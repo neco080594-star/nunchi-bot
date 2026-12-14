@@ -67,6 +67,7 @@ from bot.question_context import not_resolved_notice, question_context, time_lef
 from bot.question_lines import save_from_env as save_question_lines
 from bot import question_order
 from bot import asknews_news, search_fallback
+from bot import binary_limits
 
 dotenv.load_dotenv()
 logger = logging.getLogger(__name__)
@@ -222,8 +223,9 @@ class FallTemplateBot2026(ForecastBot):
         # 상한을 넘을 것 같으면 건너뛰어요(CostLimitReached, bot/cost_guard.py).
         # 눈치봇(F031): 문제마다 예측 차례(어느 모델이 몇 번째 예측을 맡을지)를 처음부터 세요(bot/model_mix.py).
         # 눈치봇(F032): 문제마다 '어느 모델이 어느 예측을 냈는지' 기록도 새로 시작해요(bot/model_answers.py).
+        # 눈치봇(F037): 문제마다 예/아니오 예측의 '잘리기 전 값' 기록도 새로 시작해요(bot/binary_limits.py).
         async with self._current_question_gate():
-            with model_mix.question_slots(), model_answers.question_records():
+            with model_mix.question_slots(), model_answers.question_records(), binary_limits.question_records():
                 if self.cost_guard is None:
                     return await super()._run_individual_question(question)
                 with self.cost_guard.track_question(question.page_url):
@@ -312,6 +314,8 @@ class FallTemplateBot2026(ForecastBot):
         # 10~90% 지점이 분포에 안 닿으면 템플릿 글은 경계 값으로 잘라 '90% chance of value below <경계>'처럼 제출과 다른
         # 확률을 적었어요. 이제 그 지점은 빼고 '30.00% chance of value above <경계> (outside the upper bound)'로 적어요.
         # 보통 예측(지점이 모두 닿음)과 예/아니오·객관식은 템플릿 글 그대로예요.
+        # 눈치봇(F037): 예/아니오 예측이 범위(2%~98%) 밖이라 잘렸으면 예측 줄 끝에
+        # '(answer read as 0.3%, kept within the bot's 2%–98% range)'를 붙여요. 추론 글은 그대로예요.
         report_type = DataOrganizer.get_report_type_for_question_type(type(question))
         makers = iter(self._who_made(research_prediction_collections))
         reports = [
@@ -320,7 +324,9 @@ class FallTemplateBot2026(ForecastBot):
                 summary=collection.summary_report,
                 forecasts=[
                     ForecastPiece(
-                        readable_tails.readable(report_type, p.prediction_value),
+                        self._with_range_note(
+                            question, p, readable_tails.readable(report_type, p.prediction_value)
+                        ),
                         p.reasoning,
                         model=model_answers.model_label(next(makers)),
                     )
@@ -348,7 +354,30 @@ class FallTemplateBot2026(ForecastBot):
             logger.info(model_answers.answers_line(question, research_prediction_collections))
         except Exception as error:  # noqa: BLE001 - 기록 줄일 뿐이라 보고서를 막지 않아요
             logger.warning(f"{model_answers.LINE_MARK} {question.page_url} · 줄을 못 만듦: {type(error).__name__}: {error}")
+        # 눈치봇(F037): 예/아니오 문제마다 '잘린 예측' 한 줄(latest.md '예/아니오 범위' 칸이 읽어요). 못 만들어도 댓글은 그대로.
+        if isinstance(question, BinaryQuestion):
+            try:
+                logger.info(
+                    binary_limits.collections_line(
+                        question.page_url, research_prediction_collections, aggregated_prediction
+                    )
+                )
+            except Exception as error:  # noqa: BLE001 - 기록 줄일 뿐이라 보고서를 막지 않아요
+                logger.warning(
+                    f"{binary_limits.LINE_MARK} {question.page_url} · 줄을 못 만듦: {type(error).__name__}: {error}"
+                )
         return comment.text
+
+    def _with_range_note(self, question: MetaculusQuestion, prediction, text: str) -> str:
+        """댓글 예측 줄 글(F037). 잘린 예/아니오 예측만 덧말을 붙여요. 찾다가 문제가 생기면 글 그대로예요."""
+        if not isinstance(question, BinaryQuestion):
+            return text
+        try:
+            raw = binary_limits.raw_for(question.page_url, prediction)
+            return binary_limits.with_note(text, raw, prediction.prediction_value)
+        except Exception as error:  # noqa: BLE001 - 덧말일 뿐이라 댓글을 막지 않아요
+            logger.warning(f"{binary_limits.LINE_MARK} {question.page_url} · 덧말을 못 붙임: {type(error).__name__}: {error}")
+            return text
 
     def _who_made(self, collections: list) -> list:
         """댓글 차례대로 예측마다 기록(F032). 찾다가 문제가 생기면 모두 '기록 없음'으로 두고 댓글은 만들어요."""
@@ -559,10 +588,11 @@ class FallTemplateBot2026(ForecastBot):
             num_validation_samples=self._structure_output_validation_samples,
             additional_instructions=parsing_instructions,
         )
-        decimal_pred = max(
-            bot_config.BINARY_PROBABILITY_MIN,
-            min(bot_config.BINARY_PROBABILITY_MAX, binary_prediction.prediction_in_decimal),
-        )
+        # 눈치봇(F037): 예측 하나하나를 설계서 범위 2%~98%(bot/config.py)로 잘라요. 템플릿은 1%~99%였어요.
+        # 잘리기 전 값은 문제별 기록에 적어 두고, 댓글 예측 줄과 로그 '🔒 예/아니오 범위' 줄이 써요.
+        raw_pred = binary_prediction.prediction_in_decimal
+        decimal_pred = binary_limits.limit(raw_pred)
+        binary_limits.remember(question.page_url, reasoning, raw_pred, decimal_pred)
 
         logger.info(
             f"Forecasted URL {question.page_url} with prediction: {decimal_pred}."

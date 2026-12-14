@@ -370,7 +370,7 @@
       "needs": "workspace",
       "description": "예/아니오 확률을 2%~98%로 제한한다",
       "test": "1%와 99.9% 입력이 각각 2%, 98%로 바뀌는 시험 통과",
-      "passes": false
+      "passes": true
     },
     {
       "id": "F038",

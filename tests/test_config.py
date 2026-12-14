@@ -147,7 +147,7 @@ def test_config_keeps_template_behavior():
     }
     assert config.MAX_CONCURRENT_QUESTIONS == 1
     assert config.STRUCTURE_OUTPUT_VALIDATION_SAMPLES == 2
-    assert (config.BINARY_PROBABILITY_MIN, config.BINARY_PROBABILITY_MAX) == (0.01, 0.99)
+    assert (config.BINARY_PROBABILITY_MIN, config.BINARY_PROBABILITY_MAX) == (0.02, 0.98)
     assert config.TEST_TOURNAMENT_ID == "bot-testing-area"
     assert config.TOURNAMENT_URLS == {
         "tournament": "https://www.metaculus.com/tournament/fall-futureeval-2026/",
@@ -250,7 +250,7 @@ def _binary_forecast(main_module, monkeypatch, raw: float) -> float:
 
 @pytest.mark.parametrize(
     "raw, expected",
-    [(0.001, 0.01), (0.999, 0.99), (0.3, 0.3)],
+    [(0.001, 0.02), (0.01, 0.02), (0.999, 0.98), (0.3, 0.3)],
 )
 def test_binary_probability_cut_to_config_range(main_module, monkeypatch, raw, expected):
     assert _binary_forecast(main_module, monkeypatch, raw) == pytest.approx(expected)

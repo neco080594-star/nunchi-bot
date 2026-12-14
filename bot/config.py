@@ -23,10 +23,11 @@ STRUCTURE_OUTPUT_VALIDATION_SAMPLES = 2
 # 2 이상이면 동시에 도는 문제만큼 더 넘을 수 있어요.
 MAX_CONCURRENT_QUESTIONS = 1
 
-# 예/아니오 확률을 이 범위로 잘라요. 지금은 템플릿 그대로 1%~99%.
-# 설계서는 2%~98%라서 F037에서 바꿔요.
-BINARY_PROBABILITY_MIN = 0.01
-BINARY_PROBABILITY_MAX = 0.99
+# 예/아니오 확률을 이 범위로 잘라요(F037, bot/binary_limits.py). 설계서 2장 5조 그대로 2%~98%.
+# 템플릿은 1%~99%였어요. 예측 하나하나를 자르고, 잘린 예측은 공개 댓글 예측 줄에 까닭을 적어요.
+# 설계서: 채점으로 조정 가능, 조정은 감독 승인 후.
+BINARY_PROBABILITY_MIN = 0.02
+BINARY_PROBABILITY_MAX = 0.98
 
 # ---- 제출과 기록 -------------------------------------------------------------
 # Metaculus에 예측과 해설을 올릴지. 시험 구역에 올리려면 True여야 해요.
