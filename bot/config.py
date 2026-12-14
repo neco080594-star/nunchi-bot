@@ -157,26 +157,55 @@ NUMERIC_AGGREGATION = "mean"
 DATE_AGGREGATION = "median"
 
 # ---- 모델 (ANTHROPIC_API_KEY가 있을 때 쓰는 Claude 설정) --------------------
-# 감독 지시(2026-12-05): 예측은 Sonnet, 요약·답 해석은 Haiku.
-CLAUDE_FORECAST_MODEL = "anthropic/claude-sonnet-5-5"
-# 예측 모델 목록(F031, bot/model_mix.py). 예측 5번(PREDICTIONS_PER_RESEARCH_REPORT)을 목록 차례대로 돌아가며 맡아요:
-# i번째 예측(0부터)은 목록의 i % 길이 번째 모델. 예: (A, B) → A·B·A·B·A, (A, A, B) → A·A·B·A·A.
-# 모델이 섞여도 합치기는 그대로(예/아니오 중앙값, 숫자형 칸별 평균, 객관식 선택지별 평균)예요.
-# 지금은 Sonnet 하나라 예측 5번 모두 Sonnet(전과 같음, 비용도 같음). 새 모델을 넣으면 가격표(MODEL_PRICES_PER_MTOK)에도
-# 넣고(없으면 비싸게 쳐요), 효과는 채점(F035)으로 봐요.
-CLAUDE_FORECAST_MODELS: tuple[str, ...] = (CLAUDE_FORECAST_MODEL,)
-CLAUDE_HELPER_MODEL = "anthropic/claude-haiku-5-5"
+# 모델 묶음(F033, bot/model_plans.py). 크레딧(돈)에 맞춰 아래 한 줄만 바꾸면 모든 자리의 모델이 묶음째 바뀌어요.
+#   "economy"  아끼기: 모든 자리를 Haiku로. 크레딧이 모자랄 때. 문제당 약 0.02~0.03달러(추정).
+#   "standard" 보통: 감독 지시(2026-12-05) 그대로. 예측·기준 확률·대신 조사는 Sonnet, 검색어·요약·답 해석은 Haiku.
+#              문제당 약 0.32달러(시험 실행 평균). 기본값이에요.
+#   "premium"  크게: 예측·기준 확률·대신 조사를 Opus로. 크레딧이 넉넉할 때. 문제당 약 0.62~0.64달러(추정).
+# 추정 = standard 실제 값 × 가격 비율(모델이 같은 양을 읽고 쓴다고 가정). 실행마다 로그 '🧩 모델 묶음 (F033)' 한 줄에 나와요.
+# 가격(100만 토큰당 입력·출력, Claude 가격 문서 2026-12-14 확인): Haiku 5.5 0.1·0.5(10만 토큰 이하 글), Sonnet 5.5 2·10,
+# Opus 5.5 4·20. Fable 5.2(8·40)는 같은 셈으로 문제당 약 1.23~1.28달러(추정)라 한 번 상한 1달러에 한 문제만 돌아서
+# 묶음에 넣지 않았어요.
+# standard 말고는 실제 AI로 아직 안 돌려 봤어요. 바꾸기 전에 시험 실행으로 답 모양(기준 확률 네 칸, 숫자형 백분위 줄)을
+# 지키는지 보고, 점수가 어떤지는 채점(F034·F035)으로 봐요. 이름이 틀리면 봇이 시작하지 않고 고를 수 있는 이름을 알려 줘요.
+MODEL_PLAN = "standard"
+_SONNET = "anthropic/claude-sonnet-5-5"
+_HAIKU = "anthropic/claude-haiku-5-5"
+_OPUS = "anthropic/claude-opus-5-5"
+# 묶음마다 자리 네 개:
+# - forecast: 예측 모델 목록(F031, bot/model_mix.py). 예측 5번(PREDICTIONS_PER_RESEARCH_REPORT)을 목록 차례대로 돌아가며
+#   맡아요: i번째 예측(0부터)은 목록의 i % 길이 번째 모델. 예: (A, B) → A·B·A·B·A, (A, A, B) → A·A·B·A·A.
+#   모델이 섞여도 합치기는 그대로(예/아니오 중앙값, 숫자형 칸별 평균, 객관식 선택지별 평균)예요.
+# - base_rate: 기준 확률 AI(F027). 비슷한 과거 사례를 떠올리고 세는 판단이라 예측과 같은 급의 모델이에요.
+#   조사 글(상한 15,000글자)을 같이 읽어요. 시험 실행(08a6177, 같은 3문제)에서 문제당 0.2570 → 0.3204달러(약 25% 늘어남).
+# - fallback_research: 검색이 실패하면(검색어 AI 실패, 쓸 만한 검색 결과 0개) 대신 조사하는 검색 없는 AI(F029,
+#   bot/search_fallback.py). 검색이 잘 되면 안 불려요. 넘어가면 문제당 한 번, Sonnet이면 약 0.01~0.03달러(추정).
+# - helper: 검색어(F024)·요약·답 해석. 쉬운 일이라 모든 묶음에서 Haiku예요.
+# 새 모델을 넣으면 가격표(MODEL_PRICES_PER_MTOK, litellm이 모르는 모델만)도 확인해요(모르면 비싸게 쳐요).
+MODEL_PLANS: dict[str, dict[str, tuple[str, ...] | str]] = {
+    "economy": {"forecast": (_HAIKU,), "base_rate": _HAIKU, "fallback_research": _HAIKU, "helper": _HAIKU},
+    "standard": {"forecast": (_SONNET,), "base_rate": _SONNET, "fallback_research": _SONNET, "helper": _HAIKU},
+    "premium": {"forecast": (_OPUS,), "base_rate": _OPUS, "fallback_research": _OPUS, "helper": _HAIKU},
+}
+if MODEL_PLAN not in MODEL_PLANS:
+    raise ValueError(
+        f"bot/config.py MODEL_PLAN = {MODEL_PLAN!r}는 없는 묶음이에요. 고를 수 있는 값: {', '.join(MODEL_PLANS)}"
+    )
+# 문제당 비용 추정의 기준(bot/model_plans.py estimate_cost_per_question). 실제 시험 실행에서 잰 값이에요:
+# 08a6177(12-13 13:20 KST) 3문제 0.9613달러 = 0.3204, 9e88fda(12-14 07:21 KST) 3문제 0.9685달러 = 0.3228.
+# 봇이 세는 값(litellm 가격표)이에요. 봇의 부탁 글은 10만 토큰보다 짧아서 Haiku도 0.1·0.5달러로 세요.
+MODEL_PLAN_MEASURED = "standard"
+MODEL_PLAN_MEASURED_COST_PER_QUESTION_USD = 0.32
+
+# 고른 묶음을 자리별 이름으로 풀어 둬요. 봇(bot/llm_setup.py choose_llms)은 이 값을 읽어요.
+CLAUDE_FORECAST_MODELS: tuple[str, ...] = tuple(MODEL_PLANS[MODEL_PLAN]["forecast"])
+CLAUDE_FORECAST_MODEL = CLAUDE_FORECAST_MODELS[0]
+CLAUDE_HELPER_MODEL = str(MODEL_PLANS[MODEL_PLAN]["helper"])
+CLAUDE_BASE_RATE_MODEL = str(MODEL_PLANS[MODEL_PLAN]["base_rate"])
+CLAUDE_FALLBACK_RESEARCH_MODEL = str(MODEL_PLANS[MODEL_PLAN]["fallback_research"])
 # 조사 도구(F025): 키 없이 쓰는 Keenable 검색. 검색어 AI(query_writer, Haiku)가 문제마다 검색어
-# 3~5개를 만들고 하나씩 검색해요(F024). 전에는 검색 없이 Sonnet이 아는 지식만으로 조사했어요.
+# 3~5개를 만들고 하나씩 검색해요(F024). 전에는 검색 없이 Sonnet이 아는 지식만으로 조사했어요. 묶음과 상관없어요.
 CLAUDE_RESEARCHER = "keenable"
-# 기준 확률 AI(F027). 이번 일의 사정이 아니라 비슷한 과거 사례를 떠올리고 세는 판단이라 예측과 같은 Sonnet이에요.
-# 조사 글(상한 15,000글자)을 같이 읽어요. 시험 실행(08a6177, 같은 3문제)에서 문제당 0.2570 → 0.3204달러(약 25% 늘어남).
-# Haiku로 바꾸면 기준 확률 부탁 한 번 몫(약 0.03달러, 추정)이 거의 없어져요. 예측 5번이 칸을 더 읽는 몫(약 0.01달러)은 남아요.
-CLAUDE_BASE_RATE_MODEL = "anthropic/claude-sonnet-5-5"
-# 검색이 실패하면(검색어 AI 실패, 쓸 만한 검색 결과 0개) 대신 조사하는 검색 없는 AI(F029, bot/search_fallback.py).
-# F025 전 조사 도구(검색 없이 기억만 쓰는 Sonnet)와 같아요. 검색이 잘 되면 안 불려요.
-# 넘어가면 문제당 한 번, 약 0.01~0.03달러(추정: 부탁 글 약 1,500~2,500토큰 × 2달러, 답 약 1,000~2,000토큰 × 10달러, 100만 토큰당).
-CLAUDE_FALLBACK_RESEARCH_MODEL = "anthropic/claude-sonnet-5-5"
 
 FORECAST_TEMPERATURE = 0.3
 HELPER_TEMPERATURE = 0.3

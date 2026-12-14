@@ -1,6 +1,7 @@
 """어떤 AI 모델을 쓸지 정해요.
 
-- ANTHROPIC_API_KEY가 있으면: Claude 설정 (bot/config.py의 모델 이름). 조사 도구는 Keenable 검색(F025)이라
+- ANTHROPIC_API_KEY가 있으면: Claude 설정 (bot/config.py의 모델 이름. 어느 묶음을 쓸지는 MODEL_PLAN 한 줄, F033
+  bot/model_plans.py). 조사 도구는 Keenable 검색(F025)이라
   AI 객체가 아니라 도구 이름 글자 'keenable'이에요. 예측 모델은 목록(CLAUDE_FORECAST_MODELS)이라 여럿일 수 있어요(F031).
 - 없으면: None을 돌려줘서 공식 템플릿 기본값(OpenRouter 등)이 그대로 돌게 해요.
 """

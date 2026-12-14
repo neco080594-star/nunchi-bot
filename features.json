@@ -330,7 +330,7 @@
       "needs": "workspace",
       "description": "크레딧 범위에 맞춰 모델을 고르는 설정값",
       "test": "설정만 바꿔 모델이 바뀌는 시험 통과",
-      "passes": false
+      "passes": true
     },
     {
       "id": "F034",

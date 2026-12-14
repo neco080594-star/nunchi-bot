@@ -58,6 +58,7 @@ from bot.leak_guard import (
     research_cutoff_for,
 )
 from bot.llm_setup import ai_model_names, choose_llms, describe_llms
+from bot.model_plans import describe_plan
 from bot import model_answers
 from bot import model_mix
 from bot import numeric_tails
@@ -1026,6 +1027,8 @@ if __name__ == "__main__":
     llms = choose_llms()
     if llms is not None:
         ensure_prices_known(ai_model_names(llms))
+        # 눈치봇(F033): 고른 모델 묶음(bot/config.py MODEL_PLAN)과 문제당 비용 추정 한 줄.
+        logger.info(describe_plan(bot_config.MODEL_PLAN))
     logger.info(f"눈치봇 모델: {describe_llms(llms)}")
 
     # 눈치봇: 봇 설정값(예측 횟수, 이미 예측한 문제 건너뛰기 등)은 bot/config.py에 있어요.
