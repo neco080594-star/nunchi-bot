@@ -232,7 +232,10 @@ def test_comment_head_is_the_same_as_the_template_head():
     old_head = old.split("\n## Report 1 Summary")[0].strip()  # 템플릿 글은 맨 앞에 빈 줄이 하나 있어요
     new_head = new.split("\n## Report 1 Summary")[0].strip()
     assert new_head == old_head
-    assert "*Forecaster 1*: 30.0%\n*Forecaster 2*: 40.0%\n" in old and "*Forecaster 1*: 30.0%\n*Forecaster 2*: 40.0%\n" in new
+    # 예측 값 줄의 값은 템플릿과 같아요. F032부터 이름표 뒤에 그 예측을 만든 모델이 붙어요. 이 시험의 예측은 봇이 만든 게
+    # 아니라(손으로 만든 객체) 기록이 없어서 'not recorded'예요.
+    assert "*Forecaster 1*: 30.0%\n*Forecaster 2*: 40.0%\n" in old
+    assert "*Forecaster 1* (model: not recorded): 30.0%\n*Forecaster 2* (model: not recorded): 40.0%\n" in new
 
 
 def test_log_line_by_hand():
@@ -554,7 +557,9 @@ def test_dry_run_comments_keep_their_sections(monkeypatch, heading_keenable, cap
         text = report.explanation
         assert len(text) <= config.COMMENT_MAX_CHARS
         assert report.first_rationale.startswith(
-            "## R1: Forecaster 1 Reasoning\n### My analysis\n### Indented note\n#### Evidence\n```\n # code\n```\n"
+            # F032: 제목 끝에 그 예측을 만든 모델 이름이 붙어요(건식 실행은 가짜 모델 하나).
+            "## R1: Forecaster 1 Reasoning (model: dryrun/fake-default)\n"
+            "### My analysis\n### Indented note\n#### Evidence\n```\n # code\n```\n"
         )
         found = markers.findall(text)
         assert len(found) == config.PREDICTIONS_PER_RESEARCH_REPORT == len(set(found))
@@ -592,7 +597,7 @@ def test_dry_run_comment_with_short_research_has_every_source(monkeypatch):
     # 이 가짜 결과에는 날짜 칸이 없어서 출처 줄 앞이 '[no date]'예요(F026).
     assert text.count("1. [no date] Title 1 — https://example.org/1\n2. [no date] Title 2 — https://example.org/2") == 4
     assert "snippet 1" not in text
-    assert report.first_rationale.startswith("## R1: Forecaster 1 Reasoning\n")
+    assert report.first_rationale.startswith("## R1: Forecaster 1 Reasoning (model: dryrun/fake-default)\n")  # F032
 
 
 # ---- 시험 실행 기록 latest.md '해설 댓글' 칸 (bot/run_report.py) ---------------------------------

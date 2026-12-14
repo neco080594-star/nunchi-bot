@@ -58,6 +58,7 @@ from bot.leak_guard import (
     research_cutoff_for,
 )
 from bot.llm_setup import ai_model_names, choose_llms, describe_llms
+from bot import model_answers
 from bot import model_mix
 from bot import numeric_tails
 from bot.question_context import not_resolved_notice, question_context, time_left_context
@@ -218,8 +219,9 @@ class FallTemplateBot2026(ForecastBot):
         # 문에 들어간 뒤 비용 상한을 봐요: 상한에 닿았거나, 문제당 평균으로 이번 문제까지 더하면
         # 상한을 넘을 것 같으면 건너뛰어요(CostLimitReached, bot/cost_guard.py).
         # 눈치봇(F031): 문제마다 예측 차례(어느 모델이 몇 번째 예측을 맡을지)를 처음부터 세요(bot/model_mix.py).
+        # 눈치봇(F032): 문제마다 '어느 모델이 어느 예측을 냈는지' 기록도 새로 시작해요(bot/model_answers.py).
         async with self._current_question_gate():
-            with model_mix.question_slots():
+            with model_mix.question_slots(), model_answers.question_records():
                 if self.cost_guard is None:
                     return await super()._run_individual_question(question)
                 with self.cost_guard.track_question(question.page_url):
@@ -230,10 +232,28 @@ class FallTemplateBot2026(ForecastBot):
     async def _make_prediction(self, question: MetaculusQuestion, research: str):  # type: ignore[override]
         # 눈치봇(F031): 예측 모델이 여럿이면(bot/config.py CLAUDE_FORECAST_MODELS) 예측마다 돌아가며 맡아요.
         # 차례는 await 전에 받아서, 예측 5번이 동시에 돌아도 시작 차례대로 0·1·2·3·4예요. 모델 하나면 늘 'default'.
+        # 눈치봇(F032): 만든 예측 객체(실패면 오류 종류)와 맡은 모델 이름을 문제별 기록에 적어요. 보고서가 이걸로
+        # 예측마다 모델 이름을 붙여요(끝난 차례로 짐작하지 않아요). 기록은 예측을 바꾸지 않아요.
         purposes = model_mix.forecast_purposes(self._llms)
-        purpose = model_mix.purpose_for_slot(purposes, model_mix.next_slot())
+        slot = model_mix.next_slot()
+        purpose = model_mix.purpose_for_slot(purposes, slot)
+        model = self._model_name(purpose)
         with model_mix.forecasting_with(purpose):
-            return await super()._make_prediction(question, research)
+            try:
+                prediction = await super()._make_prediction(question, research)
+            except Exception as error:
+                model_answers.record_failure(slot, purpose, model, error)
+                raise
+        model_answers.record(slot, purpose, model, prediction)
+        return prediction
+
+    def _model_name(self, purpose: str) -> str:
+        """예측 자리의 모델 이름(F032). 못 찾아도 예측은 멈추지 않아요."""
+        try:
+            llm = self.get_llm(purpose, "llm")
+            return str(getattr(llm, "model", llm))
+        except Exception:  # noqa: BLE001 - 이름표일 뿐이라 예측을 막지 않아요
+            return model_answers.NOT_RECORDED
 
     def _forecast_llm(self) -> GeneralLlm:
         """지금 예측이 맡은 모델(F031). 예측 글을 받는 네 곳이 'default' 대신 이걸 불러요."""
@@ -284,13 +304,20 @@ class FallTemplateBot2026(ForecastBot):
         # 차례(SUMMARY·RESEARCH·FORECASTS)와 머리 정보는 템플릿과 같아요. 템플릿이 이 함수를 바꿔 쓰라고 남겨 뒀어요.
         from forecasting_tools.data_models.data_organizer import DataOrganizer
 
+        # 눈치봇(F032): 예측마다 그 예측을 실제로 만든 모델 이름을 붙여요(예측 줄 '*Forecaster k* (model: …): 답',
+        # 추론 제목 '## R1: Forecaster k Reasoning (model: …)'). 기록에서 못 찾으면 'not recorded'.
         report_type = DataOrganizer.get_report_type_for_question_type(type(question))
+        makers = iter(self._who_made(research_prediction_collections))
         reports = [
             ReportPiece(
                 research=collection.research_report,
                 summary=collection.summary_report,
                 forecasts=[
-                    ForecastPiece(report_type.make_readable_prediction(p.prediction_value), p.reasoning)
+                    ForecastPiece(
+                        report_type.make_readable_prediction(p.prediction_value),
+                        p.reasoning,
+                        model=model_answers.model_label(next(makers)),
+                    )
                     for p in collection.predictions
                 ],
             )
@@ -310,7 +337,21 @@ class FallTemplateBot2026(ForecastBot):
             reports,
         )
         log_comment(comment, question.page_url)
+        # 눈치봇(F032): 문제마다 모델별 답 한 줄(시험 실행 기록 latest.md '모델별 답' 칸이 읽어요). 못 만들어도 댓글은 그대로.
+        try:
+            logger.info(model_answers.answers_line(question, research_prediction_collections))
+        except Exception as error:  # noqa: BLE001 - 기록 줄일 뿐이라 보고서를 막지 않아요
+            logger.warning(f"{model_answers.LINE_MARK} {question.page_url} · 줄을 못 만듦: {type(error).__name__}: {error}")
         return comment.text
+
+    def _who_made(self, collections: list) -> list:
+        """댓글 차례대로 예측마다 기록(F032). 찾다가 문제가 생기면 모두 '기록 없음'으로 두고 댓글은 만들어요."""
+        flat = [p for collection in collections for p in collection.predictions]
+        try:
+            return model_answers.who_made(flat)
+        except Exception as error:  # noqa: BLE001
+            logger.warning(f"{model_answers.LINE_MARK} 모델 기록을 못 찾음: {type(error).__name__}: {error}")
+            return [None] * len(flat)
 
     ##################################### RESEARCH #####################################
 

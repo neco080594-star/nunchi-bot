@@ -320,7 +320,7 @@
       "needs": "workspace",
       "description": "보고서에 모델별 답을 기록한다",
       "test": "보고서에 모델 이름과 각 답이 있음",
-      "passes": false
+      "passes": true
     },
     {
       "id": "F033",

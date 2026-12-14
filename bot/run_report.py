@@ -92,6 +92,14 @@ _FIRST_RATIONALE_FAILED = "Failed to get first rationale"
 # 시험 문제 차례 (F098). 봇 쪽은 bot/question_order.py describe_order가 같은 모양으로 써요.
 #   '🧭 시험 문제 차례 (F098): 지난 시험 실행 기록 13개 · 43324 날짜(12-08 19:04) → 43325 예/아니오(12-11 22:09) → …'
 _ORDER_LINE = re.compile(r"🧭 시험 문제 차례 \(F098\): (?P<rest>.*)$", re.MULTILINE)
+# 모델별 답 (F032). 봇 쪽은 bot/model_answers.py answers_line이 같은 모양으로 써요.
+#   '🤖 모델별 답 (F032): <문제 주소> · 예측 5개 · 모델 2개 · [모델A 3개] F1 10.0% | F3 30.0% | F5 50.0% ·
+#    [모델B 2개] F2 40.0% | F4 90.0% · 실패 1번: [모델C] RuntimeError 1번'
+_MODEL_LINE = re.compile(
+    r"🤖 모델별 답 \(F032\): (?P<label>\S+) · 예측 (?P<n>\d+)개 · 모델 (?P<m>\d+)개 · (?P<rest>.*)$", re.MULTILINE
+)
+_MODEL_GROUP = re.compile(r"\[([^\[\]]+?) (\d+)개\]")
+_MODEL_FAILED = re.compile(r" · 실패 (\d+)번: .*$")
 
 
 @dataclass
@@ -227,6 +235,38 @@ def comment_section(log: str) -> list[str]:
     )
     lines += [f"- 한 줄 판정: {verdict}", ""]
     lines += ["- " + m.group(0).split("해설 댓글: ", 1)[1] for m in found]
+    return lines
+
+
+def model_section(log: str) -> list[str]:
+    """latest.md의 '모델별 답' 칸 (F032). 문제마다 모델별 답 한 줄, 맨 위에 모델별 예측 수·실패 합계 한 줄.
+
+    모델별 수의 합이 그 줄의 예측 수와 다르면(답 글에 '[… n개]' 같은 글자가 섞이는 등) 판정 끝에 주의를 붙여요.
+    """
+    found = list(_MODEL_LINE.finditer(log))
+    lines = ["## 모델별 답 (F032)", ""]
+    if not found:
+        return lines + ["- 모델별 답 기록 없음 (F032 전 코드이거나, 봇이 예측까지 가지 못했어요)"]
+    per_model: dict[str, int] = {}
+    predictions = failed = mismatched = 0
+    for m in found:
+        rest = m.group("rest")
+        fail = _MODEL_FAILED.search(rest)
+        answers = rest[: fail.start()] if fail else rest
+        groups = _MODEL_GROUP.findall(answers)
+        n = int(m.group("n"))
+        predictions += n
+        failed += int(fail.group(1)) if fail else 0
+        for model, count in groups:
+            per_model[model] = per_model.get(model, 0) + int(count)
+        if sum(int(count) for _, count in groups) != n:
+            mismatched += 1
+    models = ", ".join(f"{model} {count}개" for model, count in per_model.items())
+    verdict = f"문제 {len(found)}개 · 예측 {predictions}개 · 모델 {len(per_model)}개 ({models}) · 실패 {failed}번"
+    if mismatched:
+        verdict += f" · 주의: 모델별 수의 합이 예측 수와 다른 문제 {mismatched}개"
+    lines += [f"- 한 줄 판정: {verdict}", ""]
+    lines += ["- " + m.group(0).split("모델별 답 (F032): ", 1)[1] for m in found]
     return lines
 
 
@@ -380,6 +420,8 @@ def build_report(
         *fallback_section(log),
         "",
         *comment_section(log),
+        "",
+        *model_section(log),
         "",
         *order_section(log),
         "",

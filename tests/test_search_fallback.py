@@ -509,7 +509,7 @@ def test_forecasts_finish_for_every_question_type_when_search_fails(keenable, ca
         assert report.prediction is not None
         # 공개 댓글 조사 칸에도 검색 없는 조사였다고 보여요(10조: 봇이 실제로 한 것만).
         assert sf.NOTE_HEAD in report.explanation
-        assert report.first_rationale.startswith("## R1: Forecaster 1 Reasoning\n")
+        assert report.first_rationale.startswith("## R1: Forecaster 1 Reasoning (model: dryrun/fake-default)\n")  # F032
     assert llms["fallback_researcher"].calls == len(FIXTURE_KINDS)
     assert len(_messages(caplog, "🛟 AI 단독 조사:")) == len(FIXTURE_KINDS)
     assert "Failed to get first rationale" not in caplog.text

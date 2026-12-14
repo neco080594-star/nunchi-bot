@@ -10,6 +10,8 @@
 이 파일이 만드는 댓글:
 - 차례는 템플릿과 같아요: '# SUMMARY'(질문·최종 예측·예측 다섯 개·조사 요약) → '# RESEARCH' → '# FORECASTS'
   (예측 추론마다 '## R1: Forecaster k Reasoning'). 템플릿 보고서 함수(summary, first_rationale)가 그대로 읽어요.
+- 예측마다 그 예측을 만든 모델 이름을 붙여요(F032, bot/model_answers.py): 예측 줄 '*Forecaster k* (model: 이름): 답',
+  추론 제목 '## R1: Forecaster k Reasoning (model: 이름)'. 모델을 모르면(ForecastPiece.model이 None) 옛 모양 그대로예요.
 - 조사 글 끝의 기준 확률 칸(F027, bot/base_rate.py)은 떼어 읽고, 조사 칸 맨 끝 '### Base rate (outside view)'
   아래에 예측 AI가 읽은 글 그대로 보여 줘요(줄이지 않아요. 칸 길이는 기준 확률 단계가 이미 상한으로 막아요).
 - 조사 칸에는 검색어와 결과의 제목·주소만 적어요. 예측 AI가 실제로 읽은 결과 목록 그대로이고, 설명 글은
@@ -71,10 +73,20 @@ _TEXT_STEPS = (1.0, 0.75, 0.5, 0.25, 0.1, 0.0)
 
 @dataclass
 class ForecastPiece:
-    """예측 한 번: 읽기 좋은 예측 값과 예측 AI가 쓴 추론 글."""
+    """예측 한 번: 읽기 좋은 예측 값, 예측 AI가 쓴 추론 글, 그 예측을 만든 모델 이름(F032, 모르면 None)."""
 
     prediction: str
     reasoning: str
+    model: Optional[str] = None
+
+
+def _model_note(piece: ForecastPiece) -> str:
+    """예측 줄과 추론 제목에 붙이는 ' (model: 이름)'(F032). 모델을 모르면(None) 붙이지 않아 옛 모양 그대로예요."""
+    if piece.model is None:
+        return ""
+    from bot.model_answers import NOT_RECORDED, clean_model_name
+
+    return f" (model: {clean_model_name(piece.model) or NOT_RECORDED})"
 
 
 @dataclass
@@ -375,7 +387,7 @@ def _assemble(
     for number, (report, summary) in enumerate(zip(reports, summaries), start=1):
         lines += [f"## Report {number} Summary", "### Forecasts"]
         lines += [
-            f"*Forecaster {k}*: {_insert(piece.prediction, VALUE_LEVEL, escape)}"
+            f"*Forecaster {k}*{_model_note(piece)}: {_insert(piece.prediction, VALUE_LEVEL, escape)}"
             for k, piece in enumerate(report.forecasts, start=1)
         ]
         lines += ["", "### Research Summary", summary, ""]
@@ -384,9 +396,9 @@ def _assemble(
         lines += [f"## Report {number} Research", body, ""]
     lines.append("# FORECASTS")
     names = [
-        f"## R{number}: Forecaster {k} Reasoning"
+        f"## R{number}: Forecaster {k} Reasoning{_model_note(piece)}"
         for number, report in enumerate(reports, start=1)
-        for k in range(1, len(report.forecasts) + 1)
+        for k, piece in enumerate(report.forecasts, start=1)
     ]
     blocks = [f"{name}\n{text}" for name, text in zip(names, rationales)]
     return "\n".join(lines) + "\n" + "\n\n".join(blocks)
