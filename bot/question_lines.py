@@ -15,7 +15,6 @@ import json
 import logging
 import os
 import re
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable, Mapping, Optional
 
@@ -64,16 +63,16 @@ def _chain(error: BaseException) -> list[BaseException]:
 
 
 def short_prediction(prediction, question_type: Optional[str]) -> str:
-    """최종 예측을 한 줄로: 예/아니오 '35.0%', 객관식 '선택지 40.0%, ...', 숫자형 '10%=값, ...'."""
+    """최종 예측을 한 줄로: 예/아니오 '35.0%', 객관식 '선택지 40.0%, ...', 숫자형 '10%=값, ...'.
+    숫자형·날짜형에서 경계 밖 확률이 커서 10~90% 지점이 분포에 안 닿으면 그 지점 대신 경계 밖 확률을 적어요(F099)."""
+    from bot import readable_tails
     from bot.dryrun import _short_prediction
     from forecasting_tools import NumericDistribution
 
     if question_type == "date" and isinstance(prediction, NumericDistribution):
         # 날짜형 값은 초(유닉스 시각)로 들어 있어서 날짜로 바꿔 보여 줘요.
-        return ", ".join(
-            f"{p.percentile * 100:.0f}%={datetime.fromtimestamp(p.value, timezone.utc).date().isoformat()}"
-            for p in prediction.get_percentiles_at_target_heights()
-        )
+        # F099: 경계 밖 확률이 커서 지점이 분포에 안 닿으면 '2027-05-28 뒤 94.00% (위 경계 밖)'처럼 적어요.
+        return readable_tails.short_points(prediction, readable_tails.date_text)
     return _short_prediction(prediction)
 
 

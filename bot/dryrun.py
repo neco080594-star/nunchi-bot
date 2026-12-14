@@ -163,8 +163,10 @@ def _short_prediction(prediction) -> str:
             f"{o.option_name} {o.probability * 100:.1f}%" for o in prediction.predicted_options
         )
     if isinstance(prediction, NumericDistribution):
-        points = prediction.get_percentiles_at_target_heights()
-        return ", ".join(f"{p.percentile * 100:.0f}%={p.value:g}" for p in points)
+        # F099: 10~90% 지점이 분포에 안 닿으면(경계 밖 확률이 큼) 경계 값으로 자르지 않고 '100 초과 30.00% (위 경계 밖)'.
+        from bot.readable_tails import short_points
+
+        return short_points(prediction, lambda value: f"{value:g}")
     return str(prediction)
 
 

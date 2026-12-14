@@ -62,6 +62,7 @@ from bot.model_plans import describe_plan
 from bot import model_answers
 from bot import model_mix
 from bot import numeric_tails
+from bot import readable_tails
 from bot.question_context import not_resolved_notice, question_context, time_left_context
 from bot.question_lines import save_from_env as save_question_lines
 from bot import question_order
@@ -307,6 +308,10 @@ class FallTemplateBot2026(ForecastBot):
 
         # 눈치봇(F032): 예측마다 그 예측을 실제로 만든 모델 이름을 붙여요(예측 줄 '*Forecaster k* (model: …): 답',
         # 추론 제목 '## R1: Forecaster k Reasoning (model: …)'). 기록에서 못 찾으면 'not recorded'.
+        # 눈치봇(F099): 예측 글은 readable_tails.readable로 만들어요. 숫자형·단계형·날짜형에서 경계 밖 확률이 커서
+        # 10~90% 지점이 분포에 안 닿으면 템플릿 글은 경계 값으로 잘라 '90% chance of value below <경계>'처럼 제출과 다른
+        # 확률을 적었어요. 이제 그 지점은 빼고 '30.00% chance of value above <경계> (outside the upper bound)'로 적어요.
+        # 보통 예측(지점이 모두 닿음)과 예/아니오·객관식은 템플릿 글 그대로예요.
         report_type = DataOrganizer.get_report_type_for_question_type(type(question))
         makers = iter(self._who_made(research_prediction_collections))
         reports = [
@@ -315,7 +320,7 @@ class FallTemplateBot2026(ForecastBot):
                 summary=collection.summary_report,
                 forecasts=[
                     ForecastPiece(
-                        report_type.make_readable_prediction(p.prediction_value),
+                        readable_tails.readable(report_type, p.prediction_value),
                         p.reasoning,
                         model=model_answers.model_label(next(makers)),
                     )
@@ -333,7 +338,7 @@ class FallTemplateBot2026(ForecastBot):
         )
         comment = build_comment(
             question.question_text,
-            report_type.make_readable_prediction(aggregated_prediction),
+            readable_tails.readable(report_type, aggregated_prediction),
             metadata,
             reports,
         )
