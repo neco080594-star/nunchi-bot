@@ -159,6 +159,12 @@ DATE_AGGREGATION = "median"
 # ---- 모델 (ANTHROPIC_API_KEY가 있을 때 쓰는 Claude 설정) --------------------
 # 감독 지시(2026-12-05): 예측은 Sonnet, 요약·답 해석은 Haiku.
 CLAUDE_FORECAST_MODEL = "anthropic/claude-sonnet-5-5"
+# 예측 모델 목록(F031, bot/model_mix.py). 예측 5번(PREDICTIONS_PER_RESEARCH_REPORT)을 목록 차례대로 돌아가며 맡아요:
+# i번째 예측(0부터)은 목록의 i % 길이 번째 모델. 예: (A, B) → A·B·A·B·A, (A, A, B) → A·A·B·A·A.
+# 모델이 섞여도 합치기는 그대로(예/아니오 중앙값, 숫자형 칸별 평균, 객관식 선택지별 평균)예요.
+# 지금은 Sonnet 하나라 예측 5번 모두 Sonnet(전과 같음, 비용도 같음). 새 모델을 넣으면 가격표(MODEL_PRICES_PER_MTOK)에도
+# 넣고(없으면 비싸게 쳐요), 효과는 채점(F035)으로 봐요.
+CLAUDE_FORECAST_MODELS: tuple[str, ...] = (CLAUDE_FORECAST_MODEL,)
 CLAUDE_HELPER_MODEL = "anthropic/claude-haiku-5-5"
 # 조사 도구(F025): 키 없이 쓰는 Keenable 검색. 검색어 AI(query_writer, Haiku)가 문제마다 검색어
 # 3~5개를 만들고 하나씩 검색해요(F024). 전에는 검색 없이 Sonnet이 아는 지식만으로 조사했어요.

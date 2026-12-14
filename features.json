@@ -310,7 +310,7 @@
       "needs": "workspace",
       "description": "여러 모델의 답을 합치는 구조 (모델 목록은 bot/config.py)",
       "test": "가짜 모델 2개로 합친 결과가 나옴",
-      "passes": false
+      "passes": true
     },
     {
       "id": "F032",

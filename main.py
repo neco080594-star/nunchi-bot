@@ -58,6 +58,7 @@ from bot.leak_guard import (
     research_cutoff_for,
 )
 from bot.llm_setup import ai_model_names, choose_llms, describe_llms
+from bot import model_mix
 from bot import numeric_tails
 from bot.question_context import not_resolved_notice, question_context, time_left_context
 from bot.question_lines import save_from_env as save_question_lines
@@ -216,11 +217,27 @@ class FallTemplateBot2026(ForecastBot):
         # 제출까지 통째로 이 문 안에서 해요(설정 MAX_CONCURRENT_QUESTIONS개씩, 지금 1).
         # 문에 들어간 뒤 비용 상한을 봐요: 상한에 닿았거나, 문제당 평균으로 이번 문제까지 더하면
         # 상한을 넘을 것 같으면 건너뛰어요(CostLimitReached, bot/cost_guard.py).
+        # 눈치봇(F031): 문제마다 예측 차례(어느 모델이 몇 번째 예측을 맡을지)를 처음부터 세요(bot/model_mix.py).
         async with self._current_question_gate():
-            if self.cost_guard is None:
-                return await super()._run_individual_question(question)
-            with self.cost_guard.track_question(question.page_url):
-                return await super()._run_individual_question(question)
+            with model_mix.question_slots():
+                if self.cost_guard is None:
+                    return await super()._run_individual_question(question)
+                with self.cost_guard.track_question(question.page_url):
+                    return await super()._run_individual_question(question)
+
+    ##################################### MODEL MIX ####################################
+
+    async def _make_prediction(self, question: MetaculusQuestion, research: str):  # type: ignore[override]
+        # 눈치봇(F031): 예측 모델이 여럿이면(bot/config.py CLAUDE_FORECAST_MODELS) 예측마다 돌아가며 맡아요.
+        # 차례는 await 전에 받아서, 예측 5번이 동시에 돌아도 시작 차례대로 0·1·2·3·4예요. 모델 하나면 늘 'default'.
+        purposes = model_mix.forecast_purposes(self._llms)
+        purpose = model_mix.purpose_for_slot(purposes, model_mix.next_slot())
+        with model_mix.forecasting_with(purpose):
+            return await super()._make_prediction(question, research)
+
+    def _forecast_llm(self) -> GeneralLlm:
+        """지금 예측이 맡은 모델(F031). 예측 글을 받는 네 곳이 'default' 대신 이걸 불러요."""
+        return self.get_llm(model_mix.current_purpose(), "llm")
 
     ##################################### AGGREGATION ##################################
 
@@ -310,6 +327,9 @@ class FallTemplateBot2026(ForecastBot):
                 # 기준 확률 AI(F027)도 날짜로 거를 수 없는 검색 AI면 검색 전에 멈춰요.
                 if bot_config.BASE_RATE_STEP:
                     check_researcher_allowed(self.get_llm("base_rate", "llm"))
+                # 예측 모델(F031)이 여럿이어도 모두 검색 없는 AI여야 해요. 하나라도 검색 AI면 조사 전에 멈춰요.
+                for purpose in model_mix.forecast_purposes(self._llms):
+                    check_researcher_allowed(self.get_llm(purpose, "llm"))
 
             prompt = self._get_research_prompt(question, researcher)
 
@@ -474,7 +494,7 @@ class FallTemplateBot2026(ForecastBot):
         question: BinaryQuestion,
         prompt: str,
     ) -> ReasonedPrediction[float]:
-        reasoning = await self.get_llm("default", "llm").invoke(prompt)
+        reasoning = await self._forecast_llm().invoke(prompt)
         logger.info(f"Reasoning for URL {question.page_url}: {reasoning}")
         parsing_instructions = clean_indents(
             f"""
@@ -555,7 +575,7 @@ class FallTemplateBot2026(ForecastBot):
             {self._create_resolved_question_parsing_message()}
             """
         )
-        reasoning = await self.get_llm("default", "llm").invoke(prompt)
+        reasoning = await self._forecast_llm().invoke(prompt)
         logger.info(f"Reasoning for URL {question.page_url}: {reasoning}")
         predicted_option_list: PredictedOptionList = await structure_output(
             text_to_structure=reasoning,
@@ -631,7 +651,7 @@ class FallTemplateBot2026(ForecastBot):
         question: NumericQuestion,
         prompt: str,
     ) -> ReasonedPrediction[NumericDistribution]:
-        reasoning = await self.get_llm("default", "llm").invoke(prompt)
+        reasoning = await self._forecast_llm().invoke(prompt)
         logger.info(f"Reasoning for URL {question.page_url}: {reasoning}")
         parsing_instructions = clean_indents(
             f"""
@@ -723,7 +743,7 @@ class FallTemplateBot2026(ForecastBot):
         question: DateQuestion,
         prompt: str,
     ) -> ReasonedPrediction[NumericDistribution]:
-        reasoning = await self.get_llm("default", "llm").invoke(prompt)
+        reasoning = await self._forecast_llm().invoke(prompt)
         logger.info(f"Reasoning for URL {question.page_url}: {reasoning}")
         parsing_instructions = clean_indents(
             f"""
