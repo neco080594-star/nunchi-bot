@@ -342,16 +342,191 @@ def tail_knots(
 def forecast_distribution(
     percentiles: list[Percentile], question, reasoning: str, now: Optional[datetime] = None
 ) -> NumericDistribution:
-    """예측 하나: 백분위 + 경계 밖 확률 점(+ 날짜형은 오늘 점). 템플릿 검사에 걸리면 템플릿 방식(백분위만)으로 만들어요."""
+    """예측 하나: 백분위 + 경계 밖 확률 점(+ 날짜형은 오늘 점). 템플릿 검사에 걸리면 템플릿 방식(백분위만)으로 만들어요.
+
+    F040: 둘 다 범위 밖 지점 때문에 걸리면(경계에서 너무 멂·범위 근처 지점 없음·로그 눈금 0점 아래) 그 지점을
+    정리해서(pin_beyond) 다시 만들어요. 템플릿 검사가 받는 예측은 하나도 안 바꿔요."""
     below, above = read_outside_lines(reasoning)
+    knots = tail_knots(percentiles, question, below, above, now)
     try:
-        return NumericDistribution.from_question(tail_knots(percentiles, question, below, above, now), question)
+        return NumericDistribution.from_question(knots, question)
     except ValueError as error:
+        rescued = _rescued(knots, question, error)
+        if rescued is not None:
+            return rescued
         logger.warning(
             f"📐 경계 밖 확률 점을 넣으면 분포 검사에 걸려서 백분위만 써요(템플릿 방식): {question.page_url} · "
             f"{type(error).__name__}: {' '.join(str(error).split())[:200]}"
         )
+    plain = sorted(percentiles, key=lambda p: p.percentile)
+    try:
         return NumericDistribution.from_question(list(percentiles), question)
+    except ValueError as error:
+        rescued = _rescued(plain, question, error)
+        if rescued is not None:
+            return rescued
+        raise
+
+
+# ---- 범위 밖 지점 (F040) ---------------------------------------------------------------------------
+#
+# 왜: F096부터 부탁 글이 1%·99% 지점을 받아요. 열린 경계 문제에서 봇이 꼬리를 범위 밖 멀리 두면(예: 범위 0~100에 '99% 지점
+# 350', 로그 눈금 10~100,000에 '99% 지점 500,000') 템플릿 검사(NumericDistribution)가 그 예측을 통째로 버렸어요.
+# 백분위만 쓰는 템플릿 길도 같은 검사라 그 예측은 실패했고, 다섯 개가 다 그러면 문제가 예측 없이 끝났어요.
+# 같은 말이 경계에서 조금만 밖이면(예: '99% 지점 250') 잘 나가요.
+#
+# 어떻게: Metaculus는 경계 안 칸과 경계 밖 확률만 받아요. 열린 경계 밖 지점이 정하는 건 '경계 높이' 하나예요.
+# - 경계 높이: 경계 점이 이미 있으면(경계 밖 줄, F096) 그대로. 없으면 템플릿 계산 그대로 경계를 사이에 둔 두 지점을 잇는
+#   직선(템플릿 위치 함수라 로그 눈금이면 로그 위치)의 경계 높이. 경계 안쪽에 지점이 없으면 템플릿이 반대쪽 경계에 더하는
+#   점(열림: 가장 낮은 백분위의 반, 닫힘: 0)을 써요. 0점 아래라 위치를 못 재면 두 높이의 가운데예요.
+# - 그 높이에 경계 점을 두고 경계 밖 지점은 빼요. 경계 안 칸 높이는 템플릿 계산과 같아요(같은 직선 위의 점이라서요).
+# - 닫힌 경계 밖 지점은 경계로 옮겨요. 템플릿도 그 지점을 '경계 - 여유'로 옮겨서 칸 높이는 같아요.
+# 템플릿 검사가 받는 예측에는 쓰지 않아요(그 예측은 고치기 전과 한 글자도 같아요).
+
+_REJECTION_WORDS = (
+    ("far exceeding the bounds", "범위에서 너무 먼 지점"),
+    ("No declared percentiles are within", "범위 근처 지점 없음"),
+    ("less than the zero point", "로그 눈금 0점 아래"),
+)
+
+
+def _rejection_reason(error: Exception) -> Optional[str]:
+    """범위 밖 지점 때문에 걸린 검사면 그 까닭(한국어), 다른 까닭(지점 하나뿐·간격 등)이면 None."""
+    text = " ".join(str(error).split())
+    for needle, words in _REJECTION_WORDS:
+        if needle in text:
+            return words
+    return None
+
+
+def _value_text(question, value: float) -> str:
+    return _date_text(value) if is_date_question(question) else _fmt(value)
+
+
+def _between(height: float, floor: float, ceiling: float) -> float:
+    """이웃 두 높이 사이로(템플릿 점 간격 검사 5e-05를 지나게 여유 NUMERIC_OUTSIDE_MARGIN). 템플릿도 못 쟀거나(nan)
+    자리가 없으면 두 이웃 높이의 가운데."""
+    margin = config.NUMERIC_OUTSIDE_MARGIN
+    if not np.isfinite(height) or floor + margin > ceiling - margin:
+        return (floor + ceiling) / 2
+    return min(max(height, floor + margin), ceiling - margin)
+
+
+def _template_height(points: list[Percentile], question, at: float) -> float:
+    """템플릿 계산 그대로(검사만 빼고, model_construct)의 at 위치 높이. 템플릿 _get_cdf_at이 경계 점 더하기·닫힌 경계
+    '경계 ± 여유' 옮기기·로그 위치를 다 해요. 0점 아래 지점처럼 템플릿도 못 재면 nan."""
+    lower, upper = _bound_values(question)
+    unchecked = NumericDistribution.model_construct(
+        declared_percentiles=list(points),
+        open_upper_bound=question.open_upper_bound,
+        open_lower_bound=question.open_lower_bound,
+        upper_bound=upper,
+        lower_bound=lower,
+        zero_point=question.zero_point,
+        cdf_size=question.cdf_size or NumericDefaults.DEFAULT_CDF_SIZE,
+        is_date=is_date_question(question),
+        standardize_cdf=True,
+    )
+    try:
+        with np.errstate(invalid="ignore", divide="ignore"):
+            height = float(unchecked._get_cdf_at(at))
+    except (ValueError, ZeroDivisionError):
+        return float("nan")
+    # 소수 오차(예: 1.0000000000000004)로 0~1 밖에 나가지 않게요.
+    return min(max(height, 0.0), 1.0) if np.isfinite(height) else float("nan")
+
+
+def _listed(points: list[Percentile], question) -> str:
+    return ", ".join(f"{p.percentile * 100:g}%={_value_text(question, p.value)}" for p in points)
+
+
+def pin_beyond(points: list[Percentile], question) -> Optional[tuple[list[Percentile], list[str]]]:
+    """F040: 범위 밖 지점을 정리한 (지점, 기록 글). 범위 밖 지점이 없으면 None(바꿀 게 없어요).
+
+    - 열린 경계: 경계 점이 이미 있으면(경계 밖 줄) 그대로, 없으면 템플릿 계산 그대로(검사만 빼고)의 경계 높이에 경계 점을
+      두고 밖 지점은 빼요. 템플릿도 못 재면(이웃 지점이 로그 눈금 0점 아래) 두 이웃 높이의 가운데예요.
+    - 닫힌 경계: 밖 지점을 경계로 옮겨요(템플릿도 '경계 ± 여유'로 옮겨서 칸 높이는 같아요).
+    - 경계 안 지점이 하나도 안 남으면 반대쪽 경계에 템플릿이 더하던 높이의 점을 둬요(지점이 둘은 있어야 해서요)."""
+    points = sorted(points, key=lambda p: p.percentile)
+    lower, upper = _bound_values(question)
+    above = [p for p in points if p.value > upper]
+    below = [p for p in points if p.value < lower]
+    if not above and not below:
+        return None
+    notes: list[str] = []
+    kept = [p for p in points if lower <= p.value <= upper]
+    if above and not question.open_upper_bound:
+        notes.append(f"닫힌 위 경계 밖 지점 {len(above)}개({_listed(above, question)})를 경계 {_value_text(question, upper)}로")
+        kept += [Percentile(percentile=p.percentile, value=upper) for p in above]
+    if below and not question.open_lower_bound:
+        notes.append(f"닫힌 아래 경계 밖 지점 {len(below)}개({_listed(below, question)})를 경계 {_value_text(question, lower)}로")
+        kept += [Percentile(percentile=p.percentile, value=lower) for p in below]
+    kept.sort(key=lambda p: p.percentile)
+    pin_up = bool(above) and question.open_upper_bound
+    pin_down = bool(below) and question.open_lower_bound
+
+    def bound_height(at: float, floor: float, ceiling: float) -> tuple[float, str]:
+        """경계 높이와 어떻게 정했는지: 템플릿 계산(검사만 빼고), 템플릿도 못 재면(0점 아래) 이웃 가운데."""
+        height = _template_height(points, question, at)
+        return _between(height, floor, ceiling), ("템플릿 계산" if np.isfinite(height) else "이웃 가운데")
+
+    if pin_up:
+        note = f"위 경계 밖 지점 {len(above)}개({_listed(above, question)}) 빼고 경계 {_value_text(question, upper)}에"
+        existing = [p for p in kept if p.value == upper]
+        if existing:
+            notes.append(f"{note} {existing[-1].percentile * 100:.2f}% 점(경계 밖 줄 그대로)")
+        else:
+            under = [p for p in kept if p.value < upper]
+            if under:
+                floor = under[-1].percentile
+            else:
+                # 경계 안 지점이 없어요. 템플릿이 아래 경계에서 쓰던 높이가 바닥이에요(템플릿이 더하는 점이면 열림: 가장 낮은
+                # 백분위의 반, 닫힘: 0. 아래 경계 밖에도 지점이 있으면 그 직선 위의 높이).
+                floor = _template_height(points, question, 0.0)
+                if not np.isfinite(floor):
+                    floor = points[0].percentile / 2 if question.open_lower_bound else 0.0
+                if not pin_down:  # 아래쪽 정리가 경계 점을 안 두니 그 높이의 점을 둬요(지점이 둘은 있어야 해요)
+                    under = [Percentile(percentile=floor, value=lower)]
+            height, how = bound_height(1.0, floor, above[0].percentile)
+            kept = under + [Percentile(percentile=height, value=upper)]
+            notes.append(f"{note} {height * 100:.2f}% 점({how})")
+    if pin_down:
+        note = f"아래 경계 밖 지점 {len(below)}개({_listed(below, question)}) 빼고 경계 {_value_text(question, lower)}에"
+        existing = [p for p in kept if p.value == lower]
+        if existing:
+            notes.append(f"{note} {existing[0].percentile * 100:.2f}% 점(경계 밖 줄 그대로)")
+        else:
+            over = [p for p in kept if p.value > lower]
+            if over:
+                ceiling = over[0].percentile
+            else:
+                # 경계 안 지점이 없어요. 템플릿이 위 경계에서 쓰던 높이가 천장이에요(열림: 100%와 가장 높은 백분위의 가운데,
+                # 닫힘: 1).
+                ceiling = _template_height(points, question, 1.0)
+                if not np.isfinite(ceiling):
+                    ceiling = 1 - (1 - points[-1].percentile) / 2 if question.open_upper_bound else 1.0
+                over = [Percentile(percentile=ceiling, value=upper)]
+            height, how = bound_height(0.0, below[-1].percentile, ceiling)
+            kept = [Percentile(percentile=height, value=lower)] + over
+            notes.append(f"{note} {height * 100:.2f}% 점({how})")
+    return kept, notes
+
+
+def _rescued(points: list[Percentile], question, error: Exception) -> Optional[NumericDistribution]:
+    """템플릿 검사가 범위 밖 지점 때문에 걸렸으면 그 지점을 정리해서 다시 만들어요. 다른 까닭이거나 안 되면 None."""
+    reason = _rejection_reason(error)
+    pinned = pin_beyond(points, question) if reason is not None else None
+    if pinned is None:
+        return None
+    kept, notes = pinned
+    try:
+        distribution = NumericDistribution.from_question(kept, question)
+    except ValueError:
+        return None
+    logger.info(
+        f"📐 범위 밖 지점 (F040): {question.page_url} · 템플릿 검사: {reason} · {' · '.join(notes)}"
+    )
+    return distribution
 
 
 # ---- 합치기 --------------------------------------------------------------------------------------

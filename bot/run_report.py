@@ -117,6 +117,10 @@ _LIMIT_LINE = re.compile(
     r"\(아래 (?P<low>\d+)·위 (?P<high>\d+)\) · (?P<rest>.*?) · 범위 (?P<range>\S+)(?: · 답 기록 없음 (?P<missing>\d+)개)?$",
     re.MULTILINE,
 )
+# 범위 밖 지점 (F040). 봇 쪽은 bot/numeric_tails.py _rescued가 같은 모양으로 써요.
+#   '📐 범위 밖 지점 (F040): <문제 주소> · 템플릿 검사: 범위에서 너무 먼 지점 · 위 경계 밖 지점 2개(95%=110, 99%=350)
+#    빼고 경계 100에 94.99% 점'  (예측마다 한 줄)
+_BOUNDS_LINE = re.compile(r"📐 범위 밖 지점 \(F040\): (?P<label>\S+) · (?P<rest>.*)$", re.MULTILINE)
 
 
 @dataclass
@@ -337,6 +341,20 @@ def limit_section(log: str) -> list[str]:
     return lines
 
 
+def bounds_section(log: str) -> list[str]:
+    """latest.md의 '범위 밖 지점' 칸 (F040). 템플릿 검사에 걸렸다가 범위 밖 지점을 정리해 살린 예측마다 한 줄."""
+    found = list(_BOUNDS_LINE.finditer(log))
+    lines = ["## 범위 밖 지점 (F040)", ""]
+    if not found:
+        return lines + [
+            "- 한 줄 판정: 정리한 예측 0개 (모든 숫자형·단계형·날짜형 예측이 템플릿 검사를 그대로 지났거나, 이 칸 전 코드예요)"
+        ]
+    questions = {m.group("label") for m in found}
+    lines += [f"- 한 줄 판정: 범위 밖 지점을 정리해 살린 예측 {len(found)}개 (문제 {len(questions)}개)", ""]
+    lines += [f"- {m.group('label')} · {m.group('rest')}" for m in found]
+    return lines
+
+
 def load_question_rows(text: Optional[str]) -> tuple[Optional[list], str]:
     """봇이 쓴 문제별 기록을 읽어요. (줄 목록, 못 읽은 까닭)을 돌려줘요."""
     if text is None:
@@ -493,6 +511,8 @@ def build_report(
         *model_section(log),
         "",
         *limit_section(log),
+        "",
+        *bounds_section(log),
         "",
         *order_section(log),
         "",
