@@ -1,0 +1,815 @@
+{
+ "about": "F038 시험용: 실제 Actions 로그(시험 실행 7번, 그림자 예측 2번)에서 꺼낸 예/아니오 문제 4개(43325·43327·46082·46720)의 실제 AI 예측 추론 글 90개. 글 그대로, 로그 순서.",
+ "items": [
+  {
+   "question": 43327,
+   "actions_run": 47491154304,
+   "commit": "4f2bf41",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T06:52:17Z",
+   "said_percent": "0.1",
+   "text": "(a) About 26 days remain, from 2026-12-05 to 2027-01-01.\n\n(b) The status quo is No. None of the six founding states has triggered Article 50, and the EU has not dissolved.\n\n(c) No scenario: the six governments stay in the EU through year-end, with no Article 50 notification and no formal dissolution or replacement of the EU. Eurosceptic parties remain in opposition or stay moderate on the issue, and December passes quietly.\n\n(d) Yes scenario: a government suddenly decides to leave and notifies the European Council within weeks. That would require a referendum or a parliamentary mandate, and none exists or is scheduled. The alternative is an abrupt, formal EU dissolution, which is also implausible in this window. Both are essentially impossible with under four weeks left.\n\nBecause the window is so short and there is no process underway, the probability is extremely small.\n\nProbability: 0.1%"
+  },
+  {
+   "question": 43327,
+   "actions_run": 47491154304,
+   "commit": "4f2bf41",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T06:52:17Z",
+   "said_percent": "0.1",
+   "text": "(a) Time left: about 26 days, from 5 Dec 2026 to 1 Jan 2027.\n\n(b) Status quo: No. None of the six founding members has triggered Article 50, and the EU has not dissolved.\n\n(c) No scenario: The six governments carry on as they are. Eurosceptic parties either are not in government or keep their exit talk to rhetoric. No referendum is held, no notification is sent to the European Council, and the EU continues to exist in its current form through the end of 2026.\n\n(d) Yes scenario: A government in one of the six would need to win a mandate to leave and send a formal notification within weeks. Alternatively, the EU would need to dissolve or be replaced by a new union. Neither has any process under way, and no founding-six government is committed to leaving. This would take an extraordinary shock, and nothing has built toward one.\n\nWith under four weeks left and no mandate, referendum, or committed government in any of the six, the probability is very small. I put it at roughly 0.1%.\n\nProbability: 0.1%"
+  },
+  {
+   "question": 43327,
+   "actions_run": 47491154304,
+   "commit": "4f2bf41",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T06:52:17Z",
+   "said_percent": "0.1",
+   "text": "(a) Time left: about 26 days, from 5 December 2026 to 1 January 2027.\n\n(b) Status quo: No. None of the six founding members has triggered Article 50, and the EU still exists in its current form.\n\n(c) No scenario: The remaining weeks pass with normal politics. Governments in all six countries stay pro-EU or at least not committed to leaving. No referendum is scheduled, and no government has a mandate to notify the European Council. The EU continues to operate as before.\n\n(d) Yes scenario: A founding member's government suddenly decides to notify the European Council, or the EU members agree to dissolve the union. Neither is plausible in under four weeks. A notification would need a government committed to leaving and normally a referendum or parliamentary mandate. None of the six has either, and none of the six has a government committed to leaving. Dissolution would need a long process, and there is no sign of one.\n\nThe window is very short and the status quo is strongly No. I put the probability at roughly 0.1% or less.\n\nProbability: 0.1%"
+  },
+  {
+   "question": 43327,
+   "actions_run": 47491154304,
+   "commit": "4f2bf41",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T06:52:17Z",
+   "said_percent": "0.1",
+   "text": "(a) About 26 days remain, from 2026-12-05 to 2027-01-01.\n\n(b) The status quo is No. None of the six founding members has triggered Article 50, and the EU still exists.\n\n(c) A No scenario: the rest of December passes with no government of Belgium, France, Italy, Luxembourg, the Netherlands or Germany notifying the European Council, and no moves to dissolve the EU. This is by far the most likely path. None of these governments is committed to leaving, none has a referendum scheduled, and Article 50 needs a government-level decision. Even a sudden political shock would not produce a formal notification within about four weeks.\n\n(d) A Yes scenario: a government collapses, an extreme party takes power, and a snap decision leads to an Article 50 notification within weeks. Alternatively, the EU announces its own dissolution. Neither is remotely plausible in 26 days. Both would need visible precursors such as a referendum, a parliamentary mandate or treaty negotiations, and none of these exists.\n\nThe remaining probability is a tiny tail risk, well under 0.1%.\n\nProbability: 0.1%"
+  },
+  {
+   "question": 43327,
+   "actions_run": 47491154304,
+   "commit": "4f2bf41",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T06:52:17Z",
+   "said_percent": "0.1",
+   "text": "(a) Time left: about 26 days, from 5 Dec 2026 to 1 Jan 2027.\n\n(b) Status quo: No. None of the six founding members has triggered Article 50, and the EU has not dissolved.\n\n(c) No scenario: The six governments carry on as they are. Political debate about leaving continues but produces no referendum or formal notification. Nothing in the last weeks of 2026 changes this, and the EU still exists on 1 Jan 2027.\n\n(d) Yes scenario: A government with a mandate to leave suddenly takes power and sends an Article 50 notification within weeks. Alternatively, the members announce the EU's dissolution. Neither has any visible precursor, such as a referendum, a government committed to leaving, or a dissolution process. Both are essentially impossible in 26 days.\n\nRationale: The status quo is strongly favored. A notification would require a government decision, normally backed by a referendum or a parliamentary mandate, and none exists in any of the six countries. The pro-EU coalitions in Germany and the Netherlands, and the lack of exit movements elsewhere, point the same way. Because the window is so short, the probability is far below 1%.\n\nProbability: 0.1%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47491154304,
+   "commit": "4f2bf41",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T06:52:17Z",
+   "said_percent": "8",
+   "text": "(a) Today is 2026-12-05, and the window runs through 2028-12-31, so the outcome is known in about 25 months. The question can resolve Yes early if the threshold is crossed. Otherwise it resolves at the end of 2028.\n\n(b) Status quo: Trump's Forbes net worth stays around $5–7B, well below the roughly $10.4B threshold (4 × $2.6B). The earliest 2024 archived snapshot could be somewhat lower than $2.6B, which would put the threshold at about $9.5–10B. The outcome is No.\n\n(c) No scenario: DJT stays weak, crypto stays depressed or illiquid, and the real estate and golf holdings stay at about $2–3B. Forbes keeps discounting illiquid holdings. His net worth fluctuates between $4B and $7B through 2028, and the question resolves No.\n\n(d) Yes scenario: a crypto boom lifts World Liberty Financial, the memecoin and American Bitcoin, or DJT surges, or both happen. Forbes then revalues the combined holdings above $10B, and a Wayback snapshot captures it, even briefly. Alternatively, a new Trump-linked deal or IPO could add several billion.\n\nAssessment: Forbes' all-time high for Trump is about $7.3B. Reaching $10B+ needs a rise of about 40–100% from current levels, driven mostly by volatile assets. Trump's wealth has moved a lot over the last two years, so a spike is plausible. Crypto prices have fallen from their 2025 peaks, and DJT has been weak. Forbes' methodology has also been conservative about illiquid holdings. Over a 25-month window with high volatility, I put the chance of crossing at about 8%.\n\nProbability: 8%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47491154304,
+   "commit": "4f2bf41",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T06:52:17Z",
+   "said_percent": "8",
+   "text": "(a) Today is 2026-12-05 and the window runs through 2028-12-31, so about 25 months remain. Because a brief spike captured in an archived snapshot could count, the outcome could resolve earlier, but it will not be fully known until the end of 2028.\n\n(b) The status quo is No. Forbes' recent Trump estimates are roughly $5–7B, and the threshold is about $10.4B, using the $2.6B baseline. The baseline could be slightly lower if an earlier 2024 archived snapshot exists. Forbes had him near $2.3B in early 2024, so the threshold may be roughly $9.2–10.4B. The all-time Forbes high I know of is about $7.3B in the 2025 Forbes 400.\n\n(c) A No scenario: DJT stays weak, crypto stays depressed or illiquid holdings get discounted, and real estate grows slowly. Trump's Forbes figure stays in the $5–8B range through 2028.\n\n(d) A Yes scenario: a crypto boom lifts World Liberty Financial, the memecoin, and American Bitcoin, or DJT surges. Forbes could also revalue his assets upward, for example by crediting the licensing or crypto empire at higher values. His net worth would then spike above about $10B in a snapshot that gets archived. That needs a 50–100% rise from current levels. His wealth is volatile and heavily tied to DJT and crypto, so this is plausible but not likely. Forbes could also lower the baseline if it finds an earlier 2024 estimate, which would make the threshold slightly easier to reach.\n\nGiven the volatility and the 25-month window, I put the chance at around 8–10%.\n\nProbability: 8%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47491154304,
+   "commit": "4f2bf41",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T06:52:17Z",
+   "said_percent": "6",
+   "text": "(a) The window runs 2027-01-01 to 2028-12-31, so the outcome is fully known in about 25 months (the end of 2028). Today is 2026-12-05, which leaves about 1 month before the window opens.\n\n(b) Status quo: Trump's Forbes net worth stays around $5–7B, well below the threshold of roughly $10.4B (4 × $2.6B, or slightly lower if an earlier 2024 snapshot was lower). That resolves No.\n\n(c) No scenario: DJT and crypto stay flat or fall, real estate stays roughly stable, and Forbes keeps discounting illiquid holdings. His net worth fluctuates between $4B and $8B through 2028. This is the most likely path.\n\n(d) Yes scenario: A major crypto boom lifts the value of World Liberty Financial, the memecoin and American Bitcoin, or a DJT surge pushes his stake to $5B or more. Forbes might also revalue his holdings upward. Combined with the roughly $2–3B real estate base and other income, his total reaches $10B or more at some point, and a Wayback snapshot captures it.\n\nReasoning on the odds:\n- The threshold needs roughly a 55–100% rise from current levels.\n- His all-time Forbes high is about $7.3B.\n- His wealth is highly volatile, since it depends on DJT and crypto. Over a 2-year window, a spike of that size is possible but unlikely.\n- The window is long, and any momentary spike that gets archived counts, which adds some upside.\n- Forbes tends to be conservative and discounts illiquid holdings.\n- Crypto was falling in late 2025 and 2026, and the research assistant says DJT was weak.\n- The earliest 2024 baseline might be lower than $2.6B. Forbes did list him at about $2.5B in early 2024, so the threshold would be roughly $10B.\n- I estimate about a 7% chance that the threshold is reached.\n\nProbability: 6%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47491154304,
+   "commit": "4f2bf41",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T06:52:17Z",
+   "said_percent": "8",
+   "text": "(a) The window runs 2027-01-01 to 2028-12-31, so the outcome is fully known in about 25 months. Resolution could come sooner if Forbes hits the threshold early.\n\n(b) Status quo: Trump's Forbes net worth stays around $5–7B. The threshold is about $10.4B (4 × $2.6B), or roughly $10B if an earlier 2024 snapshot was lower. That leaves it at No.\n\n(c) No scenario: DJT and crypto stay flat or fall, real estate and golf valuations barely move, and Forbes net worth peaks around $7–8B. This is the most likely path.\n\n(d) Yes scenario: DJT or the crypto holdings (World Liberty Financial, the memecoin, American Bitcoin) rise sharply, for example in a crypto boom. Forbes might also revalue his licensing, real estate or crypto assets upward. A brief spike to $10B+ could be captured in a Wayback snapshot and count.\n\nReasoning: today is December 2026, and I don't know his current figure. The assistant's numbers are from memory and unverified. Forbes had him at $6.6–7.3B in autumn 2025, and the question background gives $7.3B for the 2025 Forbes 400. From there he needs roughly a 40–50% rise to about $10.4B. The 2027–2028 window is long and the DJT and crypto stakes are very volatile, so a spike is plausible. Forbes did reach $6.4B in spring 2024 on DJT alone.\n\nAgainst that, the 2025 crypto peak has faded, DJT has been weak, and Forbes tends to discount illiquid holdings. Net worth also tends to move slowly outside those volatile assets. A 40–50% gain from a roughly $6–7B base in a two-year window is perhaps a 10% event, given the volatility. I don't know the Dec 2026 value, which adds uncertainty in both directions.\n\nProbability: 8%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47491154304,
+   "commit": "4f2bf41",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T06:52:17Z",
+   "said_percent": "9",
+   "text": "(a) Today is 2026-12-05, and the window runs through 2028-12-31, so about 25 months remain. The 2027 and 2028 Forbes 400 lists and any Wayback snapshots in between will settle it.\n\n(b) Status quo: Trump's Forbes net worth stays around $5–7B, well under the roughly $10.4B threshold (4 × $2.6B), or about $10B if an earlier 2024 snapshot was slightly lower. That resolves No.\n\n(c) No scenario: DJT stays weak, crypto stays depressed or illiquid, and real estate values grow only slowly. Forbes keeps discounting illiquid holdings, and his net worth peaks at $7–8B. This is the most likely path.\n\n(d) Yes scenario: a big rally in crypto (WLFI, the memecoin, American Bitcoin) and in DJT, or a Forbes revaluation of his holdings, pushes the real-time figure to $10B+ for even a brief moment. A Wayback snapshot would capture it. Possible catalysts are a DJT squeeze, a large crypto boom, or a new deal such as a Trump Media merger that rerates the stake.\n\nConsiderations:\n- The earliest 2024 archived baseline may be lower than $2.6B. Forbes had Trump around $2.5B in early 2024 and possibly lower earlier, so the threshold could be about $9.5–10B.\n- His net worth has already roughly doubled or more from the baseline, and it has shown spikes: $6.4B in spring 2024, and about $7.3B at the 2025 Forbes 400 (the question background says $7.3B; the assistant recalled $6.6B). Peaks near $7B or higher mean the required move from the peak is about 40–50%.\n- Volatile assets (DJT, crypto) make up a large part of his wealth, so a 40–50% rise from the peak is plausible over 25 months, though it would need a strong bull market.\n- Late-2026 levels are uncertain. Crypto fell sharply from its late-2025 peak, and DJT is weak, so he may be nearer $5–6B now, which implies a gain of 70–100% from current levels.\n- Real-time Forbes values can jump on a single day, and the \"at any point\" clause favors Yes slightly.\n\nI estimate about 10%.\n\nProbability: 9%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47491154304,
+   "commit": "4f2bf41",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T06:52:17Z",
+   "said_percent": "2",
+   "text": "**(a) Time left:** The window closes on 31 December 2026, so about 26 days remain.\n\n**(b) Status quo:** The threshold is about $10.4B, which is 4 × the $2.6B Forbes estimate from 12 Jan 2024. The latest Forbes figures I have are $7.3B in the 2025 Forbes 400 and roughly $6–7B in real-time readings. The question states that the criteria have not yet been met. If nothing changes, the outcome is No.\n\n**(c) No scenario:** DJT stock stays flat or weak, crypto valuations stay roughly where they are, and Forbes makes no major re-estimate before year-end. Trump's Forbes figure stays in the mid-single-digit billions, well below $10.4B.\n\n**(d) Yes scenario:** DJT or Trump's crypto holdings spike sharply in December, or Forbes makes a large upward revaluation, for example of World Liberty Financial or the memecoin. That would need a roughly 50% jump in a few weeks, and a Wayback snapshot would have to capture it.\n\nA 50% jump in under a month is very unlikely given how slowly Forbes revises these estimates, so I weight the status quo heavily.\n\nProbability: 2%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47491154304,
+   "commit": "4f2bf41",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T06:52:17Z",
+   "said_percent": "2",
+   "text": "(a) About 26 days remain, until Dec 31, 2026. The question says the criteria have not yet been met.\n\n(b) The status quo is No. The baseline is Forbes' $2.6B estimate from Jan 2024, which puts the threshold at about $10.4B. The latest Forbes 400 figure I have is $7.3B (fall 2025), and the question states that figure. My research assistant's figures came from memory and were lower. Either way, Trump is well short of $10.4B, and nothing suggests the bar has been reached so far.\n\n(c) No scenario: Forbes' real-time figure stays in the roughly $5–8B range through year-end. This follows from DJT trading sideways or lower, crypto valuations staying flat, and no major Forbes revaluation before Dec 31.\n\n(d) Yes scenario: DJT and crypto holdings (World Liberty Financial, the memecoin) surge sharply, or Forbes does a large upward re-estimate of his assets, pushing the real-time figure to at least $10.4B. A Wayback snapshot would then have to capture that figure before year-end. That would take a jump of roughly 40–50% or more in under four weeks, with no obvious catalyst.\n\nProbability: 2%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47491154304,
+   "commit": "4f2bf41",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T06:52:17Z",
+   "said_percent": "2",
+   "text": "**(a) Time left:** The window closes on 2026-12-31, so about 26 days remain.\n\n**(b) Status quo:** Forbes' real-time estimate for Trump is well below the ~$10.4B threshold (4 × $2.6B). The only anchor I trust is the question's own data: the Forbes 400 put him at $7.3B in fall 2025. My assistant's figures are from memory and partly conflict with that. I have no evidence of any Forbes snapshot near $10.4B at any point in 2025–2026. The status quo is therefore No.\n\n**(c) No scenario:** DJT and crypto-linked assets stay flat or weak, as they have been since late 2025. Forbes makes no large upward revaluation before year-end, and the estimate stays roughly $5–8B. The window closes without a snapshot at or above $10.4B.\n\n**(d) Yes scenario:** DJT surges and Forbes makes a big upward re-estimate of crypto holdings, such as World Liberty Financial tokens or the memecoin. Together these lift the figure about 40% or more within a few weeks, and a Wayback snapshot captures it before Dec 31. Forbes mostly revalues non-public assets only periodically, and the window is short, so this is very unlikely.\n\nProbability: 2%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47491154304,
+   "commit": "4f2bf41",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T06:52:17Z",
+   "said_percent": "2",
+   "text": "**(a) Time left:** The resolution window ends December 31, 2026, so about 26 days remain.\n\n**(b) Status quo outcome:** No. The threshold is 4 × $2.6B, or about $10.4B. The question's own background gives Forbes figures of $4.3B for the 2024 Forbes 400 and $7.3B for the 2025 Forbes 400. My research assistant's 2025 figures come from memory and look too low, but even the higher Forbes numbers sit well under $10.4B. I know of no Forbes real-time reading near $10.4B during 2025–2026. Trump Media (DJT) has been weak and crypto-linked assets have been volatile, so a late-2026 reading is probably in the $5–7B range. I could not check the latest Forbes figure or the Wayback snapshots directly.\n\n**(c) No scenario:** DJT and crypto holdings stay flat or drift lower, and Forbes makes no big revaluation before year-end. The estimate stays below about $8B, and the question closes with no snapshot at or above $10.4B. This is by far the most likely path.\n\n**(d) Yes scenario:** Forbes sharply revalues Trump's crypto holdings (World Liberty Financial, the memecoin) or his other assets, or DJT surges several-fold. Either one would have to lift the estimate by roughly 40–60% or more within weeks. A Wayback snapshot would then have to capture it before December 31. This is extremely unlikely in so short a window.\n\nProbability: 2%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47491154304,
+   "commit": "4f2bf41",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T06:52:17Z",
+   "said_percent": "2",
+   "text": "**(a) Time left:** The window closes on 2026-12-31, so about 26 days remain.\n\n**(b) Status quo:** The baseline is Forbes' $2.6B estimate from January 2024, which sets the threshold at about $10.4B. My assistant's 2025 figures look unreliable. The question background says the Forbes 400 put Trump at $7.3B in fall 2025, which is above the assistant's roughly $4B. Even on that higher figure, he sits well short of $10.4B. As I recall, Forbes' 2026 readings were roughly in the mid-single-digit billions, though I haven't verified that. Forbes' real-time figure mostly follows public stock prices (DJT) and occasional re-estimates. Nothing suggests a jump of 50% or more in under a month, so the status quo is No.\n\n**(c) No scenario:** DJT trades in its recent range, crypto holdings stay flat or fall, and Forbes makes no large revaluation before year-end. His net worth stays around $5–8B, and no Wayback snapshot reaches $10.4B.\n\n**(d) Yes scenario:** DJT or World Liberty Financial and token holdings surge, or Forbes sharply revalues his crypto and real-estate holdings, pushing the real-time figure above about $10.4B. A Wayback snapshot then captures it before Dec 31. A quick revaluation of that size is very unlikely, and no such peak has been reported through 2026.\n\nProbability: 2%"
+  },
+  {
+   "question": 43327,
+   "actions_run": 47505931933,
+   "commit": "1b2e2b5",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T09:46:07Z",
+   "said_percent": "0.3",
+   "text": "(a) About 26 days remain, from 5 December 2026 to 1 January 2027.\n\n(b) The status quo is No. None of the six founding members has triggered Article 50, and the EU has not dissolved.\n\n(c) A No scenario is the default. The six governments continue as they are, with no referendum held or scheduled. Eurosceptic parties stay in opposition or soften their positions. The EU carries on, and the window closes on 1 January 2027 with no notification.\n\n(d) A Yes scenario needs a government to send a formal Article 50 notification within weeks. That would require a sudden, unforeseen political rupture, such as an emergency referendum or a new government that notifies immediately. Alternatively, the EU would have to dissolve into a successor union. Neither is plausible in 26 days, since no referendum has been scheduled and no exit-committed government is in power.\n\nThe base rate is essentially zero and the window is very short, so the probability is minimal.\n\nProbability: 0.3%"
+  },
+  {
+   "question": 43327,
+   "actions_run": 47505931933,
+   "commit": "1b2e2b5",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T09:46:07Z",
+   "said_percent": "0.3",
+   "text": "(a) Time left: about 26 days, from 5 Dec 2026 to 1 Jan 2027.\n\n(b) Status quo: No. None of the six founding members has triggered Article 50, and the EU has not dissolved.\n\n(c) No scenario: the six governments carry on as they are. Eurosceptic parties stay in opposition or soften their stance, no exit referendum is held, and nobody sends a notification to the European Council before the year ends. The EU continues to exist and to enlarge.\n\n(d) Yes scenario: a founding member's government abruptly decides to leave and sends a formal Article 50 notification within weeks. Alternatively, the EU announces its dissolution or replaces itself with a new union. Neither is plausible. No referendum has been held, no pro-exit government is in office, and a notification would normally follow a long political process. The EU has also been pulling together rather than apart.\n\nWith under four weeks left and no sign of any trigger, the probability is very small.\n\nProbability: 0.3%"
+  },
+  {
+   "question": 43327,
+   "actions_run": 47505931933,
+   "commit": "1b2e2b5",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T09:46:07Z",
+   "said_percent": "0.3",
+   "text": "(a) Time left: about 26 days, from 5 December 2026 to 1 January 2027.\n\n(b) Status quo: No. None of the six founding members has triggered Article 50, and the EU remains intact.\n\n(c) No scenario: the six countries stay in the EU through the end of 2026. Exit rhetoric continues from parties such as the PVV, the AfD and the RN. No government holds an EU-membership referendum or sends a notification to the European Council. The EU keeps functioning and does not dissolve or get replaced.\n\n(d) Yes scenario: a government suddenly notifies the European Council under Article 50. This would need a government committed to leaving, and none of the six has one. Alternatively, the EU dissolves or is replaced by a new union under a different name. Neither is plausible in under four weeks, and no referendum has been scheduled in any of the six countries.\n\nThe research assistant's information points to no imminent event. A notification in the remaining 26 days would require a sequence of political steps that has not started, so the probability is very low.\n\nProbability: 0.3%"
+  },
+  {
+   "question": 43327,
+   "actions_run": 47505931933,
+   "commit": "1b2e2b5",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T09:46:07Z",
+   "said_percent": "0",
+   "text": "(a) Time left: about 26 days, from 5 Dec 2026 to 1 Jan 2027.\n\n(b) Status quo: No. None of the six founding members has triggered Article 50, and the EU is intact.\n\n(c) No scenario: The six countries stay in the EU through the end of 2026. Political debates continue, but no government holds a referendum or sends a formal notification to the European Council. The EU keeps operating and enlarging.\n\n(d) Yes scenario: A government unexpectedly sends an Article 50 notification, or the EU announces its dissolution, within the last few weeks of 2026. This would require an exit referendum or a legislative process that has not begun. No such process is known, and nothing is scheduled. Even a sudden political upheaval could not plausibly produce a formal notification in under a month.\n\nThe status quo is overwhelmingly likely. Probability is under 0.5%.\n\nProbability: 0%"
+  },
+  {
+   "question": 43327,
+   "actions_run": 47505931933,
+   "commit": "1b2e2b5",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T09:46:07Z",
+   "said_percent": "0.3",
+   "text": "(a) Time left: about 26 days, from 5 Dec 2026 to 1 Jan 2027.\n\n(b) Status quo: No. None of the six has triggered Article 50, and the EU has not dissolved.\n\n(c) No scenario: nothing changes. Governments in all six stay in the EU, no referendum is held, and no Article 50 notification is sent. This is the overwhelmingly likely path. Exit would need a referendum or a government decision, and none is scheduled in any of the six countries. The EU is also still enlarging, not dissolving.\n\n(d) Yes scenario: a government suddenly decides to leave and notifies the European Council within weeks. Alternatively, the EU dissolves or is replaced by a new union under a different name. Neither has any visible precursor, and both are extremely improbable in 26 days.\n\nThe research assistant's summary shows no pending referendum, no governing exit-supporting party in any of the six, and majority support for membership in all of them. The remaining risk is an unknown development in the last few weeks, which is very unlikely.\n\nProbability: 0.3%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47505931933,
+   "commit": "1b2e2b5",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T09:46:07Z",
+   "said_percent": "7",
+   "text": "(a) Time left: the window runs through Dec 31, 2028, so about 25 months remain from today (2026-12-05). The question resolves on the 2027–2028 window, and Trump's term ends Jan 20, 2029.\n\n(b) Status quo: Trump's Forbes net worth is around $6–7B, well below the $10.4B threshold (4 × $2.6B). That resolves No.\n\nSome uncertainty about the baseline remains. The question says the \"earliest archived estimate from the year before taking office,\" and the example is $2.6B on Jan 12, 2024. An earlier 2024 or late-2023 Forbes figure might differ, but it was probably about $2.6B, so $10.4B is the likely threshold. The Forbes 400 in Sept 2025 gave $7.3B, as the question background states (my assistant said $6.6B, so the background figure is more reliable). Forbes' figure in late 2026 is unknown to me. The crypto and DJT holdings are volatile, and Forbes may have been lowering the figure as DJT and crypto fell in late 2025. That still leaves a gap of roughly 40–60% to the threshold.\n\n(c) No scenario: DJT stays low, crypto stays flat or declines, and real estate is revalued only modestly. Trump's Forbes figure stays at $5–8B through 2028.\n\n(d) Yes scenario: a large crypto boom and a DJT surge, such as another meme-stock spike like the one in March 2024, or a major Forbes revaluation of assets such as licensing deals, WLFI holdings or real estate. That would push the real-time figure past $10.4B at some point. Any brief spike counts.\n\nProbability estimate: reaching +50–60% in two years is possible given the volatility of his holdings, but it requires a sizeable event. I put it at about 7%.\n\nProbability: 7%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47505931933,
+   "commit": "1b2e2b5",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T09:46:07Z",
+   "said_percent": "5",
+   "text": "(a) Time left: the window runs through Dec 31, 2028, so about 25 months from today (Dec 5, 2026). Note the question says \"2027-2028\" as the period, with the sitting president's term ending Jan 20, 2029.\n\n(b) Status quo: Trump's Forbes net worth sits around $6–7B, below the $10.4B threshold (4 × $2.6B). The status quo outcome is No.\n\n(c) No scenario: DJT stays depressed, crypto stays flat or falls, and real estate and golf valuations barely move. Forbes shows $5–8B throughout 2027–28, and the threshold is never reached.\n\n(d) Yes scenario: a major crypto rally lifts the value of the World Liberty Financial and memecoin holdings. DJT rises sharply, or Forbes revalues assets, for example by crediting large new licensing or crypto deals. Forbes' real-time figure then briefly passes $10.4B.\n\nSome caveats on the baseline:\n- The \"earliest archived estimate of the year before taking office\" could be lower than $2.6B. Early 2024 Forbes archives may show $2.6B, and the Forbes 400 in fall 2023 gave $2.6B. Possibly a Jan 1, 2024 archive shows the same figure, so the threshold is probably $10.4B.\n- The 2025 Forbes 400 figure was $7.3B per the question background, not $6.6B as the assistant said. Forbes said $6.6B in Sept/Oct 2025 in some updates, and the question may simply be citing a different number. Late 2025 Forbes figures dropped to around $5.5–6.5B as crypto fell and DJT declined.\n- Reaching $10.4B needs roughly a 60–80% increase from the current level. With two years left and a volatile asset mix, the chance of that is perhaps 5–8%. Crypto and DJT can swing a lot, but the non-volatile base of roughly $4B in real estate and other assets limits how far the total can move.\n\nProbability: 5%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47505931933,
+   "commit": "1b2e2b5",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T09:46:07Z",
+   "said_percent": "5",
+   "text": "(a) About 25 months remain until the window closes on Jan 20, 2029 (the 2027–2028 window itself starts in about 4 weeks). The outcome could be known as early as any Forbes spike during that window.\n\n(b) Status quo: No. Trump's Forbes net worth is around $5–7B against a threshold of about $10.4B (4 × $2.6B).\n\n(c) No scenario: DJT stays depressed, crypto holdings stagnate or fall, and real estate valuations stay flat. Forbes' figure stays in the $5–8B range through January 2029.\n\n(d) Yes scenario: a large crypto rally (WLFI, memecoin, and other crypto holdings), a DJT surge, or a Forbes revaluation of assets pushes the real-time figure to $10.4B or more, even briefly. A Wayback snapshot would then document it.\n\nSome uncertainties remain:\n- The baseline might be an earlier 2024 archive. Forbes had him at about $2.5B in early 2024, or possibly lower, which would put the threshold at $10B or below. The question gives $2.6B, so I'll use that.\n- Forbes' real-time figure was about $6.5B in late 2025, and I don't know the late-2026 level. Crypto fell sharply in late 2025, and DJT was low.\n- Reaching $10.4B needs a roughly 60% rise, which is large for a net worth mostly in illiquid real estate. The volatile parts (DJT at roughly $1–2B and crypto at roughly $1–3B) would have to multiply several times over, which is unlikely.\n- Forbes' methodology could change, but a big upward revaluation of real estate or brand value is unlikely.\n- Trump's stake in DJT could rise sharply if the company pursues a merger, such as the announced TAE fusion deal, but that would likely not add more than a couple of billion dollars.\n\nI put the probability at about 5%.\n\nProbability: 5%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47505931933,
+   "commit": "1b2e2b5",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T09:46:07Z",
+   "said_percent": "9",
+   "text": "(a) Time left: the window runs through Dec 31, 2028, so about 25 months remain. Trump's term ends Jan 20, 2029, but the question covers 2027–2028. Today is Dec 5, 2026, so the 2027–2028 window has not started yet.\n\n(b) Status quo: Trump's Forbes net worth stays around $5–7B, well under the $10.4B threshold (4 × $2.6B). The outcome is No.\n\n(c) No scenario: DJT stays depressed, crypto stays flat or falls, and real estate valuations drift up only modestly. Forbes' real-time figure stays in the $5–8B range through 2028.\n\n(d) Yes scenario: a crypto boom lifts the value of World Liberty Financial and the memecoin holdings. DJT rallies strongly, or Forbes revalues his assets upward, for example after new licensing and crypto deals. The figure then spikes to $10.4B or more at some point and a Wayback snapshot captures it.\n\nOther considerations:\n- The baseline is uncertain. If the earliest 2024 archive were lower than $2.6B, for example $2.5B, the threshold would be about $10B. That barely changes the picture.\n- Forbes' 400 figure in Sept 2025 was $7.3B per the question background. The assistant's $6.6B may be from a different update. Either way, the gap to $10.4B is roughly 45–60%.\n- Over a two-year horizon, Trump's net worth has been volatile. It went from $2.6B to about $6.4B in a spike, then to $4.3B, then $7.3B. A 45–60% rise is plausible but not the base case.\n- Crypto is the main upside driver. Crypto markets fell in late 2025 and probably into 2026, which reduces near-term upside.\n- The question asks about Forbes' real-time figure at any point, so spikes count. Still, the Wayback Machine needs to capture them.\n\nI estimate about a 10% chance.\n\nProbability: 9%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47505931933,
+   "commit": "1b2e2b5",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T09:46:07Z",
+   "said_percent": "6",
+   "text": "(a) Time left: the window runs through Dec 31, 2028, about 25 months from today (2026-12-05). The question could resolve Yes at any point in that period, and could resolve early if a spike occurs.\n\n(b) Status quo: Trump's Forbes net worth stays around $5–7B, well under the $10.4B threshold (4 × $2.6B), so the outcome is No.\n\n(c) No scenario: DJT stays depressed, and crypto ventures (WLFI, $TRUMP memecoin) stagnate or fall. Real estate and golf valuations change little. Forbes' figure stays between $5B and $8B through 2028.\n\n(d) Yes scenario: a large crypto rally or DJT surge, perhaps combined with a Forbes revaluation of assets or of the crypto holdings. This lifts the real-time figure above $10.4B for at least a brief period, and a Wayback snapshot captures it.\n\nConsiderations:\n- The baseline is ambiguous. The \"earliest archived estimate from the year before taking office\" might be an early-2024 figure of $2.6B, or something lower if an earlier snapshot exists. Forbes' Jan 2024 figure was $2.6B, and a few snapshots may show slightly different numbers. A lower baseline, such as $2.3B, would give a threshold of about $9.2B. That is still far from the current figure.\n- Forbes' 2025 estimate was $6.6B in Sept 2025 and $7.3B in the Forbes 400 per the question background. The question states $7.3B for 2025, which conflicts with my assistant's $6.6B. Possibly Forbes 400 2025 was $6.6B, but I'll take $6.5–7.3B as the range. Reaching $10.4B means roughly a 45–60% rise.\n- In Dec 2026 the current figure is unknown. Crypto has been weak since Oct 2025, and DJT has been low. The current figure is probably around $5–7B.\n- Forbes' real-time figure moves mainly on DJT and, to a lesser extent, on crypto. DJT is about $1–2B. Even a tripling of DJT would add only about $2–3B. Crypto would need to add several billion.\n- The probability of reaching the threshold in the next 25 months is perhaps 5–8%.\n\nProbability: 6%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47505931933,
+   "commit": "1b2e2b5",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T09:46:07Z",
+   "said_percent": "2",
+   "text": "(a) About 26 days remain in the 2025–2026 window, which ends December 31, 2026.\n\n(b) The status quo is No. Using the question's $2.6B baseline (Forbes, Jan 12, 2024), the threshold is about $10.4B. Forbes and Bloomberg estimates have stayed well below that. My research assistant's figures are from memory and conflict with the question's own $7.3B Forbes 400 figure for 2025, but even the higher number leaves a large gap. I have not verified any current figures.\n\n(c) A No scenario is the default. DJT stock and crypto-linked holdings move sideways or down, Forbes makes no big revaluation, and the real-time figure stays around $5–8B through year-end.\n\n(d) A Yes scenario needs a roughly 40–100% jump in under a month. That could come from a DJT surge, a large revaluation of World Liberty Financial or other crypto holdings, or a Forbes methodology change that sharply marks up real estate and licensing. It would also have to be caught in a Wayback Machine snapshot. Alternatively, a resolver might pick a much lower baseline, which seems unlikely given the question's own $2.6B example.\n\nWith so little time left and such a large gap, the status quo dominates.\n\nProbability: 2%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47505931933,
+   "commit": "1b2e2b5",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T09:46:07Z",
+   "said_percent": "1",
+   "text": "**(a) Time left:** About 26 days remain, until Dec 31, 2026.\n\n**(b) Status quo:** No. The baseline is Forbes' $2.6B estimate from Jan 2024, so the threshold is about $10.4B. The question background gives Forbes' 2025 Forbes 400 figure as $7.3B. Other estimates in 2025–26 have been roughly $5–7B. My research assistant's figure of about $4.8B for the 2025 list conflicts with that $7.3B and looks wrong, but the conclusion is the same either way. No Forbes or Bloomberg estimate has come near $10.4B.\n\n**(c) No scenario:** DJT stock and crypto-linked holdings stay roughly where they are. Forbes keeps its current valuation methods. Trump's estimated net worth stays in the $5–7B range through Dec 31, 2026, and the question resolves No.\n\n**(d) Yes scenario:** Within the next few weeks, DJT or a Trump-linked crypto venture (such as World Liberty Financial) surges, or Forbes sharply revalues his assets. That would add about $3–5B to his estimate, a 50–100% jump. Alternatively, a Wayback Machine snapshot from earlier in 2025–26 turns out to show an unexpectedly high figure, though I know of none. Both are very unlikely with so little time left.\n\nProbability: 1%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47505931933,
+   "commit": "1b2e2b5",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T09:46:07Z",
+   "said_percent": "2",
+   "text": "**(a) Time left:** about 26 days, until Dec 31, 2026.\n\n**(b) Status quo:** No. The threshold is about 4 × $2.6B = $10.4B, or about $10B if an earlier, slightly lower baseline is used. Forbes figures since inauguration have been roughly $5–7.3B, depending on the source and date. None has come close to $10B.\n\n**(c) No scenario:** DJT stock and crypto-linked holdings stay roughly flat through December, and Forbes makes no big revaluation. The year ends with Trump's estimate at $5–7B, well under the threshold. This is by far the most likely outcome.\n\n**(d) Yes scenario:** A sudden surge in DJT shares or a major revaluation of the World Liberty and crypto holdings, or a Forbes methodology change, lifts the Forbes real-time figure by 40–100% within weeks. It is then captured in a Wayback Machine snapshot before year-end. A resolver might also pick a different, lower baseline, but even that leaves a large gap.\n\nWith so little time left and such a large gap, the probability is very low.\n\nProbability: 2%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47505931933,
+   "commit": "1b2e2b5",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T09:46:07Z",
+   "said_percent": "2",
+   "text": "(a) About 26 days remain, until Dec 31, 2026.\n\n(b) The status quo is No. The baseline is Forbes' $2.6B estimate from January 2024, so the threshold is about $10.4B. The Forbes 400 figures were $4.3B in 2024 and $7.3B in 2025, and my assistant recalls real-time Forbes and Bloomberg figures of roughly $5–7B. No credible estimate has come near $10.4B, and I know of no catalyst that would add 40–100% to his net worth in under a month.\n\n(c) A No scenario is the default. DJT stock stays volatile or drifts lower, crypto holdings stay heavily discounted, and Forbes keeps Trump in the $5–7B range through year-end. No archived Wayback snapshot shows $10.4B or more.\n\n(d) A Yes scenario needs a sudden jump. DJT could soar several-fold, or Forbes could revalue the crypto holdings (World Liberty and others) or real estate and licensing deals in a big one-off methodology change. Either would have to show up in a Wayback snapshot within the remaining weeks. This is very unlikely.\n\nProbability: 2%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47505931933,
+   "commit": "1b2e2b5",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-05T09:46:07Z",
+   "said_percent": "2",
+   "text": "**(a) Time left:** The window closes on Dec 31, 2026, so about 26 days remain.\n\n**(b) Status quo:** The baseline is Forbes' $2.6B estimate from January 2024, so the threshold is about $10.4B. Forbes' latest known figures are about $5–7.3B, which is well short. The status quo is No.\n\n**(c) No scenario:** Forbes and Bloomberg keep estimating Trump at roughly $5–8B through year-end. DJT stock and crypto-linked holdings stay volatile or drift down, and no archived Wayback snapshot ever shows $10.4B or more.\n\n**(d) Yes scenario:** Forbes revalues his assets sharply upward in the last few weeks of 2026. That could come from a DJT spike, a large markup of the World Liberty or crypto holdings, or a methodology change. It would have to roughly double the current estimate and show up in an archived snapshot. The baseline could also be read as a lower earlier figure, but that is unlikely to matter much.\n\n**Rationale:** A 40–100% jump is needed in under a month. Forbes' estimates have never been near $10.4B, even at their peak. I weight the status quo heavily, and a small tail remains for baseline ambiguity or a sudden revaluation.\n\nProbability: 2%"
+  },
+  {
+   "question": 43327,
+   "actions_run": 47605128329,
+   "commit": "bc76330",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-06T03:48:54Z",
+   "said_percent": "0.3",
+   "text": "(a) Time left: about 25 days, from 2026-12-06 to 2027-01-01.\n\n(b) Status quo: No. None of the six founding states has triggered Article 50, and the EU has not dissolved.\n\n(c) No scenario: Politics continues as usual through the end of December. Eurosceptic parties stay in opposition or soften their positions, no government notifies the European Council, and the EU continues to exist. This is by far the most likely outcome.\n\n(d) Yes scenario: A sudden shock leads a government to formally notify the European Council of withdrawal within weeks. Alternatively, the EU announces its dissolution. Neither has any visible precedent or preparation. No referendum is scheduled, no government supports exit, and Article 50 notification would need a political decision that has not been signaled. Even after Brexit's referendum, notification took nine months.\n\nWith only 25 days left and no sign of any process under way, the probability is very small.\n\nProbability: 0.3%"
+  },
+  {
+   "question": 43327,
+   "actions_run": 47605128329,
+   "commit": "bc76330",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-06T03:48:54Z",
+   "said_percent": "0.2",
+   "text": "(a) About 25 days remain until 1 January 2027, since today is 6 December 2026.\n\n(b) The status quo is No. None of the six founding members has triggered Article 50, and the EU has not dissolved.\n\n(c) A No scenario: politics carries on as it has. No government in the six countries has a majority for leaving, and no referendum is scheduled. Any Article 50 notification would need a government decision and normally a political mandate first, and none exists. The EU stays intact through year-end.\n\n(d) A Yes scenario: a sudden shock produces a government that formally notifies the European Council within weeks, or the EU announces its own dissolution. Neither has any visible precedent or preparation. Brexit took about 9 months from referendum to notification, and no referendum is pending.\n\nWith only 25 days left, no visible pathway, and no mainstream push to leave, the probability is very low.\n\nProbability: 0.2%"
+  },
+  {
+   "question": 43327,
+   "actions_run": 47605128329,
+   "commit": "bc76330",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-06T03:48:54Z",
+   "said_percent": "0.3",
+   "text": "(a) About 25 days remain, from 6 December 2026 to 1 January 2027.\n\n(b) The status quo is No. None of the six founding states has triggered Article 50, and the EU remains intact.\n\n(c) No scenario: the next three weeks pass as normal. Political debate continues, but no government sends a formal notification to the European Council. No country has a referendum scheduled or a parliamentary majority for leaving. The EU is not dissolved or replaced.\n\n(d) Yes scenario: a government suddenly falls to a party that favors exit, and it notifies the European Council within days. A coordinated dissolution of the EU into a new union would also count. Neither is plausible in 25 days, since there is no sign of a referendum, a parliamentary vote, or a government pushing for exit. A Yes would be an unprecedented shock.\n\nMy research assistant's summary is consistent with this. Brexit took about nine months to get from referendum to Article 50 notification, and no comparable process is underway in any of the six states. The remaining risk is a tail event that I would put at well under 1%.\n\nProbability: 0.3%"
+  },
+  {
+   "question": 43327,
+   "actions_run": 47605128329,
+   "commit": "bc76330",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-06T03:48:54Z",
+   "said_percent": "0.3",
+   "text": "(a) Time left: about 25 days, from 2026-12-06 to 2027-01-01.\n\n(b) Status quo outcome: No. None of the six founding members has triggered Article 50, and the EU remains in existence.\n\n(c) No scenario: Politics continues as usual through the end of December. No government of the six has a mandate, a referendum, or a parliamentary majority to leave. Article 50 notification would also require a formal government decision, which has no precedent in these states. The EU continues to operate, and the year ends without any exit notification or dissolution.\n\n(d) Yes scenario: A sudden shock, such as a government collapse that hands power to an exit-minded party, followed by an immediate Article 50 notification within weeks. Alternatively, the EU could formally dissolve into a successor union. Neither is plausible within 25 days, and nothing suggests either is under way.\n\nRationale: With so little time left and no sign of any referendum or exit plan, the chance is very small. The Netherlands, France, Germany and Italy all lack either an exit-minded government or a pending process. Any residual probability comes from unknown unknowns and my research assistant's limited visibility of recent news.\n\nProbability: 0.3%"
+  },
+  {
+   "question": 43327,
+   "actions_run": 47605128329,
+   "commit": "bc76330",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-06T03:48:54Z",
+   "said_percent": "1",
+   "text": "(a) Time left: about 25 days, from 2026-12-06 to 2027-01-01.\n\n(b) Status quo: No. None of the six founding members has notified the European Council under Article 50, and the EU has not dissolved.\n\n(c) No scenario: The remaining weeks pass the way recent months have. Governments in Paris, Berlin, Rome, The Hague, Brussels and Luxembourg stay committed to the EU. No exit referendum is held, and no government has a mandate or a parliamentary majority to send a notification. The EU continues to exist as before.\n\n(d) Yes scenario: A sudden political shock leads a government to send an Article 50 notice within weeks, or the EU announces its dissolution. Neither has any visible precedent or preparation. No referendum is scheduled, and the main Eurosceptic parties have all dropped or softened their exit demands. France's presidential election is in 2027, after the deadline.\n\nRationale: With under a month left, no exit process underway, and no government or parliamentary majority in favor, the chance of a Yes is very small. I can't see news past my knowledge cutoff, but the date makes a surprise implausible. I put the probability at about 0.3%.\n\nProbability: 1%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47605128329,
+   "commit": "bc76330",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-06T03:48:54Z",
+   "said_percent": "7",
+   "text": "(a) Time left: the question window runs 2027-01-01 through 2028-12-31, so about 25 months remain until the outcome is fully known. A Yes could resolve earlier if a spike crosses the threshold.\n\n(b) Status quo: Trump's Forbes net worth stays around $5–7B, which is roughly 2–2.7x the $2.6B baseline. The threshold is about $10.4B, so the question resolves No.\n\nTwo points about the threshold. The \"earliest archived estimate in the year before taking office\" is the Jan 12, 2024 figure of $2.6B, though an earlier 2024 snapshot might be a bit lower. Forbes may also have had a lower figure in early January 2024. The 4x threshold is therefore roughly $10B.\n\nMy research assistant's figures are from memory and may be stale. As of Dec 2026, I don't know Trump's current Forbes number. The Forbes 400 in fall 2025 gave $7.3B, and Forbes had him around $6.6B at some points in 2025. DJT fell, and crypto fell. The Forbes 400 in fall 2026 is unknown to me, but it probably landed in the $5–8B range.\n\n(c) No scenario: DJT stays in the low teens or lower, crypto stays depressed, and real estate valuations change little. Forbes keeps him at $5–8B through 2028, so he never reaches about $10.4B.\n\n(d) Yes scenario: a big rally in DJT, for example through a merger or a hype-driven surge, plus a crypto boom (World Liberty Financial, the memecoin, American Bitcoin) pushes his wealth to $10B+. Alternatively, Forbes could revalue his holdings more aggressively, and a Wayback snapshot would capture the spike. DJT at $60+ with 114M shares would add about $6.8B, so a return to the 2024 peak would likely be enough. Crypto holdings could also be revalued sharply upward.\n\nDJT is volatile, and the crypto holdings are large and uncertain, so the tail is fat. Doubling from current levels within two years is still a low-probability event. I put it at about 7–8%.\n\nProbability: 7%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47605128329,
+   "commit": "bc76330",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-06T03:48:54Z",
+   "said_percent": "5",
+   "text": "(a) Time left: the window runs from 2027-01-01 to 2028-12-31, so resolution is known in about 25 months. Today is 2026-12-06, so the window starts in about 3.5 weeks.\n\n(b) Status quo: Trump's Forbes net worth stays at roughly $3–7B. The threshold is about $10.4B (4 × $2.6B). Forbes' earliest 2024 snapshot might be lower than $2.6B, which would lower the bar slightly. The status quo outcome is No.\n\n(c) No scenario: DJT stays in the teens or lower, and crypto stays depressed or only drifts. Trump Org valuations rise modestly. Forbes keeps its conservative methodology, and his net worth ranges between $4B and $7B through 2028. It never reaches $10.4B.\n\n(d) Yes scenario: a big crypto rally (World Liberty Financial, the memecoin, American Bitcoin) combined with a DJT surge or a merger or valuation jump. Forbes could also revalue his holdings upward, for example by marking up the Trump Org or the crypto ventures. A brief spike captured on the Wayback Machine would be enough. Reaching $10.4B means roughly doubling from about $5–6B.\n\nOther considerations:\n- The Forbes figure peaked around $6–7B in 2025, even with DJT, crypto, and licensing all strong at once. Hitting $10.4B would need a considerably bigger boom than anything seen so far.\n- The research assistant's figures are from memory, so the current level is uncertain. Forbes' 2025 list put him at $7.3B, and the current figure could be anywhere from about $5B to $7B.\n- The period is two years of high volatility, and Trump's wealth is concentrated in volatile assets. That gives some tail probability.\n- A DJT merger, such as the announced fusion-energy (TAE) deal, could change the valuation. But Forbes would likely discount illiquid or paper gains.\n- Questions like this tend to resolve No when the threshold is far from the current level.\n\nI estimate about 5–6%.\n\nProbability: 5%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47605128329,
+   "commit": "bc76330",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-06T03:48:54Z",
+   "said_percent": "7",
+   "text": "(a) The window runs 2027-01-01 to 2028-12-31, so the outcome is fully known in about 25 months. A Yes could resolve earlier if a threshold crossing is captured on the Wayback Machine.\n\n(b) Status quo: Trump's Forbes net worth stays around $3–7B, roughly 1.2–2.7x the $2.6B baseline, and well below the roughly $10.4B needed. The result is No.\n\nA few details on the setup:\n- The baseline is the earliest archived 2024 estimate, which is $2.6B on Jan 12, 2024. An earlier archived January 2024 snapshot might exist and be slightly lower. Forbes had him at about $2.5B in some 2023 snapshots, but the question says to use 2024, so I'll treat the baseline as $2.5–2.6B and the threshold as about $10–10.4B.\n- The Forbes 400 figure was $7.3B in 2025, which is 2.8x the baseline. I can't verify the late-2026 figures, and my assistant's numbers are from memory. Forbes' estimate could be somewhat different now. Trump's wealth has been tied to DJT, which has fallen, and to crypto, which has fallen since October 2025.\n- Reaching $10.4B would need about a 40% rise from the $7.3B peak. The peak itself included crypto gains that have partly reversed.\n\n(c) No scenario: DJT stays in the low teens or lower, crypto stays depressed or only partly recovers, and real estate valuations change little. Forbes' estimate stays in the $4–7B range through 2028. This is the most likely path.\n\n(d) Yes scenario: a crypto boom lifts World Liberty Financial and the memecoin holdings, DJT is revalued after a merger or a rally, and Forbes counts his crypto and licensing wealth more aggressively. His estimate briefly hits $10.4B or more and a Wayback snapshot captures it. A real-time spike could also count. This is possible but needs a large move.\n\nOverall, volatility is high and the window is long, so a Yes is plausible but unlikely. I estimate about 7%.\n\nProbability: 7%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47605128329,
+   "commit": "bc76330",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-06T03:48:54Z",
+   "said_percent": "5",
+   "text": "(a) Time left: the window runs through Dec 31, 2028, so about 2 years (roughly 25 months) remain. Today is Dec 6, 2026, and the 2027–2028 window starts in about 3.5 weeks.\n\n(b) Status quo: Trump's Forbes net worth stays around $4–7B. That is about 1.5–2.7x the $2.6B baseline and below the roughly $10.4B threshold, so the answer is No.\n\nTwo questions affect the baseline. The first is the \"earliest archived estimate from the year before taking office.\" It could be a bit below $2.6B, since Forbes had him at about $2.5B in early January 2024. Even so, the threshold would be about $10B. The second is that the question was written as one subquestion per term period, and the sitting president in 2027–2028 is Trump with a 2024 baseline.\n\nMy knowledge of late 2026 is limited. The DJT stock price has fallen a lot, and crypto fell after October 2025. Forbes had Trump around $5–6B in late 2025 and perhaps lower in 2026. Reaching $10.4B would require roughly a doubling. The main routes are:\n- A DJT surge. He owns about 114M shares, so he would need about +$5B, roughly $45 per share more. That is unlikely.\n- A crypto boom with World Liberty Financial valued far higher.\n- A Forbes methodology change.\n- A Trump Media merger, such as the TAE fusion merger announced in December 2025, which could boost valuation, though it is unclear whether that would add much.\n\nForbes' real-time value is volatile, and the two-year window allows spikes. Even so, the peak in 2024 was about $6.5B and the 2025 peak was about $7.3B. Reaching $10.4B needs a new regime. I put the probability at around 5–7%.\n\n(c) No scenario: DJT stays low or mid, crypto stagnates, and the Trump Org is valued at about $3B. Forbes shows $4–6B throughout 2027–2028.\n\n(d) Yes scenario: a crypto bull market in 2027 makes WLFI and memecoin holdings worth many billions. Alternatively, a Trump Media merger revalues the stock sharply upward. Forbes then revises its estimate to $10B or more.\n\nProbability: 5%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47605128329,
+   "commit": "bc76330",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-06T03:48:54Z",
+   "said_percent": "7",
+   "text": "(a) The question window runs 2027-01-01 to 2028-12-31. Today is 2026-12-06, so the window opens in about 3.5 weeks and the outcome is fully known in about 25 months. A Yes could come earlier if the threshold is crossed at any point in the window.\n\n(b) The status quo is No. Trump's Forbes net worth is probably around $5–7B, against a threshold of about $10.4B (4 × $2.6B). Forbes would need to estimate roughly a 50–100% rise from current levels. No president has ever come close to quadrupling his wealth.\n\n(c) No scenario: DJT stays depressed or drifts lower, crypto stays weak, and Trump Org real estate is valued roughly flat. Forbes' estimate stays in the $4–8B range through 2028, with routine fluctuations and no crossing of $10.4B.\n\n(d) Yes scenario: a crypto boom lifts World Liberty Financial, the memecoin, and related holdings, or DJT rallies sharply, for example through a merger or a hype-driven spike. Forbes could also revalue holdings or change its methodology. Because the real-time figure is volatile and Wayback snapshots can capture brief spikes, a short peak above $10.4B would count. Trump's DJT stake alone (about 114M shares) would add about $5B if the price reached around $60, which was seen in 2024. Crypto could add several billion more.\n\nOther considerations: the baseline could be lower than $2.6B if an earlier 2024 snapshot exists. Forbes had him around $2.5B in early 2024, and its April 2024 list showed $2.3B, though that is later than January 12. The \"earliest archived estimate\" might be a bit lower, such as $2.3–2.6B, which makes the threshold $9.2–10.4B. Forbes' peak in 2025 was about $6.4–7.3B at the Forbes 400 in September 2025. Crypto has fallen since then, and DJT is low. Getting to $10B+ requires a large new boost. Over 2 years the probability is maybe 7–10%, given high volatility and Trump's unusual asset mix, but the base rate for a doubling is low.\n\nProbability: 7%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47605128329,
+   "commit": "bc76330",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-06T03:48:54Z",
+   "said_percent": "2",
+   "text": "(a) About 25 days remain until the end of 2026, when the window closes. Resolution relies on archived Forbes snapshots, so the outcome may only be confirmed a bit later.\n\n(b) The status quo is No. The 4x threshold is about $10.4B, based on the $2.6B baseline. Forbes' Trump estimates have been well below that: $7.3B in the September 2025 Forbes 400 and roughly $5–7B at other points. My assistant's memory-based figures were somewhat inconsistent with the question's $7.3B number, but that doesn't change the picture.\n\n(c) A No scenario: DJT stock and crypto holdings (WLFI, $TRUMP) stay flat or fall through December 2026, and Forbes' real-time figure stays in the $5–8B range. Nothing in the next 25 days would add $3B or more.\n\n(d) A Yes scenario: a sharp crypto rally, a DJT surge, or a Forbes revaluation of WLFI or other holdings pushes the real-time estimate above $10.4B at some point in 2026. This would have had to occur already, since I have no evidence of it. A baseline of about $2.5B would mean a threshold of about $10B. If Forbes had reached that level in 2026, the question would probably not be described as \"not yet satisfied.\" The question creator's criteria are stated as not yet satisfied, which suggests it hasn't happened as of the question's creation. I can't confirm what happened in 2026 up to December 6. Crypto was weak in late 2025, and Trump's net worth was probably lower in 2026.\n\nThe probability is very low.\n\nProbability: 2%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47605128329,
+   "commit": "bc76330",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-06T03:48:54Z",
+   "said_percent": "3",
+   "text": "(a) About 25 days remain until the end of 2026, which is when the window closes. The outcome is effectively known once Forbes' archived pages are checked.\n\n(b) The status quo is No. The threshold is about $10.4B (4 × $2.6B). The research assistant's figures, which are from memory, put Forbes' estimates for Trump at roughly $5–7B. The Forbes 400 figure was $7.3B in fall 2025, and the other 2025 figures run from $4.5B to $7B or so. None of the peaks cited comes close to $10.4B.\n\nReaching $10.4B in the next 25 days would need a roughly 50% or larger jump in his net worth. Trump's value is dominated by DJT stock, crypto, and real estate, so a jump of that size is unlikely in a few weeks. DJT has been falling, and crypto was weak in late 2025. The Forbes 400 figure was $7.3B, and I have no evidence that Forbes has since revalued him sharply upward.\n\nThere is a small chance that I am missing 2026 developments, such as a Trump Media merger, a crypto surge, or a Forbes revaluation. Today is Dec 2026, and I have no specific information about those. The question was probably written with the idea that this is a long shot.\n\n(c) No scenario: Trump's net worth stays between roughly $5B and $8B through the end of 2026, with DJT and crypto flat or down, and Forbes never reports $10.4B or more.\n\n(d) Yes scenario: a large crypto rally, a DJT surge or merger revaluation, or a Forbes methodology change pushes his real-time estimate above $10.4B for a time, and a Wayback snapshot captures it.\n\nProbability: 3%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47605128329,
+   "commit": "bc76330",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-06T03:48:54Z",
+   "said_percent": "2",
+   "text": "(a) The window closes on Dec 31, 2026, so about 25 days remain. Resolution will take a little longer because it relies on Wayback snapshots.\n\n(b) The status quo is No. Trump's Forbes net worth is far below the roughly $10.4B threshold, which is 4x the $2.6B baseline.\n\nThe research assistant's figures, including the recent range of about $5–7B, come from memory and are unverified. Forbes' Sept 2025 Forbes 400 figure was $7.3B, which the question background states directly. The assistant's $4.5B figure for that month is wrong. The peak so far is therefore about 2.8x ($7.3B / $2.6B), and possibly higher in real time during the crypto highs of late 2025. Even so, reaching $10.4B would need roughly a 40% increase from that level. After that, crypto and DJT fell in late 2025, and I recall Forbes putting Trump closer to $6B by early 2026. I don't know the December 2026 value, but nothing suggests a jump of that size. A move that large in 25 days is very unlikely.\n\nA spike earlier in 2026 that I can't see is also possible. Even so, a rise to $10.4B would have been major news, and I have no sign of one.\n\n(c) No scenario: DJT and crypto values stay flat or drift lower, and Forbes' real-time figure ends 2026 around $5–7B. That is under 3x the baseline, so the question resolves No.\n\n(d) Yes scenario: Forbes revalues the WLFI tokens, the Trump Media stake or other holdings sharply upward, or a crypto or DJT surge pushes the real-time figure above $10.4B. A Wayback snapshot would have to capture it.\n\nProbability: 2%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47605128329,
+   "commit": "bc76330",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-06T03:48:54Z",
+   "said_percent": "7",
+   "text": "(a) The question window ends December 31, 2026. Today is December 6, 2026, so about 25 days remain. The outcome could be known by then, though Wayback verification could take longer.\n\n(b) The status quo is No. The threshold is about $10.4B (4 × $2.6B). The Forbes 400 for 2025 put Trump at $7.3B, and I have no evidence that any Forbes or Bloomberg figure has reached $10.4B. The research assistant's figures are from memory and partly inconsistent with the Forbes 400 numbers in the question, so I treat them with caution. Even so, the highest figure found is about $7.3B. Forbes' real-time figure might have been higher at some point in 2026, but a move to $10.4B would need about a 43% rise from $7.3B. That would require a large jump in DJT, crypto holdings, or a Forbes revaluation. Nothing in the information I have suggests that happened.\n\n(c) No scenario: DJT stock stays depressed, crypto tokens (WLFI, $TRUMP) trade flat or lower, and Forbes keeps its conservative valuations. Trump stays at roughly $5–7B through year-end, and no archived snapshot shows $10.4B.\n\n(d) Yes scenario: a crypto rally or a Forbes revaluation of WLFI tokens, or a DJT surge or merger, pushes Forbes' real-time estimate above $10.4B at some point in 2026. The question was likely created with this possibility in mind, and Forbes' real-time estimates can swing by billions. A snapshot of such a spike might exist that I am unaware of. The remaining uncertainty is mainly that I don't know what happened in 2026. With only 25 days left, a new spike is unlikely, but a spike earlier in 2026 is possible.\n\nBecause Forbes' own 2025 estimate was already $7.3B, reaching $10.4B at some point in 2026 is plausible but unlikely. I estimate the probability at about 7%.\n\nProbability: 7%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 47605128329,
+   "commit": "bc76330",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-06T03:48:54Z",
+   "said_percent": "3",
+   "text": "(a) The window closes on 2026-12-31, so about 25 days remain.\n\n(b) The status quo is No. Forbes' $2.6B baseline puts the threshold at $10.4B. The Forbes 400 in fall 2025 had Trump at $7.3B, and the research assistant's recollection of $4.5B for that list conflicts with the question's own figure. Either way, I know of no Forbes or Bloomberg figure near $10.4B.\n\nI don't know what Forbes showed in 2026. There could have been crypto or DJT moves, but a rise from roughly $5–7B to over $10B would have needed to happen already, or would need to happen in the next 25 days. Crypto and DJT prices have been weak late in 2025 and into 2026 as far as I know. The question was probably created because the outcome is uncertain, but the \"today\" date suggests the question is nearly resolved.\n\nAnother consideration is that the baseline could be an earlier archived value. The question says \"earliest archived estimate from the year before they took office.\" If that were a lower figure, the threshold would drop. For example, Forbes in early 2024 was around $2.6B, but a Jan 2024 snapshot could be as low as about $2.5B, which gives 4x = $10B. That is still far above the current level. A spike to $6.5B on the Forbes real-time figure in March 2024 was the peak at the time, and the Forbes 400 value of $7.3B in 2025 reached roughly 2.8x.\n\n(c) No scenario: Trump's Forbes net worth stays in the $5–7B range through December 2026, with DJT and crypto flat or down and no major revaluation. The 4x threshold is never reached.\n\n(d) Yes scenario: A sharp rally in DJT and crypto, such as WLFI tokens, $TRUMP and Bitcoin-related holdings, combined with a Forbes upward revaluation pushes the real-time figure above $10.4B for at least a day. Alternatively, Forbes could have crossed the line at some point in 2026 that I'm unaware of.\n\nI put the probability at about 3%.\n\nProbability: 3%"
+  },
+  {
+   "question": 46720,
+   "actions_run": 47898648493,
+   "commit": "601a388",
+   "workflow": "Zero shadow forecasts",
+   "run_started_utc": "2026-12-07T19:07:25Z",
+   "said_percent": "30",
+   "text": "**(a) Time left:** Doomsday opens Friday, Dec 18, 2026. The opening weekend ends Dec 20, and Box Office Mojo actuals should be posted by about Dec 21–22. That is roughly 2 weeks from today (Dec 7).\n\n**(b) Status quo:** The record stands at $360.09M, held by *Spider-Man: Brand New Day*, so the status quo is No. No film has beaten it, and Doomsday has not yet opened.\n\n**(c) No scenario:** Doomsday opens big at $250–350M but falls short of the record. Reasons could include Marvel brand fatigue since 2019, competition from *Dune: Part Three* for premium screens, and mixed buzz about a sprawling cast. The record is also a high bar, since it was just reset in July 2026 at a level above Endgame's. A $50M presale figure three months out is strong but not clearly record-level. Any opening below roughly $360M resolves No.\n\n**(d) Yes scenario:** Pent-up demand from Downey's return as Doom, the Russos' direction, and Chris Evans' cameo produce Endgame-style fervor. Holiday timing with school out, inflated ticket prices, and heavy IMAX/PLF share push the 3-day total past $360M. Presales and tracking in the final two weeks would show this as record-setting pace.\n\n**Reasoning:** I don't have final tracking, so I'm relying on priors. Beating a freshly set record of $360M is a high bar even for an event film. Spider-Man's own $360M suggests a hot market, and Avengers is a plausible record-breaker. But the Marvel brand is weaker than in 2019, and an opening above $360M requires near-perfect conditions. I weight the status quo (No) more heavily.\n\nProbability: 30%"
+  },
+  {
+   "question": 46720,
+   "actions_run": 47898648493,
+   "commit": "601a388",
+   "workflow": "Zero shadow forecasts",
+   "run_started_utc": "2026-12-07T19:07:25Z",
+   "said_percent": "30",
+   "text": "(a) The opening weekend is Dec 18–20, 2026, so the outcome is known in about 13–15 days. Box Office Mojo actuals usually post by Dec 21–22.\n\n(b) The status quo is No. The record stays with *Spider-Man: Brand New Day* at $360.09M, and no film other than that one and *Endgame* has opened above about $260M. Beating the record requires a new all-time high, so the base rate for any given film is very low.\n\n(c) No scenario: *Doomsday* opens strongly, in the $250–330M range, but falls short. Marvel's post-2019 brand fatigue and a large cast with a less certain build-up cap demand. *Dune: Part Three* takes some premium screens. The film is front-loaded but doesn't reach $360M. A release delay past Dec 31 would annul the question rather than resolve it No, and that is very unlikely this close to release.\n\n(d) Yes scenario: Robert Downey Jr.'s return as Doom, the Russos, and a possible Chris Evans cameo produce Endgame-level fan mobilization. Premium-format (IMAX/PLF) pricing and school being out on the Friday help. If *Spider-Man: Brand New Day* really opened at $360M, event-film demand is strong. Presales of $50M three months out also point to heavy early demand, and a record-setting $360M+ weekend follows.\n\nI can't verify tracking from here, and the research assistant's figures look dated. Beating a record that was just reset is a high bar, even with strong signals. I put the odds below even but meaningful.\n\nProbability: 30%"
+  },
+  {
+   "question": 46720,
+   "actions_run": 47898648493,
+   "commit": "601a388",
+   "workflow": "Zero shadow forecasts",
+   "run_started_utc": "2026-12-07T19:07:25Z",
+   "said_percent": "40",
+   "text": "(a) **Time left:** The film opens Friday, Dec 18, 2026, and the opening weekend ends Dec 20. That is about 11–13 days from today, and Box Office Mojo actuals would follow within a day or two.\n\n(b) **Status quo:** The record stays with *Spider-Man: Brand New Day* at $360.09M, because the threshold has never been beaten. A new film has to exceed the record, so the status quo points to No.\n\n(c) **No scenario:** *Doomsday* opens strongly at about $250–350M, which is a huge opening but short of the record. Possible causes:\n- Marvel fatigue and a weaker build-up than *Endgame* had.\n- A split of premium screens with *Dune: Part Three*.\n- Audience demand spread over a longer holiday run, because school is already out in many places and there is less need to rush opening weekend.\n- The record has just been reset to an extreme level by *Spider-Man: Brand New Day*.\n\n(d) **Yes scenario:** Hype around Downey's Doctor Doom, the Russos' return and a mass of returning heroes drives *Endgame*-like frenzy. Presales of $50M three months out suggest very strong demand. Higher ticket prices and a large IMAX/PLF share lift the nominal total. Friday previews and Friday gross come in huge, and the 3-day total clears $360M.\n\n**Assessment:** The record is extremely high, and a film must beat it outright. *Spider-Man: Brand New Day* reaching $360M shows the market is very hot for superhero films, and *Doomsday* is arguably a bigger event. Even so, exceeding the all-time record is a tall order. I put it slightly below even odds.\n\nProbability: 40%"
+  },
+  {
+   "question": 46720,
+   "actions_run": 47898648493,
+   "commit": "601a388",
+   "workflow": "Zero shadow forecasts",
+   "run_started_utc": "2026-12-07T19:07:25Z",
+   "said_percent": "38",
+   "text": "**(a) Time left:** Doomsday opens Friday Dec 18, 2026, and the opening weekend ends Dec 20. Box Office Mojo actuals should be posted by about Dec 21–22, so the outcome is known in roughly two weeks.\n\n**(b) Status quo:** The record stays with *Spider-Man: Brand New Day* at $360.09M. Any given film has a low base rate of setting an all-time record, and Doomsday needs to beat a bar that was only just raised.\n\n**(c) No scenario:** Doomsday opens big but short of the record, at roughly $250–350M. Several things could hold it back:\n- Marvel fatigue and a less certain build-up than Endgame had.\n- A December weekend, with competition from *Dune: Part Three* for premium screens.\n- Heavy front-loading of presales rather than broad walk-up demand.\n- A long runtime that limits showtimes.\n\nRecent Marvel openings (about $75–210M) also argue for caution. Spider-Man is a uniquely strong draw, and a $360M record is a very high bar.\n\n**(d) Yes scenario:** Pent-up demand, RDJ as Doom, the Russos' return and a pre-Christmas weekend with school out all push turnout up. The $50M in presales three months out signals very strong interest. Premium-format pricing and about 15% ticket inflation since 2019 help the nominal total. If Spider-Man really opened at $360M, the market has shown it can support that kind of number. Doomsday then lands at $365–450M.\n\nMy research assistant's knowledge looks dated, since it cites Endgame's $357M as the record. I'm relying on the question's claim that *Brand New Day* set a new record, which suggests the franchise's demand has rebounded strongly. Even so, Doomsday has to clear a very high bar. I put the odds somewhat below even.\n\nProbability: 38%"
+  },
+  {
+   "question": 46720,
+   "actions_run": 47898648493,
+   "commit": "601a388",
+   "workflow": "Zero shadow forecasts",
+   "run_started_utc": "2026-12-07T19:07:25Z",
+   "said_percent": "42",
+   "text": "**(a) Time left:** The film opens Friday, Dec 18, 2026, and the 3-day weekend ends Dec 20. Actuals would post around Dec 21–22, so the answer is known in about two weeks.\n\n**(b) Status quo:** The record stays with *Spider-Man: Brand New Day* at $360.09M, because *Doomsday* has not opened. The question gives me no way to treat the record as already broken.\n\n**(c) No scenario:** Marvel fatigue and a mixed reception to a crowded cast cap the opening at about $250–340M. Competition for premium screens from *Dune: Part Three* adds some drag. A December weekend also lacks the extreme pent-up demand Endgame had in April 2019. Falling just short of $360M would be enough for No, since the bar is a record that was only just set.\n\n**(d) Yes scenario:** Robert Downey Jr.'s return and the Russos' direction drive record presales. The pre-Christmas school break, higher ticket prices and heavy IMAX/PLF share push the 3-day gross past $360M. The question background says *Brand New Day* reached $360M, which implies a strong market. Avengers films have historically opened well above Spider-Man ones (Endgame $357M vs. No Way Home $260M). Presales of $50M three months out also point to very strong demand.\n\n**Rationale:** Releasing in mid-December makes it very likely the film opens before the cutoff. The threshold is an all-time record set only months earlier. Against that, the $50M presales and the Avengers-over-Spider-Man history suggest an opening in the $300–450M range, which straddles the bar. I'm weighting the status quo (no new record) slightly more.\n\nProbability: 42%"
+  },
+  {
+   "question": 46082,
+   "actions_run": 47902810736,
+   "commit": "c343d86",
+   "workflow": "Zero shadow forecasts",
+   "run_started_utc": "2026-12-07T19:44:44Z",
+   "said_percent": "3",
+   "text": "(a) Time left: about 24 days, from December 7 to 12:00 AM PT on January 1, 2027.\n\n(b) Status quo: No. As of the latest information, which runs to October 2026, SSI has released no model, API, or public product. It has said nothing about a near-term launch. The August rumour of a release did not pan out.\n\n(c) No scenario: SSI keeps working on research, as Sutskever's \"age of research\" framing suggests. It publishes nothing, or only a blog post or a research update. The NVIDIA partnership and compute buildout go on into 2027 with no public product. This is the most likely path, since a company with a few dozen staff and no product or go-to-market infrastructure is unlikely to launch publicly in the last three weeks of the year.\n\n(d) Yes scenario: SSI follows the \"gradual release\" idea Sutskever described and opens a limited public product, such as a chat interface or API with public signup, before year end. The NVIDIA partnership and the earlier rumour would be consistent with a launch being prepared. Even then, a closed beta or an enterprise-only release would not count. With so little time left, the chance of a qualifying launch is small.\n\nI have no evidence of any imminent release, and the time left is short. I put the probability at about 3%.\n\nProbability: 3%"
+  },
+  {
+   "question": 46082,
+   "actions_run": 47902810736,
+   "commit": "c343d86",
+   "workflow": "Zero shadow forecasts",
+   "run_started_utc": "2026-12-07T19:44:44Z",
+   "said_percent": "2",
+   "text": "(a) About 24 days remain, from December 7, 2026 until 12:00 AM PT on January 1, 2027.\n\n(b) The status quo is No. As of the latest information, SSI has released no model, API, or public product. Its stated mission is a single \"straight-shot\" superintelligence product, and Sutskever has put the timeline at 5 to 20 years.\n\n(c) No scenario: SSI keeps doing research through the end of December. It may announce funding, hires, or compute deals, and it may offer closed testing with partners such as NVIDIA or Google. None of that is a public release. The August rumor already failed to materialize. A small team focused on research with no product infrastructure is unlikely to ship a public product in a 3-week window, especially around the holidays. Sutskever also said any release would be gradual, which suggests a limited rollout that might not count as public anyway.\n\n(d) Yes scenario: Following the NVIDIA partnership and the earlier rumors, SSI launches a first model or a chat or API product in December, with public signup, perhaps as the start of the gradual release Sutskever described. This would be a surprise, and nothing known indicates it is imminent.\n\nThe window is very short and there are no signs of product infrastructure. The probability is low, roughly 2%.\n\nProbability: 2%"
+  },
+  {
+   "question": 46082,
+   "actions_run": 47902810736,
+   "commit": "c343d86",
+   "workflow": "Zero shadow forecasts",
+   "run_started_utc": "2026-12-07T19:44:44Z",
+   "said_percent": "2",
+   "text": "(a) Time left: about 24 days, from 2026-12-07 to 12:00 AM PT on 2027-01-01.\n\n(b) Status quo: SSI has released no public model, so the question resolves No.\n\n(c) No scenario: SSI keeps doing research quietly through the end of December. It may announce funding or partnerships, but it launches no public product. This is the most likely outcome. Sutskever has described a long research horizon, and SSI has no known product roadmap, no API, and no consumer app. The August rumor of a release turned out to be false.\n\n(d) Yes scenario: SSI abruptly launches a gradual public release, such as a limited-access chat product or an API with public signup, before year-end. The NVIDIA partnership and compute costs could be pushing it toward showing something. Sutskever has also said gradual release is valuable. Even so, a launch in the last 24 days with no leaks or hiring signals would be a surprise. SSI has also been secretive, so some signals could simply be unseen.\n\nAs of December 7 there is no evidence of an imminent launch. The base rate for an unannounced release inside a 3-week window is very low, perhaps 1–3%. I allow a little extra for unknown information.\n\nProbability: 2%"
+  },
+  {
+   "question": 46082,
+   "actions_run": 47902810736,
+   "commit": "c343d86",
+   "workflow": "Zero shadow forecasts",
+   "run_started_utc": "2026-12-07T19:44:44Z",
+   "said_percent": "2",
+   "text": "(a) Time left: about 24 days, from December 7 to 12:00 AM PT on January 1, 2027.\n\n(b) Status quo: No. As of the latest information, SSI has released no model, API, or public product. It has no announced roadmap, and its leadership stresses long-horizon research.\n\n(c) No scenario: SSI keeps doing research quietly through the end of December. The August rumor stays unfulfilled, and the NVIDIA partnership goes toward compute and research rather than a launch. Any release slips into 2027 or later, or follows a gradual rollout that starts with private access and doesn't qualify.\n\n(d) Yes scenario: SSI abruptly launches a first model or chat product, or an API with public signup, in December. It could do this to show progress, justify its valuation, or begin the gradual release Sutskever described. Even then, the first step would most likely be a limited or invite-only release, which would not count unless the general public could use it.\n\nRationale: With only 24 days left and no credible signals of an imminent launch, the base rate for a surprise public release is very low. The rumored August release did not happen. Sutskever has described a \"gradual release,\" which makes a sudden full public launch in the last weeks of the year even less likely. The question creator wrote the background as of October, and nothing in my information suggests a change since. I put a small probability on a surprise launch.\n\nProbability: 2%"
+  },
+  {
+   "question": 46082,
+   "actions_run": 47902810736,
+   "commit": "c343d86",
+   "workflow": "Zero shadow forecasts",
+   "run_started_utc": "2026-12-07T19:44:44Z",
+   "said_percent": "2",
+   "text": "(a) Time left: about 24 days, from 2026-12-07 to 12:00 AM PT on 2027-01-01.\n\n(b) Status quo: No. SSI has released no public model, and nothing suggests a launch is imminent. The August rumor of a release did not pan out, and as of October there was still no product.\n\n(c) No scenario: SSI keeps doing research quietly through the end of December. It might announce the NVIDIA-backed compute buildout or a new funding round, but it releases no product. Even if a release is planned for early 2027, it would fall outside the window. Sutskever has said any release would be gradual, which makes a sudden public launch in the last weeks of the year less likely.\n\n(d) Yes scenario: SSI abruptly launches a model, such as a chat product or an API with open signup, in December. This could follow the NVIDIA partnership and the earlier rumors. Even then, a gradual or limited-access rollout might not meet the \"general public\" bar unless signup is open.\n\nWeighing these: the window is short, SSI has no history of releasing anything, and Sutskever stresses research over products. Nothing in my information points to an imminent launch. I also can't see news from the last month and a half, so I leave a small allowance for a surprise.\n\nProbability: 2%"
+  },
+  {
+   "question": 43327,
+   "actions_run": 48035396537,
+   "commit": "f9a27ca",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-08T10:01:35Z",
+   "said_percent": "0",
+   "text": "(a) About 23 days remain until the question closes on January 1, 2027.\n\n(b) The status quo is No. None of the six founding members has triggered Article 50, and the EU remains intact.\n\n(c) No scenario: the calendar simply runs out. Governments in all six countries stay committed to the EU, no exit referendum is held, and no notification is sent to the European Council. The EU also continues to exist in its current form.\n\n(d) Yes scenario: a government would suddenly decide to notify the European Council, or the EU would announce a dissolution or a replacement union. Either would need a prior election win or referendum, and none is scheduled. Doing it in under a month would also be highly unusual. The chance is very small.\n\nProbability: 0%"
+  },
+  {
+   "question": 43327,
+   "actions_run": 48035396537,
+   "commit": "f9a27ca",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-08T10:01:35Z",
+   "said_percent": "0.3",
+   "text": "(a) Time left: about 23 days, from 2026-12-08 to 2027-01-01.\n\n(b) Status quo: No. None of the six founding members has triggered Article 50, and the EU remains intact.\n\n(c) No scenario: the EU carries on as it is through year-end. No government in the six countries notifies the European Council, and no dissolution or replacement union is announced. This is by far the most likely outcome, because an exit notification needs a prior referendum or an election win by an exit party. None is pending, and such a move would have been visible months ahead.\n\n(d) Yes scenario: a government suddenly notifies the European Council of its intention to leave, or the EU formally dissolves into a new union. Either would need an extraordinary shock within weeks, with no preparatory process, and I see no plausible path to that in 23 days.\n\nThe research assistant's information may be out of date, but the structural barriers are large, and the remaining window is very short. The probability is tiny.\n\nProbability: 0.3%"
+  },
+  {
+   "question": 43327,
+   "actions_run": 48035396537,
+   "commit": "f9a27ca",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-08T10:01:35Z",
+   "said_percent": "0.3",
+   "text": "(a) Time left: about 23 days, from 2026-12-08 to 2027-01-01.\n\n(b) Status quo: No. None of the six founding members has notified the European Council under Article 50, and the EU remains intact.\n\n(c) No scenario: The remaining weeks pass with no government notifying the European Council. No exit referendum is scheduled or held, and the EU stays in place. This is the overwhelmingly likely path, because a notification would need a prior referendum or a governing mandate, and none exists in any of the six countries. Such a move would also have been visible for months.\n\n(d) Yes scenario: A founding member's government abruptly notifies the European Council of its intention to leave, or the EU dissolves or is replaced by a new union. Either would need an extraordinary shock within three weeks, with no precursor such as a referendum, a change of government, or a coalition decision. That is essentially implausible.\n\nThe window is very short and the status quo is strong, so the probability is minimal.\n\nProbability: 0.3%"
+  },
+  {
+   "question": 43327,
+   "actions_run": 48035396537,
+   "commit": "f9a27ca",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-08T10:01:35Z",
+   "said_percent": "0.3",
+   "text": "(a) Time left: about 23 days, from 2026-12-08 to 2027-01-01.\n\n(b) Status quo: No. None of the six founding members has triggered Article 50, and the EU has not dissolved.\n\n(c) No scenario: the six governments carry on as they are. Leaving would require a referendum or an election win by an exit party, and none is scheduled before the deadline. Any move would show up in the news weeks or months ahead, and nothing like that has appeared. The EU also continues to exist in its current form through year-end.\n\n(d) Yes scenario: a government suddenly notifies the European Council under Article 50, or the EU dissolves into a new union. Neither is plausible in 23 days. No exit party governs any of the six, public support for membership is high, and Article 50 needs a prior domestic political process. The only realistic path would be a shock of a kind with no precedent, such as a coup or a sudden collapse of a government.\n\nThe research assistant's information could be somewhat out of date, but even so the window is too short and nothing is in motion. The probability is very low.\n\nProbability: 0.3%"
+  },
+  {
+   "question": 43327,
+   "actions_run": 48035396537,
+   "commit": "f9a27ca",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-08T10:01:35Z",
+   "said_percent": "0.3",
+   "text": "(a) Time left: about 23 days, from 2026-12-08 to 2027-01-01.\n\n(b) Status quo: No. None of the six founding members has triggered Article 50, and the EU remains intact.\n\n(c) No scenario: the next three weeks pass with no notification and no dissolution. This is the near-certain path. No government in the six countries is pursuing exit. No referendum is scheduled, and the Dutch, German, French and Italian electoral calendars put any decisive votes in 2027 or later. A notification would also require a government decision that would have been visible well in advance.\n\n(d) Yes scenario: a sudden government collapse and snap election bring an exit party to power, which then notifies the European Council immediately. Alternatively, the EU is dissolved or replaced by a new union in the final days of the year. Neither is plausible in 23 days, and I see no sign of either.\n\nThe status quo carries heavy weight here. The remaining window is very short, and my research assistant's information may be slightly out of date, but I have no evidence of a live exit process in any of the six countries. The residual probability is tiny.\n\nProbability: 0.3%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 48035396537,
+   "commit": "f9a27ca",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-08T10:01:35Z",
+   "said_percent": "5",
+   "text": "(a) Time left: the window runs from 2027-01-01 to 2028-12-31, so about 1 year and 3 weeks remain until it closes. The outcome is known only once Forbes snapshots from the window can be checked.\n\n(b) Status quo: No. Trump's Forbes net worth is around $5–7B against a threshold of about $10.4B, which is 4x the $2.6B figure from January 2024. The earliest archived 2024 figure may be lower, since Forbes had him near $2.3–2.5B in early January 2024. That would put the threshold at about $9.2–10B.\n\nSeveral points shape the estimate:\n- Forbes' 2025 Forbes 400 figure was $7.3B, which is about 2.8x the $2.6B baseline.\n- The 2026 Forbes billionaires list (April 2026) probably put him around $5–6B, though I don't know the exact figure.\n- By December 2026, DJT and crypto have probably been weak, so the real-time figure is likely $5–7B.\n- Reaching 4x needs about a 50–100% gain in the next two years. The main routes are a large DJT rally, a crypto boom, or a Forbes revaluation of assets such as the crypto holdings or licensing deals.\n- Forbes' real-time figure moves with DJT's stock price, and DJT's value has dropped sharply.\n- At the DJT peak in 2024, the figure briefly reached about $6.5–7B, roughly 2.7x the baseline.\n\n(c) No scenario: DJT stays flat or falls, crypto stays muted, and Forbes keeps Trump at $5–8B through 2028. This is the most likely path.\n\n(d) Yes scenario: a crypto bull run, a big jump in the value of World Liberty Financial and the memecoin holdings, a DJT surge, or a Forbes methodology change lifts him past roughly $10B in a Wayback snapshot. The odds are low, perhaps 4–6%.\n\nProbability: 5%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 48035396537,
+   "commit": "f9a27ca",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-08T10:01:35Z",
+   "said_percent": "8",
+   "text": "(a) The window runs through Dec 31, 2028, so about 2 years and 3 weeks remain. Because resolution is \"at any point\", it could resolve Yes earlier if the threshold is crossed during 2027 or 2028.\n\n(b) Status quo: No. Forbes puts Trump at roughly $5–7B, against a threshold of about $10.4B. That threshold is 4x the earliest 2024 archived estimate, which was $2.6B on Jan 12, 2024 or possibly lower if an earlier snapshot exists. The Forbes 400 figure for 2025 was $7.3B, which is already about 2.8x. My research assistant's recollection of $4–6.6B for that figure looks wrong, since the question itself says $7.3B.\n\nSome details on the gap:\n- The baseline might be lower. Forbes had him at around $2.3–2.6B in early 2024, and earlier snapshots in January 2024 could show about $2.5B. The threshold is therefore around $9.2–10.4B.\n- In 2025 Forbes's real-time figure reportedly peaked at about $7.3B, or perhaps higher in the fall, partly on crypto (WLFI tokens, memecoin) and DJT. By late 2026 I don't know the figure. DJT has fallen, and crypto fell after Oct 2025. Forbes may have put him around $5–6B at that point.\n- Getting from about $6B to $10B+ needs roughly a 70% increase. Trump's wealth is concentrated in volatile assets (DJT, crypto, WLFI tokens), so a spike is possible. A Trump Media merger with TAE (fusion) was announced in Dec 2025, which adds uncertainty. Still, a doubling at any point in the next two years is a tail event.\n- Forbes also tends to discount and be conservative. Resolution via Wayback snapshots adds slight noise.\n\n(c) No scenario: DJT stays depressed, crypto stays flat or weak, real estate and licensing grow modestly, and Forbes's figure stays in the $4–8B range through 2028.\n\n(d) Yes scenario: a major crypto bull run lifts WLFI and the memecoin holdings, or DJT surges, perhaps through a fusion/TAE-related rally. Forbes revalues his holdings upward and the real-time figure passes about $10B for a time, caught by an archive snapshot.\n\nI put the probability at around 8%.\n\nProbability: 8%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 48035396537,
+   "commit": "f9a27ca",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-08T10:01:35Z",
+   "said_percent": "9",
+   "text": "(a) Time left: the window runs through Dec 31, 2028, so about 2 years from today (2026-12-08). The question may resolve Yes earlier if the threshold is crossed during 2027-28.\n\n(b) Status quo: Trump's Forbes net worth is around $5-7B. As far as I recall, Forbes had him near $6.6B in late 2025 and the Forbes 400 listed $7.3B (the question itself says $7.3B). The question's background gives the 2025 Forbes 400 figure as $7.3B, so my assistant's lower numbers are likely wrong. The baseline is the earliest archived 2024 estimate. Forbes had him at about $2.6B in Jan 2024, and possibly lower earlier in January or on Jan 1. The threshold is about $10.4B, or somewhat less if the earliest 2024 figure was lower. Forbes in early 2024 had roughly $2.5-2.6B. Before the DJT merger, the real-time figure might have been about $2.6B. The threshold is therefore about $10B.\n\nI don't know the Dec 2026 value. In 2025 the Forbes figure was about $5.1B in April, $6.6B in mid-year, and $7.3B in Sept. Since then DJT fell, and crypto fell in late 2025 (the memecoin and WLFI dropped). Forbes may be around $6-7B now. Reaching $10B would require about a 50% gain from there. That is possible with a crypto boom, a WLFI token appreciation, and valuations of the Qatar jet or licensing deals, but Forbes is conservative on illiquid assets.\n\nAlso, \"any point\" in the window gives some chance of a spike, but Forbes real-time values move with DJT and the crypto holdings. DJT is down substantially. The estimate would need new drivers. Forbes 400 in Sept 2026 would have been published already; I don't know the value, but the question remains unresolved, and the question creator framing suggests it is still far away.\n\n(c) No scenario: DJT stays depressed, crypto stays weak, and Forbes holds Trump at $5-8B through 2028.\n\n(d) Yes scenario: a crypto rally boosts WLFI, the memecoin, and American Bitcoin, DJT surges, and Forbes revalues his assets, pushing the figure past about $10.4B at some point in 2027-28.\n\nI estimate roughly 10%.\n\nProbability: 9%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 48035396537,
+   "commit": "f9a27ca",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-08T10:01:35Z",
+   "said_percent": "6",
+   "text": "(a) Time left: about 25 months, through 31 Dec 2028. The question could resolve Yes early if Forbes shows a crossing at any point in 2027–28.\n\n(b) Status quo: No. Trump's baseline is Forbes' $2.6B estimate from January 2024, so the threshold is about $10B–$10.4B. Forbes' latest published peak was $7.3B in the September 2025 Forbes 400. My assistant's figures were from memory, and I have not verified them or the current Forbes real-time number. Trump Media (DJT) and crypto have been weak since late 2025, so the real-time figure is probably lower than $7.3B now. Reaching the threshold would need roughly a 45–60% rise from here.\n\n(c) No scenario: DJT stays depressed or keeps falling, crypto holdings stay flat or fall, and Forbes keeps discounting illiquid assets. Trump's estimate stays in the $5–8B range through 2028. This is the most likely path.\n\n(d) Yes scenario: A big crypto rally lifts the value of World Liberty Financial and the memecoin holdings. DJT surges, or Forbes revalues the licensing, real estate, or crypto assets sharply upward. The real-time figure briefly touches about $10B+ and a Wayback Machine snapshot captures it. Because the figure is volatile and the window is two years, this is possible but unlikely.\n\nProbability: 6%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 48035396537,
+   "commit": "f9a27ca",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-08T10:01:35Z",
+   "said_percent": "7",
+   "text": "(a) About 2 years and 3 weeks remain until the outcome is known, since the window runs through Dec 31, 2028. The window itself starts in about 3 weeks.\n\n(b) The status quo is No. Trump's Forbes net worth has been roughly $4–7B in recent estimates. The baseline is about $2.6B from Forbes in January 2024, so the threshold is about $10.4B. That is about 4x, and no estimate has come close. The question's own figure for the Forbes 400 in 2025 is $7.3B, the highest official mark so far, which is about 2.8x. DJT and crypto-linked assets have been volatile and weak since then, so the current figure is probably at or below that level.\n\n(c) A No scenario is the likely one. DJT stays depressed or drifts lower, and the crypto holdings (World Liberty Financial, $TRUMP) stay flat or fall. Forbes keeps discounting illiquid real estate and licensing assets. Trump's net worth then stays in the $5–8B range through 2028, short of $10.4B.\n\n(d) A Yes scenario needs a roughly 40–100% rise from current levels. This could come from a large crypto rally that revalues the World Liberty Financial and memecoin holdings. It could also come from a DJT surge, or a Forbes methodology change that revalues assets upward, such as new licensing deals or a big Trump Media transaction. Forbes would have to show about $10.4B or more at some point, and that peak would have to be caught in a Wayback Machine snapshot. The path exists because Trump's wealth is dominated by a few volatile assets, but it requires a large move.\n\nProbability: 7%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 48035396537,
+   "commit": "f9a27ca",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-08T10:01:35Z",
+   "said_percent": "3",
+   "text": "(a) The question window ends 2026-12-31, so about 23 days remain. Resolution depends on archived Forbes data, and it may take a bit longer to confirm.\n\n(b) The status quo is No. Forbes' real-time figure for Trump was about $5–7B through 2025. The Forbes 400 put him at $7.3B in 2025, according to the question background. My assistant's figures were uncertain and may have been low. The threshold is about $10.4B, or 4 × $2.6B. I have no information that the real-time figure has come near $10B. Crypto and DJT gains would have to add roughly $3B or more in the last three weeks of the year, and that is very unlikely.\n\n(c) No scenario: Forbes keeps Trump at roughly $5–7B through December 2026. DJT stays depressed and crypto stays flat or falls. The threshold is never reached.\n\n(d) Yes scenario: A big surge in crypto, DJT, or a Forbes revaluation of the Trump Organization pushes the real-time figure to $10.4B or more. Alternatively, the resolver counts an earlier, lower baseline, or a higher Bloomberg figure.\n\nI assume no such spike happened earlier in 2025–2026, since I have no evidence of one. Given the status quo and the short time left, the probability is low.\n\nProbability: 3%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 48035396537,
+   "commit": "f9a27ca",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-08T10:01:35Z",
+   "said_percent": "3",
+   "text": "(a) About 3 weeks remain. The window ends December 31, 2026, so the outcome is nearly known.\n\n(b) The status quo is No. Forbes' real-time figure for Trump has been well below $10.4B (4 × $2.6B). The Forbes 400 put him at $7.3B in fall 2025, and my information on 2026 suggests figures in the $5–7B range. Reaching $10.4B would take a roughly 50% jump in the last three weeks of the year.\n\n(c) No scenario: Trump's net worth stays in the $5–7B range. DJT shares remain depressed, crypto assets (WLFI, the memecoin) stay flat or fall, and Forbes makes no large revaluation. The question closes with no Wayback capture showing $10.4B or more.\n\n(d) Yes scenario: A crypto or DJT surge, or a Forbes methodology revaluation, pushes the real-time figure above $10.4B before year-end. Alternatively, an earlier 2026 spike may have occurred that I'm unaware of and that was archived. Both look unlikely.\n\nTwo caveats. The Forbes 400 figure of $7.3B is already above my assistant's recollection, so the estimates could be drifting upward. A lower baseline, such as an earlier archived 2024 estimate near $2.5B, would only move the threshold to about $10B, which makes little difference. Even so, the gap to the threshold is large.\n\nProbability: 3%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 48035396537,
+   "commit": "f9a27ca",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-08T10:01:35Z",
+   "said_percent": "2",
+   "text": "**(a) Time left:** The question window (2025–2026) ends on 2026-12-31, so about 23 days remain.\n\n**(b) Status quo:** Trump's Forbes net worth is roughly $5–7B, and the threshold is about $10.4B (4 × $2.6B). The status quo is No.\n\n**(c) No scenario:** Forbes' real-time figure stays in the $5–7B range through the end of 2026. DJT and crypto prices stay flat or fall, and no revaluation pushes the figure up. This is the most likely outcome.\n\n**(d) Yes scenario:** Forbes would have to revalue Trump's holdings sharply upward, or DJT and crypto (the Trump memecoin and World Liberty Financial tokens) would have to spike. The figure would need to rise to about $10.4B within the next three weeks, and the Wayback Machine would have to capture it.\n\n**Other points:**\n- My assistant's data is imprecise, and I can't verify current Forbes figures. The Forbes 400 estimate for 2025 was $7.3B according to the question background, which is higher than the assistant said.\n- Forbes' real-time figure may have moved since then. There was a crypto boom in 2025, but Trump's net worth was reported around $6–7B for much of that period, and DJT fell.\n- Even at $7.3B, reaching $10.4B needs about a 42% gain. Nothing I know suggests that occurred.\n- The question was created with some expectation of uncertainty, but the base rate for such a jump in under a month is very low.\n- The baseline could be lower than $2.6B if an earlier 2024 archive exists. A figure of $2.5B gives $10B, which is still far away.\n\nProbability: 2%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 48035396537,
+   "commit": "f9a27ca",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-08T10:01:35Z",
+   "said_percent": "2",
+   "text": "(a) About 23 days remain in the 2025-2026 window, which ends December 31, 2026.\n\n(b) The status quo is No. The baseline is Forbes' $2.6B on Jan 12, 2024, which puts the threshold at about $10.4B. Forbes put Trump at $7.3B in the fall 2025 Forbes 400, and the research assistant's recollection of Forbes and Bloomberg figures is $5–7B. That would need a jump of roughly 40–100% in the few weeks left.\n\nThe \"earliest archived estimate from the year before taking office\" could be lower than $2.6B. Forbes had Trump at about $2.5B in early 2024 and possibly lower in 2023, since he took office in January 2025 and \"the year before\" is calendar 2024. If the earliest 2024 figure were around $2.5B, the threshold would be $10B. That is still well above $7.3B.\n\nI don't know the current Forbes real-time figure as of December 2026. DJT fell and crypto was volatile. The $TRUMP coin and World Liberty were valued highly in 2025, and Forbes had estimated Trump at about $6.6B in mid-2025 before the $7.3B figure in September. A further jump to $10B+ by now would likely have been widely reported, and the question being posed as open in December 2026 suggests it hasn't happened. The question says the criteria \"have not yet been satisfied,\" which supports No.\n\n(c) No scenario: Trump's real-time net worth stays at roughly $5–8B through the end of 2026, with crypto and DJT flat or down, and the threshold is never reached.\n\n(d) Yes scenario: A sudden crypto surge or a DJT spike, or a Forbes revaluation of World Liberty Financial and licensing holdings, pushes the real-time figure above $10B in the last weeks of 2026, and the Wayback Machine captures it.\n\nProbability: 2%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 48035396537,
+   "commit": "f9a27ca",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-08T10:01:35Z",
+   "said_percent": "2",
+   "text": "(a) About 3 weeks remain, to Dec 31, 2026, for the question window to close. Resolution could come a little later, since it depends on archived data.\n\n(b) The status quo is No. The baseline is $2.6B from Jan 2024, so the threshold is about $10.4B. Forbes put Trump at $7.3B in its 2025 Forbes 400 (the question background says so; my research assistant's recollection of about $5–6.5B appears to be out of date). Forbes' real-time figure in late 2025 was about $6.5–7B. In 2026 I have no data showing a jump to $10B+. Bloomberg is a fallback only if Forbes is unavailable. A rise from about $7B to $10.4B would take roughly a 45% increase, which would need a big rally in DJT or crypto or a major revaluation. With three weeks left, that is unlikely unless it has already happened.\n\nThe earliest archived estimate in the year before he took office might be lower than $2.6B. Forbes' early-2024 figure could have been around $2.6B, but some January 2024 archives might show $2.5B. That barely changes the threshold. It could also be argued that the \"year before taking office\" for the second term runs Jan 2024 through Jan 2025, and the earliest archived value would still be about $2.5–2.6B.\n\nTrump's net worth as of early 2026 on Forbes was around $6.5–7B. Crypto fell sharply in late 2025 and 2026, and DJT shares fell too. That suggests his net worth was flat or lower, not rising. So the chance that it hit $10.4B at any time is low.\n\n(c) No scenario: DJT and crypto stay depressed, Forbes holds its estimate at about $6–7B through the end of 2026, and the threshold is never reached.\n\n(d) Yes scenario: a sudden surge in DJT or crypto prices, or a Forbes revaluation of licensing and crypto income, pushes the real-time figure above $10.4B. It would then have to be captured in a Wayback snapshot.\n\nProbability: 2%"
+  },
+  {
+   "question": 43327,
+   "actions_run": 48788895887,
+   "commit": "cd97e29",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-11T13:07:25Z",
+   "said_percent": "0.3",
+   "text": "(a) Forecasting closes in 20 days (2026-12-31). Scheduled resolution is in 51 days (2027-01-31).\n\n(b) Status quo: all six founding states remain EU members. None has triggered Article 50, and the EU has not dissolved. The outcome is No.\n\n(c) No scenario: the next 20 days pass without incident. Le Pen's presidential election is in spring 2027, and she has dropped Frexit anyway. The AfD has shifted to \"reform first, referendum later\" with a 2029 horizon. Wilders is in opposition and has no power to trigger Article 50. Italy's Meloni is pro-EU in practice. Any Article 50 notification needs a constitutional process, which takes far longer than 20 days.\n\n(d) Yes scenario: a government of one of the six abruptly notifies the European Council, or the EU dissolves. Neither is plausible in 20 days. No government in these countries supports exit, and there is no referendum scheduled.\n\nProbability: 0.3%"
+  },
+  {
+   "question": 43327,
+   "actions_run": 48788895887,
+   "commit": "cd97e29",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-11T13:07:25Z",
+   "said_percent": "0.3",
+   "text": "(a) Forecasting closes in 20 days (2026-12-31), and the scheduled resolution is in 51 days. The outcome will be known almost immediately after the close.\n\n(b) Status quo: no founding member has triggered Article 50, and the EU has not dissolved. That resolves No.\n\n(c) No scenario: the six countries stay in the EU through year-end. The research shows Le Pen and the AfD have both dropped exit demands for a reform-from-within approach. France's presidential election is in 2027, which is after the deadline. Wilders is not in power, and Dutch public support for leaving is low. Triggering Article 50 would need a government decision and typically a referendum or parliamentary process, and none is underway. Italy's polls show no exit push.\n\n(d) Yes scenario: a sudden government collapse and a surprise exit notification, or the EU dissolving into a different union. Neither is plausible within 20 days.\n\nProbability: 0.3%"
+  },
+  {
+   "question": 43327,
+   "actions_run": 48788895887,
+   "commit": "cd97e29",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-11T13:07:25Z",
+   "said_percent": "1",
+   "text": "(a) Time left: 20 days until forecasting closes (Dec 31, 2026), and 51 days until scheduled resolution.\n\n(b) Status quo: All six founding states remain EU members, and none has triggered Article 50. The EU has not dissolved. The outcome is No.\n\n(c) No scenario: This is the default. The last 20 days pass without any Article 50 notification. The French presidential election is in 2027, and Le Pen has dropped Frexit anyway. The AfD has moved to \"reform first, referendum later\" with a 2029 horizon. Wilders is in opposition, and his Nexit call has no majority behind it. Italy's government is not pursuing exit. The EU does not dissolve.\n\n(d) Yes scenario: A sudden government decision to trigger Article 50, or an EU dissolution, within 20 days. No government or parliamentary majority in any of the six countries supports this. A constitutional process would be needed first, and nothing of the kind is under way. The probability is negligible.\n\nProbability: 1%"
+  },
+  {
+   "question": 43327,
+   "actions_run": 48788895887,
+   "commit": "cd97e29",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-11T13:07:25Z",
+   "said_percent": "1",
+   "text": "(a) Forecasting closes in 20 days (2026-12-31), and the scheduled resolution is in 51 days. So the outcome is essentially known within about three weeks.\n\n(b) Status quo: none of the six founding members has triggered Article 50, and the EU has not dissolved. The outcome is No.\n\n(c) No scenario: the 20 days pass with no notification. The evidence supports this.\n- Le Pen, Weidel and Wilders have all moved away from immediate exit.\n- Le Pen's presidential election is in 2027, after the deadline.\n- Wilders is not in government, and the Dutch have no mechanism to trigger Article 50 quickly.\n- Italy's Meloni government is pro-EU in practice.\n- Triggering Article 50 would also require constitutional steps that cannot happen in 20 days.\n\n(d) Yes scenario: a sudden, unforeseen government decision to notify the European Council, or an abrupt dissolution of the EU. Neither is plausible within 20 days, and nothing in the evidence points to either.\n\nProbability: 1%"
+  },
+  {
+   "question": 43327,
+   "actions_run": 48788895887,
+   "commit": "cd97e29",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-11T13:07:25Z",
+   "said_percent": "0.3",
+   "text": "(a) Forecasting closes in 20 days (2026-12-31), and the scheduled resolution is in 51 days. Only 20 days remain for a trigger event.\n\n(b) The status quo is No. All six founding states are still EU members. No Article 50 notification has been filed, and none appears to be planned. The EU has not dissolved.\n\n(c) No scenario: the 20 days pass with no notification and no dissolution. This is nearly certain. Le Pen and the AfD have both dropped exit pledges in favor of reforming the EU from within. Wilders's PVV talks about a Nexit but is not in a position to trigger one, and the French presidential election is not until 2027. Article 50 would need a constitutional process (a referendum or legislation) that has not even begun.\n\n(d) Yes scenario: a government in one of the six states abruptly notifies the European Council, or the EU is dissolved. Neither has any realistic path in 20 days.\n\nProbability: 0.3%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 48788895887,
+   "commit": "cd97e29",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-11T13:07:25Z",
+   "said_percent": "2",
+   "text": "(a) Time left: about 751 days, until forecasting closes on 2029-01-01. The 2027-2028 window itself starts in about 3 weeks.\n\n(b) Status quo: Trump's net worth is about $6.1–6.4B, and the threshold is 4 × $2.6B = $10.4B. The relevant baseline is the earliest archived estimate from the year before he took office. That is the $2.6B Forbes figure from January 2024, and the question text confirms it. Reaching $10.4B means roughly a 65–70% rise from current levels within two years. The trend is downward: DJT is near $3, crypto is slumping, and the midterms went badly. So the status quo outcome is No.\n\n(c) No scenario: Trump Media and crypto stay depressed, real estate and golf values move slowly, and Forbes holds him in the $5.5–7.5B range through 2028. This is the most likely path.\n\n(d) Yes scenario: a massive crypto boom, a big revaluation of World Liberty Financial, a successful TAE fusion merger that sends DJT soaring, or Forbes sharply marking up his assets. A big liquidity event or a new valuation methodology could also do it. These would need to add about $4B, and even the 2025 crypto bonanza added only about $3B in a year.\n\nThe probability of Yes is low, perhaps 2–3%.\n\nProbability: 2%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 48788895887,
+   "commit": "cd97e29",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-11T13:07:25Z",
+   "said_percent": "3",
+   "text": "(a) About 751 days remain until forecasting closes and the question resolves (2029-01-01). The window that counts is 2027–2028.\n\n(b) Status quo: the threshold is 4 × $2.6B = $10.4B, using the earliest archived estimate from the year before he took office. Trump's net worth is now roughly $6.1–6.3B, so the status quo outcome is No.\n\nThere is some ambiguity about the baseline. The earliest archived Forbes estimate from the year before he took office (2024) is $2.6B, giving a threshold of $10.4B. Even a different baseline such as $2.5B would give $10B, which is not much easier. He would need to gain about 65–70% from the current level within two years.\n\n(c) No scenario: crypto stays weak, DJT keeps sliding (its stake is now under $400M), and real estate and golf values grow only modestly. Forbes puts him at $6–7.5B through 2028. This is the most likely path.\n\n(d) Yes scenario: a big crypto rebound (World Liberty Financial, the memecoin, and stablecoin growth), a lucrative foreign deal, or a large revaluation of the Trump Organization's licensing business. Trump Media's TAE fusion merger would not help much, since the stake is small after the crash. Reaching $10.4B would require roughly $4B of new value, about twice the 2025 windfall at the peak of the crypto boom, and the trend is currently downward.\n\nTrump is also 80, so health is a further small downside. A Forbes real-time spike is possible but unlikely to reach $10.4B.\n\nProbability: 3%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 48788895887,
+   "commit": "cd97e29",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-11T13:07:25Z",
+   "said_percent": "3",
+   "text": "(a) Time left: about 751 days until forecasting closes on 2029-01-01. The question could resolve Yes at any point in 2027–2028, so it stays open until then.\n\n(b) Status quo: Trump's net worth is about $6.1–6.4B (Forbes roughly $6.3B, Bloomberg $6.1B) and is trending down. The baseline is the earliest archived Forbes estimate from the year before he took office, which is $2.6B on Jan 12, 2024. Four times that is $10.4B. He would need to rise about 65% from today's level, and the main driver, Trump Media (DJT), is down to roughly $0.4B of stake value, so it can't supply a big jump. Crypto holdings are also falling. The status quo is No.\n\n(c) No scenario: Crypto and DJT stay depressed or recover only modestly. Real estate and golf values stay about flat. Forbes marks Trump at $6–8B through 2028, which stays under $10.4B. This is the most likely outcome.\n\n(d) Yes scenario: A huge crypto boom or a big World Liberty Financial or memecoin windfall. A DJT merger, such as the TAE fusion deal, could rerate the stock. Forbes could also make large upward revaluations of licensing, real estate, or other assets. Another path is a sizable new foreign-deal windfall. Together these would need to add about $4B, which is hard given the falling trend. The peak so far was $7.3B in 2025, during a boom.\n\nOther points: the baseline could be argued differently, for example if an earlier archived estimate in 2024 was lower. Forbes had him at about $2.3B in early 2024, but the question text states $2.6B, so the threshold is about $10.4B. The ambiguity adds only a small amount of probability.\n\nProbability: 3%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 48788895887,
+   "commit": "cd97e29",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-11T13:07:25Z",
+   "said_percent": "2",
+   "text": "(a) Time left: about 751 days, until forecasting closes on 2029-01-01. The 2027-2028 window itself starts in about three weeks.\n\n(b) Status quo: The threshold is 4 × $2.6B = $10.4B, using the earliest archived Forbes estimate from the year before he took office (Jan 2024). Forbes currently puts Trump at about $6.3B, and Bloomberg puts him at $6.1B. The trend is downward: Trump Media is at record lows, around $3.17 a share, and his crypto holdings are falling. Under the status quo he stays well short of $10.4B, so the answer is No.\n\n(c) No scenario: Trump Media and the crypto ventures stay weak or drift lower. Real estate and golf assets appreciate only slowly. Forbes' estimate stays between $5B and $8B through 2028. This is the most likely path.\n\n(d) Yes scenario: A very large crypto boom lifts the $TRUMP memecoin, World Liberty Financial and DJT. DJT's pending merger with TAE Technologies could also re-rate the stock. Another big foreign deal or a large liquidity event could add to this. Even so, he would need roughly $4B or more in additional net worth, a gain of about 65% from today's level. His crypto and DJT holdings are now worth only a few hundred million dollars, so a rebound there cannot supply that gain without extreme moves. His peak was $7.3B, so reaching $10.4B would need a large new source of value. There is also some ambiguity about the baseline. The question may use a different \"earliest\" estimate, such as one lower than $2.6B, which would make the threshold easier to reach. The question cites $2.6B, so I take that as the baseline.\n\nProbability is very low, around 2%.\n\nProbability: 2%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 48788895887,
+   "commit": "cd97e29",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-11T13:07:25Z",
+   "said_percent": "3",
+   "text": "(a) About 751 days remain until forecasting closes and the question resolves (2029-01-01). The threshold could be crossed at any point in 2027–2028.\n\n(b) Status quo: Trump's Forbes net worth is about $6.3B, and Bloomberg has the family at $6.1B. The baseline is the earliest archived estimate from the year before he took office, which is $2.6B on Jan 12, 2024. That gives a threshold of 4 × $2.6B = $10.4B, so he would need roughly 65% growth from the current level. Trump Media (DJT) has fallen to about $3.17, and his stake there is now worth less than $400M. The crypto holdings (memecoin, WLFI tokens) are also well down. Net worth has been falling during 2026, and the midterms went badly for him. Under the status quo the answer is No.\n\n(c) No scenario: Crypto and DJT stay depressed or fall further. Real estate and golf values grow only slowly. Forbes' estimate stays in the $5.5–7.5B range through 2028, and the threshold is never reached. This is the most likely path.\n\n(d) Yes scenario: A large crypto boom revives the memecoin, the WLFI tokens and the stablecoin business. The proposed TAE Technologies merger (fusion energy) also re-rates DJT sharply upward, and big foreign deals add cash. Forbes revalues his holdings upward by about $4B or more. Even at the 2025 peak the estimate was only $7.3B, so reaching $10.4B would be unprecedented, and Forbes tends to be conservative. A reasonable ambiguity is whether the baseline could be read differently (for example, an earlier 2024 estimate that was lower). Forbes' figure was $2.6B in January 2024, but an earlier archived estimate within 2024 could be slightly lower, perhaps $2.5B, which gives a threshold of $10B. That would still be a big stretch.\n\nGiven the current downtrend and the size of the required jump, I put the probability at about 3%.\n\nProbability: 3%"
+  },
+  {
+   "question": 43327,
+   "actions_run": 48961542672,
+   "commit": "07ff2e0",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-12T10:09:07Z",
+   "said_percent": "0.3",
+   "text": "(a) Forecasting closes in 19 days (2026-12-31), and scheduled resolution is in 50 days (2027-01-31).\n\n(b) The status quo is No. All six founding members remain in the EU, and none has triggered Article 50.\n\n(c) No scenario: the remaining weeks pass quietly. The French presidential election is in spring 2027, which is after the deadline. Le Pen and the AfD have both softened their exit positions. Wilders dropped Nexit from his program and is not in government. Italy's Meloni is not pursuing an exit. The EU is not dissolving.\n\n(d) Yes scenario: a government suddenly notifies the European Council under Article 50, or the EU dissolves into a new union. Neither is plausible within 19 days, because no exit-committed government is in power in any of these countries and no referendum has been scheduled.\n\nThe research assistant's results confirm the status quo. Le Pen has no firm Frexit pledge, and the AfD has backed away from Dexit. Nothing indicates an imminent Article 50 notification.\n\nProbability: 0.3%"
+  },
+  {
+   "question": 43327,
+   "actions_run": 48961542672,
+   "commit": "07ff2e0",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-12T10:09:07Z",
+   "said_percent": "0.3",
+   "text": "(a) Forecasting closes in 19 days (2026-12-31). Scheduled resolution is in 50 days.\n\n(b) The status quo is No. All six founding members remain in the EU. None has triggered Article 50, and the EU has not dissolved.\n\n(c) No scenario: the year ends with no Article 50 notification and no dissolution. This is overwhelmingly likely. France's presidential election is in 2027, and even if Le Pen wins, she would take office after the deadline. The AfD has backed away from \"Dexit\" and is not in government. Wilders has dropped Nexit. Meloni is not pursuing exit. Triggering Article 50 would also require a government decision and constitutional steps that are not visible.\n\n(d) Yes scenario: a sudden government collapse, or a surprise decision by one of the six, leading to a formal notification within 19 days. Alternatively, the EU is declared dissolved or replaced by a new union. Both are essentially implausible in this window.\n\nProbability: 0.3%"
+  },
+  {
+   "question": 43327,
+   "actions_run": 48961542672,
+   "commit": "07ff2e0",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-12T10:09:07Z",
+   "said_percent": "0.3",
+   "text": "(a) Forecasting closes in 19 days (Dec 31, 2026). Scheduled resolution is in 50 days.\n\n(b) Status quo: all six founding states remain in the EU, no Article 50 notification is made, and the EU does not dissolve. The outcome is No.\n\n(c) No scenario: the year ends with no founding member notifying the European Council. Le Pen's presidential election is in April–May 2027, so even a win there would come after the deadline. Wilders and the AfD have both softened their exit stances (the AfD has backed away from Dexit). Meloni is not pursuing exit. Nothing in the research suggests an imminent notification.\n\n(d) Yes scenario: an extraordinary, sudden decision by a government to trigger Article 50 within the next 19 days, or a formal dissolution of the EU. Neither has any sign of happening. No government of the six is Eurosceptic enough to notify, and the process would require constitutional steps that are not visible.\n\nThe chance of a Yes in 19 days is extremely low.\n\nProbability: 0.3%"
+  },
+  {
+   "question": 43327,
+   "actions_run": 48961542672,
+   "commit": "07ff2e0",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-12T10:09:07Z",
+   "said_percent": "0.3",
+   "text": "(a) Forecasting closes in 19 days (Dec 31, 2026), and scheduled resolution is in 50 days.\n\n(b) Status quo: all six founding members stay in the EU and nobody triggers Article 50. The EU also remains intact. This is the outcome if nothing changes.\n\n(c) No scenario: The remaining weeks pass with no notification. The French presidential election is in April–May 2027, after the deadline. Le Pen has backed away from Frexit, and so has the AfD, whose Dexit pledge is now a reform-first approach. Wilders dropped Nexit and is not governing. Meloni is not pursuing Quitaly. The EU holds together.\n\n(d) Yes scenario: A government in one of the six suddenly notifies the European Council under Article 50, or the EU dissolves into a new union. Neither is plausible in 19 days. No government in these countries is working toward it, and every referendum or constitutional process would take far longer.\n\nThe probability is very low, well under 1%.\n\nProbability: 0.3%"
+  },
+  {
+   "question": 43327,
+   "actions_run": 48961542672,
+   "commit": "07ff2e0",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-12T10:09:07Z",
+   "said_percent": "0.3",
+   "text": "(a) Forecasting closes in 19 days, on 2026-12-31. Scheduled resolution is in 50 days, on 2027-01-31.\n\n(b) The status quo is No. All six founding members remain in the EU. None has triggered Article 50, and the EU has not dissolved.\n\n(c) No scenario: the year ends with no founder state notifying the European Council. This is very likely.\n- France's presidential election is in 2027, after the deadline.\n- Le Pen and Mélenchon have both dropped Frexit.\n- Wilders dropped Nexit in 2024, and the Dutch government is not pursuing it.\n- The AfD has backed away from Dexit and wants reform first.\n- Germany's next federal election is not due until 2029.\n- Meloni's government is not pursuing Quitaly.\n\n(d) Yes scenario: a founder government suddenly notifies Article 50, or the EU dissolves into a new union. Neither is plausible in the 19 days left.\n\nThe AfD's 44.5% in a state election is notable, but Article 50 needs a national government decision, and none of these parties is in position to make one.\n\nProbability: 0.3%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 49171852210,
+   "commit": "9e88fda",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-13T22:21:12Z",
+   "said_percent": "3",
+   "text": "(a) Time left: about 749 days, until forecasting closes on 2029-01-01 (about 2.1 years).\n\n(b) Status quo: Trump's Forbes net worth stays around $6–7B, well under the $10.4B threshold (4 × $2.6B). That is a No.\n\n(c) No scenario: Crypto and DJT stay weak or drift sideways. Real estate and licensing income grow slowly. Forbes estimates stay at $6–8B through 2028. This is the most likely path.\n\n(d) Yes scenario: A big crypto boom, a DJT surge (for example a merger or a meme-driven spike), a large windfall from deals, or a Forbes revaluation of private assets pushes the estimate up about 70% from roughly $6.1B to $10.4B or more. That would have to happen at some point before the end of 2028.\n\nThe question also says \"at any point\", so a brief spike would count. Forbes real-time estimates are volatile, but the required move is large. The peak so far was $7.3B, about 2.8x the baseline. Crypto has been falling and DJT is at about $3, so the trend is down. A reversal of that size, with Forbes also recognizing it, is unlikely. I put it at about 3%.\n\nProbability: 3%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 49171852210,
+   "commit": "9e88fda",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-13T22:21:12Z",
+   "said_percent": "3",
+   "text": "(a) About 749 days (roughly 2.1 years) until forecasting closes and the question resolves, on 2029-01-01.\n\n(b) The status quo is No. Trump's Forbes net worth is about $6.1–6.8B, and the threshold is 4 × $2.6B = $10.4B. His net worth peaked at $7.3B in September 2025, about 2.8x the baseline. Since then it has trended down, with DJT near $3.18 and crypto weak.\n\n(c) No scenario: crypto and DJT stay depressed or recover only partially. Real estate and licensing grow slowly, and Forbes keeps Trump at roughly $6–8B through 2028. This is the most likely path.\n\n(d) Yes scenario: a large crypto boom (for example, in $TRUMP, World Liberty Financial tokens, or related ventures), a big DJT rally or merger, or a large Forbes revaluation of his assets. Any of these would need to add about $4B, a rise of roughly 70% from the current level, before the end of 2028. A rally that big is possible, since his wealth is volatile and crypto-linked, but it would be unprecedented and is currently moving the wrong way.\n\nI put the probability slightly above the 2% base rate because of that volatility and the real-time Forbes tracking, which counts any single moment above the threshold.\n\nProbability: 3%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 49171852210,
+   "commit": "9e88fda",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-13T22:21:12Z",
+   "said_percent": "2",
+   "text": "(a) Time left: about 749 days (roughly 2.1 years). Forecasting closes 2029-01-01, and the 2027–2028 window is the period that counts.\n\n(b) Status quo: Trump's Forbes and Bloomberg net worth stays around $6–7B. The threshold is 4 × $2.6B = $10.4B, which would take about a 70% gain from the current ~$6.1B. Under the status quo, the answer is No.\n\n(c) No scenario: Crypto and DJT stay depressed or recover only modestly. Real estate and licensing income grow slowly. Forbes' estimate stays between $5.5B and $8B through 2028, and the threshold is never reached.\n\n(d) Yes scenario: A big crypto rally, with $TRUMP, World Liberty Financial tokens and related ventures re-rating sharply. DJT could also surge, for instance through a merger or a speculative spike. Large new foreign deals might add to this. Forbes would then mark Trump above $10.4B at some point in 2027–2028. Another route is a methodology revision that raises his estimate, though that seems unlikely. Reaching the threshold would need roughly $4B of additional value, and his peak so far was only $7.3B.\n\nThe trend over the past year has been downward. DJT is near all-time lows, the midterms went badly for Republicans, and crypto is in a slump. Crypto is volatile and could double, but a gain of this size from the current level is a tail event. I put it at about 2–3%.\n\nProbability: 2%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 49171852210,
+   "commit": "9e88fda",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-13T22:21:12Z",
+   "said_percent": "3",
+   "text": "(a) About 749 days (roughly 2.1 years) until forecasting closes on 2029-01-01, which is also when the question resolves.\n\n(b) The status quo is No. Trump's Forbes net worth is about $6.1B (Forbes and Bloomberg, Dec 2026), against a threshold of 4 × $2.6B = $10.4B. His peak so far was $7.3B in September 2025, only about 2.8x the baseline. DJT trades near $3.18, and crypto holdings are sliding.\n\n(c) A No scenario: DJT and crypto stay flat or fall, real estate grows slowly, and Trump's net worth stays between roughly $5.5B and $8B through 2028. That is the default path.\n\n(d) A Yes scenario: a large crypto rally (the $TRUMP coin, World Liberty Financial tokens), a DJT surge, or a major new deal or windfall. Forbes would have to revalue him upward by about 70% from today's level. A Forbes revaluation of his private assets could also contribute, but that is unlikely to be big enough alone. Alternatively, the baseline could be read differently (for example, an earlier, lower estimate in the year before he took office), which would lower the threshold. The question names January 2024's $2.6B, and the \"earliest archived estimate\" in 2024 could possibly be a bit lower. Even if it were about $2.5B, the threshold would still be $10B, so this barely helps.\n\nOverall, a 70% rise in two years is possible given Trump's volatile crypto exposure, but the recent trend is downward and the midterm losses weigh on DJT. I estimate a probability of about 3%.\n\nProbability: 3%"
+  },
+  {
+   "question": 43325,
+   "actions_run": 49171852210,
+   "commit": "9e88fda",
+   "workflow": "Builder test run",
+   "run_started_utc": "2026-12-13T22:21:12Z",
+   "said_percent": "3",
+   "text": "(a) About 749 days (roughly 2.1 years) remain until forecasting closes and the question resolves, on 2029-01-01.\n\n(b) Status quo: Trump's Forbes net worth stays around $6–7B, which is about 2.3–2.7x the $2.6B baseline. The threshold is 4 × $2.6B = $10.4B, so the status quo is No.\n\n(c) No scenario: Crypto and DJT stay depressed or recover only partly. Real estate and licensing income grow slowly, and his net worth stays in the $6–8B range through 2028. This is the most likely path.\n\n(d) Yes scenario: A large crypto rally, a DJT surge (for example a merger or a new speculative frenzy), and big deal windfalls together lift Forbes' estimate by about 70% from roughly $6.1–6.8B to at least $10.4B. Alternatively, Forbes could revalue his holdings upward. His net worth peaked at only $7.3B, about 2.8x the baseline, and the trend has been down, so this needs a major unforeseen boom.\n\nFurther notes: Trump's wealth is volatile, but it would need to rise about 55–70% in two years from a currently declining position. DJT's market cap is only about $885M, so even a doubling of the stock adds only a few hundred million dollars. The crypto holdings (World Liberty Financial, $TRUMP coin) are the main source of upside. A crypto bull run could add a few billion, but the Forbes peak of $7.3B came during a strong crypto period. Reaching $10.4B would require a larger boom than the last one. The question also covers only 2027–2028, and the 2026 midterm losses may weaken political deal flow.\n\nI put the probability at about 3%.\n\nProbability: 3%"
+  }
+ ]
+}

@@ -68,6 +68,7 @@ from bot.question_lines import save_from_env as save_question_lines
 from bot import question_order
 from bot import asknews_news, search_fallback
 from bot import binary_limits
+from bot import status_quo
 
 dotenv.load_dotenv()
 logger = logging.getLogger(__name__)
@@ -224,8 +225,10 @@ class FallTemplateBot2026(ForecastBot):
         # 눈치봇(F031): 문제마다 예측 차례(어느 모델이 몇 번째 예측을 맡을지)를 처음부터 세요(bot/model_mix.py).
         # 눈치봇(F032): 문제마다 '어느 모델이 어느 예측을 냈는지' 기록도 새로 시작해요(bot/model_answers.py).
         # 눈치봇(F037): 문제마다 예/아니오 예측의 '잘리기 전 값' 기록도 새로 시작해요(bot/binary_limits.py).
+        # 눈치봇(F038): 문제마다 '현상 유지 쪽으로 당기기 전 값' 기록도 새로 시작해요(bot/status_quo.py, 기본 꺼짐).
         async with self._current_question_gate():
-            with model_mix.question_slots(), model_answers.question_records(), binary_limits.question_records():
+            with model_mix.question_slots(), model_answers.question_records(), binary_limits.question_records(), \
+                    status_quo.question_records():
                 if self.cost_guard is None:
                     return await super()._run_individual_question(question)
                 with self.cost_guard.track_question(question.page_url):
@@ -316,6 +319,8 @@ class FallTemplateBot2026(ForecastBot):
         # 보통 예측(지점이 모두 닿음)과 예/아니오·객관식은 템플릿 글 그대로예요.
         # 눈치봇(F037): 예/아니오 예측이 범위(2%~98%) 밖이라 잘렸으면 예측 줄 끝에
         # '(answer read as 0.3%, kept within the bot's 2%–98% range)'를 붙여요. 추론 글은 그대로예요.
+        # 눈치봇(F038): 현상 유지 당기기가 켜져 있고(기본 꺼짐) 그 예측을 당겼으면 예측 줄 끝에
+        # '(answer read as 30.0%, nudged toward its stated status quo (No))'를 붙여요(잘렸으면 두 까닭을 함께).
         report_type = DataOrganizer.get_report_type_for_question_type(type(question))
         makers = iter(self._who_made(research_prediction_collections))
         reports = [
@@ -366,15 +371,26 @@ class FallTemplateBot2026(ForecastBot):
                 logger.warning(
                     f"{binary_limits.LINE_MARK} {question.page_url} · 줄을 못 만듦: {type(error).__name__}: {error}"
                 )
+        # 눈치봇(F038): 현상 유지 당기기가 켜져 있으면 예/아니오 문제마다 '당긴 예측' 한 줄. 꺼져 있으면(기본) 줄이 없어요.
+        if isinstance(question, BinaryQuestion) and status_quo.enabled():
+            try:
+                logger.info(
+                    status_quo.collections_line(
+                        question.page_url, research_prediction_collections, aggregated_prediction
+                    )
+                )
+            except Exception as error:  # noqa: BLE001 - 기록 줄일 뿐이라 보고서를 막지 않아요
+                logger.warning(
+                    f"{status_quo.LINE_MARK} {question.page_url} · 줄을 못 만듦: {type(error).__name__}: {error}"
+                )
         return comment.text
 
     def _with_range_note(self, question: MetaculusQuestion, prediction, text: str) -> str:
-        """댓글 예측 줄 글(F037). 잘린 예/아니오 예측만 덧말을 붙여요. 찾다가 문제가 생기면 글 그대로예요."""
+        """댓글 예측 줄 글(F037·F038). 당기거나(F038) 잘린(F037) 예/아니오 예측만 덧말을 붙여요. 찾다가 문제가 생기면 글 그대로예요."""
         if not isinstance(question, BinaryQuestion):
             return text
         try:
-            raw = binary_limits.raw_for(question.page_url, prediction)
-            return binary_limits.with_note(text, raw, prediction.prediction_value)
+            return status_quo.with_note(text, question.page_url, prediction)
         except Exception as error:  # noqa: BLE001 - 덧말일 뿐이라 댓글을 막지 않아요
             logger.warning(f"{binary_limits.LINE_MARK} {question.page_url} · 덧말을 못 붙임: {type(error).__name__}: {error}")
             return text
@@ -588,11 +604,16 @@ class FallTemplateBot2026(ForecastBot):
             num_validation_samples=self._structure_output_validation_samples,
             additional_instructions=parsing_instructions,
         )
-        # 눈치봇(F037): 예측 하나하나를 설계서 범위 2%~98%(bot/config.py)로 잘라요. 템플릿은 1%~99%였어요.
+        # 눈치봇(F038): 현상 유지 당기기가 켜져 있으면(bot/config.py STATUS_QUO_NUDGE, 기본 꺼짐) 예측 글 (b)에 적은
+        # 현상 유지 결과(Yes/No) 쪽으로 옮겨요(bot/status_quo.py). 꺼져 있거나 조건부 문제의 부분이면 그대로예요.
+        # 눈치봇(F037): 그다음 예측 하나하나를 설계서 범위 2%~98%(bot/config.py)로 잘라요. 템플릿은 1%~99%였어요.
         # 잘리기 전 값은 문제별 기록에 적어 두고, 댓글 예측 줄과 로그 '🔒 예/아니오 범위' 줄이 써요.
         raw_pred = binary_prediction.prediction_in_decimal
-        decimal_pred = binary_limits.limit(raw_pred)
-        binary_limits.remember(question.page_url, reasoning, raw_pred, decimal_pred)
+        nudged_pred = status_quo.apply(
+            question.page_url, reasoning, raw_pred, conditional=question.conditional_type is not None
+        )
+        decimal_pred = binary_limits.limit(nudged_pred)
+        binary_limits.remember(question.page_url, reasoning, nudged_pred, decimal_pred)
 
         logger.info(
             f"Forecasted URL {question.page_url} with prediction: {decimal_pred}."
